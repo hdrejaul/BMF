@@ -850,6 +850,63 @@ function render() {
   lucide.createIcons();
 }
 
+// সংখ্যা থেকে বাংলায় কথায় রূপান্তর (Bangladeshi Numbering System)
+function numberToBengaliWords(n) {
+  const num = parseInt(n, 10);
+  if (isNaN(num) || num <= 0) return 'শূন্য টাকা মাত্র';
+
+  const units = ['', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 
+    'এগারো', 'বারো', 'তেরো', 'চোদ্দ', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ', 'বিশ', 
+    'একুশ', 'বাইশ', 'তেইশ', 'চব্বিশ', 'পঁচিশ', 'ছাব্বিশ', 'সাতাশ', 'আটাশ', 'ঊনত্রিশ', 'ত্রিশ', 
+    'একত্রিশ', 'বত্রিশ', 'তেত্রিশ', 'চৌত্রিশ', 'পঁয়ত্রিশ', 'ছত্রিশ', 'সাঁইত্রিশ', 'আটত্রিশ', 'ঊনচল্লিশ', 'চল্লিশ', 
+    'একচল্লিশ', 'বিয়াল্লিশ', 'তেতাল্লিশ', 'চুয়াল্লিশ', 'পঁয়তাল্লিশ', 'ছেচল্লিশ', 'সাতচল্লিশ', 'আটচল্লিশ', 'ঊনপঞ্চাশ', 'পঞ্চাশ', 
+    'একান্ন', 'বায়ান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'ঊনষাট', 'ষাট', 
+    'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর', 'সত্তর', 
+    'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আঠাত্তর', 'ঊনআশি', 'আশি', 
+    'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'অষ্টআশি', 'ঊননব্বই', 'নব্বই', 
+    'একানব্বই', 'বানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'];
+
+  function convertSubThousand(val) {
+    let s = '';
+    const h = Math.floor(val / 100);
+    const rem = val % 100;
+    if (h > 0) {
+      s += (h === 1 ? 'এক শত ' : units[h] + ' শত ');
+    }
+    if (rem > 0) {
+      s += units[rem] + ' ';
+    }
+    return s;
+  }
+
+  let words = '';
+  let rem = num;
+
+  const crore = Math.floor(rem / 10000000);
+  rem %= 10000000;
+  if (crore > 0) {
+    words += (crore < 100 ? units[crore] : numberToBengaliWords(crore).replace(' টাকা মাত্র', '')) + ' কোটি ';
+  }
+
+  const lakh = Math.floor(rem / 100000);
+  rem %= 100000;
+  if (lakh > 0) {
+    words += units[lakh] + ' লক্ষ ';
+  }
+
+  const thousand = Math.floor(rem / 1000);
+  rem %= 1000;
+  if (thousand > 0) {
+    words += units[thousand] + ' হাজার ';
+  }
+
+  if (rem > 0) {
+    words += convertSubThousand(rem);
+  }
+
+  return words.trim() + ' টাকা মাত্র';
+}
+
 let currentReceiptId = null;
 
 // User Feature 2: অনলাইন মানি রিসিট দেখা
@@ -867,10 +924,18 @@ function viewReceipt(depositId) {
   const rcptId = document.getElementById('rcptId');
   const rcptDate = document.getElementById('rcptDate');
   const rcptDonor = document.getElementById('rcptDonor');
-  const rcptReceiver = document.getElementById('rcptReceiver');
+  const rcptAddress = document.getElementById('rcptAddress');
+  const rcptAmountWords = document.getElementById('rcptAmountWords');
+  const rcptPurpose = document.getElementById('rcptPurpose');
   const rcptAmount = document.getElementById('rcptAmount');
   const rcptVerifyLink = document.getElementById('rcptVerifyLink');
   const rcptSignName = document.getElementById('rcptSignName');
+
+  // পেমেন্ট মাধ্যম বক্স
+  const payBoxCash = document.getElementById('payBoxCash');
+  const payBoxBkash = document.getElementById('payBoxBkash');
+  const payBoxNagad = document.getElementById('payBoxNagad');
+  const payBoxBank = document.getElementById('payBoxBank');
 
   const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
   const receiverName = item.receiver || 'Rejaul';
@@ -878,9 +943,47 @@ function viewReceipt(depositId) {
   if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
   if (rcptDate) rcptDate.innerText = formattedDate;
   if (rcptDonor) rcptDonor.innerText = displayName;
-  if (rcptReceiver) rcptReceiver.innerText = `${receiverName} (বাঁশগাড়ি মানবতার দেওয়াল)`;
-  if (rcptAmount) rcptAmount.innerText = formatTaka(item.amount);
+  if (rcptAddress) rcptAddress.innerText = 'বাঁশগাড়ি, রায়পুরা, নরসিংদী';
+  if (rcptAmountWords) rcptAmountWords.innerText = numberToBengaliWords(item.amount);
+  if (rcptPurpose) rcptPurpose.innerText = 'অসহায় ও দুস্থদের সহায়তা তহবিল (অনুদান)';
+  if (rcptAmount) rcptAmount.innerText = `${formatTaka(item.amount)}/-`;
   if (rcptSignName) rcptSignName.innerText = receiverName;
+
+  // পেমেন্ট মেথড টিক মার্ক সেট করা
+  const method = (item.method || item.channel || '').toLowerCase();
+  const setCheck = (el, isChecked) => {
+    if (!el) return;
+    if (isChecked) {
+      el.classList.add('checked');
+      el.innerText = '✓';
+    } else {
+      el.classList.remove('checked');
+      el.innerText = '';
+    }
+  };
+
+  if (method.includes('bkash') || method.includes('বিকাশ')) {
+    setCheck(payBoxCash, false);
+    setCheck(payBoxBkash, true);
+    setCheck(payBoxNagad, false);
+    setCheck(payBoxBank, false);
+  } else if (method.includes('nagad') || method.includes('নগদ')) {
+    setCheck(payBoxCash, false);
+    setCheck(payBoxBkash, false);
+    setCheck(payBoxNagad, true);
+    setCheck(payBoxBank, false);
+  } else if (method.includes('bank') || method.includes('ব্যাংক')) {
+    setCheck(payBoxCash, false);
+    setCheck(payBoxBkash, false);
+    setCheck(payBoxNagad, false);
+    setCheck(payBoxBank, true);
+  } else {
+    // ডিফল্ট নগদ / ক্যাশ
+    setCheck(payBoxCash, true);
+    setCheck(payBoxBkash, false);
+    setCheck(payBoxNagad, false);
+    setCheck(payBoxBank, false);
+  }
 
   // যাচাইকরণ সরাসরি শেয়ার লিংক
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${item.id}`;

@@ -418,98 +418,135 @@
   </div>
 
   <!-- User Feature 2: অনলাইন ডোনেশন মানি রিসিট Modal -->
-  <div id="receiptModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl relative flex flex-col">
+  <div id="receiptModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-3xl p-4 sm:p-6 shadow-2xl relative flex flex-col my-auto">
       
       <div class="flex items-center justify-between pb-3 border-b border-slate-800 no-print">
         <h3 class="font-bold text-white text-sm flex items-center gap-2">
           <i data-lucide="receipt" class="w-4 h-4 text-emerald-400"></i>
-          <span>অনলাইন অনুদান রশিদ</span>
+          <span>অনলাইন অনুদান রশিদ (Money Receipt)</span>
         </h3>
-        <button id="closeReceiptModal" class="text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button id="closeReceiptModal" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Digital Receipt Card Area -->
-      <div id="receiptPrintArea" class="bg-gradient-to-b from-white via-emerald-50/25 to-white text-slate-900 p-5 sm:p-6 rounded-3xl my-3 space-y-3.5 border-2 border-emerald-600/60 shadow-2xl relative overflow-hidden">
+      <!-- Digital Receipt Slip Area (User Specified Beautiful Format) -->
+      <div id="receiptPrintArea" class="bmd-receipt-card text-slate-900 p-4 sm:p-6 my-3 shadow-2xl relative select-none">
         
-        <!-- Watermark in Background -->
-        <div class="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none select-none">
-          <img src="logo.jpg" alt="" class="w-72 h-72 object-contain">
+        <!-- Center Watermark Logo -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
+          <img src="logo.jpg" alt="" class="w-48 sm:w-56 h-48 sm:h-56 object-contain opacity-[0.065]">
         </div>
 
-        <!-- Receipt Header with Logo & Org Name -->
-        <div class="text-center pb-3 border-b border-emerald-900/15 relative z-10">
-          <div class="flex items-center justify-center gap-3">
-            <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-14 h-14 rounded-full object-contain border-2 border-emerald-600 p-0.5 bg-white shadow-sm shrink-0">
-            <div class="text-left">
-              <h2 class="text-lg font-black text-emerald-900 tracking-tight leading-snug">বাঁশগাড়ি মানবতার দেওয়াল</h2>
-              <p class="text-[11px] text-slate-600 font-medium">মানবতার সেবায় নিবেদিত এক বিশ্বস্ত নাম</p>
-              <div class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-300">
-                অফিসিয়াল ডিজিটাল অনুদান রশিদ
+        <div class="relative z-10 space-y-3.5">
+          <!-- Top Header: Logo + Organization Info + Badge -->
+          <div class="flex items-start justify-between gap-2 border-b border-emerald-950/20 pb-3">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+              <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-13 h-13 sm:w-16 sm:h-16 rounded-full object-contain border-2 border-emerald-700 p-0.5 bg-white shadow-sm shrink-0">
+              <div>
+                <h2 class="text-base sm:text-xl font-black text-emerald-900 tracking-tight leading-tight">বাঁশগাড়ি মানবতার দেওয়াল</h2>
+                <p class="text-[10px] sm:text-xs text-slate-600 font-semibold mt-0.5">একটি অরাজনৈতিক ও স্বেচ্ছাসেবী সামাজিক সংগঠন</p>
+                <p class="text-[9px] sm:text-[11px] text-slate-500 font-medium">বাঁশগাড়ি, রায়পুরা, নরসিংদী</p>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 flex flex-col items-end gap-1">
+              <span class="inline-block px-2.5 py-0.5 rounded bg-emerald-800 text-white font-bold text-[11px] sm:text-xs tracking-wide shadow-sm">
+                মানি রিসিট
+              </span>
+              <span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium text-[9px] sm:text-[10px] border border-slate-300">
+                দাতার কপি
+              </span>
+            </div>
+          </div>
+
+          <!-- Voucher No & Date Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center">
+              <span class="font-bold text-slate-700">রিসিট নং :</span>
+              <span id="rcptId" class="bmd-dotted-line min-w-[120px] font-mono font-bold text-emerald-800">#BMD-0001</span>
+            </div>
+            <div class="flex items-center">
+              <span class="font-bold text-slate-700">তারিখ :</span>
+              <span id="rcptDate" class="bmd-dotted-line min-w-[110px] font-mono text-center">—</span>
+            </div>
+          </div>
+
+          <!-- Donor Name Row -->
+          <div class="flex items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700 shrink-0">দাতার নাম :</span>
+            <span id="rcptDonor" class="bmd-flex-line text-slate-900 font-bold">—</span>
+          </div>
+
+          <!-- Address Row -->
+          <div class="flex items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700 shrink-0">ঠিকানা / মোবাইল :</span>
+            <span id="rcptAddress" class="bmd-flex-line text-slate-800 font-medium">বাঁশগাড়ি, রায়পুরা, নরসিংদী</span>
+          </div>
+
+          <!-- In Words Row -->
+          <div class="flex items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700 shrink-0">কথায় (টাকা) :</span>
+            <span id="rcptAmountWords" class="bmd-flex-line text-emerald-900 font-semibold">—</span>
+          </div>
+
+          <!-- Purpose Row -->
+          <div class="flex items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700 shrink-0">কী বাবদ / খাত :</span>
+            <span id="rcptPurpose" class="bmd-flex-line text-slate-800">অসহায় ও দুস্থদের সহায়তা তহবিল (অনুদান)</span>
+          </div>
+
+          <!-- Payment Mode Row -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm pt-0.5">
+            <span class="font-bold text-slate-700 shrink-0">পেমেন্ট মাধ্যম :</span>
+            <div class="flex items-center text-xs">
+              <span id="payBoxCash" class="bmd-pay-box checked">✓</span>
+              <span>নগদ</span>
+            </div>
+            <div class="flex items-center text-xs">
+              <span id="payBoxBkash" class="bmd-pay-box"></span>
+              <span>বিকাশ</span>
+            </div>
+            <div class="flex items-center text-xs">
+              <span id="payBoxNagad" class="bmd-pay-box"></span>
+              <span>নগদ (মোবাইল)</span>
+            </div>
+            <div class="flex items-center text-xs">
+              <span id="payBoxBank" class="bmd-pay-box"></span>
+              <span>ব্যাংক</span>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Total Amount Box + Signatures -->
+          <div class="pt-3 flex flex-wrap items-end justify-between gap-4">
+            <!-- Left: Total Amount Box -->
+            <div class="border-2 border-emerald-800 rounded-lg px-4 py-2 bg-emerald-50/70 flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold text-emerald-950">মোট টাকা :</span>
+              <span id="rcptAmount" class="font-mono text-base sm:text-lg font-black text-emerald-800">৳ 0/-</span>
+            </div>
+
+            <!-- Right: Signatures -->
+            <div class="flex items-end gap-6 sm:gap-10 text-center">
+              <div>
+                <div class="w-24 sm:w-28 border-b border-slate-600 mb-1"></div>
+                <span class="text-[10px] sm:text-xs text-slate-700 font-medium">দাতার স্বাক্ষর</span>
+              </div>
+              <div>
+                <div class="w-28 sm:w-32 border-b border-slate-600 mb-1">
+                  <span id="rcptSignName" class="font-serif italic font-bold text-emerald-900 text-xs sm:text-sm">Rejaul</span>
+                </div>
+                <span class="text-[10px] sm:text-xs text-slate-800 font-bold block">গ্রহণকারীর স্বাক্ষর</span>
+                <span class="text-[9px] text-slate-500 block">(কোষাধ্যক্ষ / প্রতিনিধি)</span>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Details Grid -->
-        <div class="space-y-2 text-xs relative z-10">
-          <div class="flex justify-between items-center bg-slate-100/90 px-3 py-1.5 rounded-xl border border-slate-200">
-            <span class="text-slate-600 font-medium">রশিদ ভাউচার নং:</span>
-            <span id="rcptId" class="font-mono font-black text-emerald-800 text-xs sm:text-sm">#BMD-0001</span>
+          <!-- Verification Link Footer -->
+          <div class="pt-2 border-t border-dashed border-slate-300 text-[9px] text-slate-500 text-center truncate">
+            <span>অনলাইন যাচাইকরণ লিংক: <a id="rcptVerifyLink" href="#" target="_blank" class="text-emerald-700 font-mono underline font-medium"></a></span>
           </div>
 
-          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
-            <span class="text-slate-600 font-medium">অনুদানের তারিখ:</span>
-            <span id="rcptDate" class="font-bold text-slate-900 font-mono">—</span>
-          </div>
-
-          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
-            <span class="text-slate-600 font-medium">সম্মানিত দাতা:</span>
-            <span id="rcptDonor" class="font-bold text-slate-900 text-sm">—</span>
-          </div>
-
-          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
-            <span class="text-slate-600 font-medium">তহবিল সংগ্রহক:</span>
-            <span id="rcptReceiver" class="font-bold text-emerald-700">—</span>
-          </div>
-
-          <!-- Total Amount Big Box -->
-          <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-600/15 to-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
-            <div>
-              <span class="font-bold text-slate-700 text-xs block">গৃহীত মোট অনুদান:</span>
-              <span class="text-[10px] text-emerald-700 font-medium">কল্যাণ তহবিলে সফলভাবে জমা হয়েছে</span>
-            </div>
-            <span id="rcptAmount" class="text-xl sm:text-2xl font-black text-emerald-700 font-mono">৳ 0</span>
-          </div>
-        </div>
-
-        <!-- Signatures & Verification Seal -->
-        <div class="pt-3 border-t border-slate-300 flex justify-between items-end gap-3 text-xs relative z-10">
-          <!-- Left: Official Seal -->
-          <div class="space-y-1">
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold text-[10px]">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>সত্যায়িত ও সংরক্ষিত</span>
-            </div>
-            <p class="text-[10px] text-slate-500 leading-tight">আপনার দান পৌঁছে গেছে অসহায় মানুষের পাশে।</p>
-          </div>
-
-          <!-- Right: Received Signature -->
-          <div class="text-center shrink-0 min-w-[125px]">
-            <div class="font-serif italic font-bold text-indigo-900 text-sm sm:text-base border-b-2 border-slate-400 pb-0.5 tracking-wide flex items-center justify-center gap-1">
-              <span class="text-xs">✍️</span>
-              <span id="rcptSignName">Rejaul</span>
-            </div>
-            <span class="text-[10px] text-slate-700 font-bold block mt-1">রিসিভড সিগনেচার</span>
-            <span class="text-[9px] text-slate-500 block">(তহবিল গ্রহণকারী)</span>
-          </div>
-        </div>
-
-        <!-- Verification link -->
-        <div class="mt-2 text-[9px] text-slate-500 text-center border-t border-dashed border-slate-300 pt-1.5 truncate relative z-10">
-          <span>অনলাইন যাচাইকরণ লিংক: <a id="rcptVerifyLink" href="#" target="_blank" class="text-emerald-700 font-mono underline"></a></span>
         </div>
       </div>
 
