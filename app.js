@@ -246,6 +246,7 @@ function setupEvents() {
     const originalBtn = btn ? btn.innerHTML : 'সংরক্ষণ করুন';
     const donor = document.getElementById('inpDonorName')?.value.trim();
     const receiver = document.getElementById('inpDepositReceiver')?.value.trim() || 'Rejaul';
+    const method = document.getElementById('inpDepositMethod')?.value || 'বিকাশ';
     const amount = parseFloat(document.getElementById('inpDepositAmount')?.value) || 0;
     const today = new Date().toISOString().split('T')[0];
 
@@ -262,6 +263,7 @@ function setupEvents() {
       id: Date.now(),
       donor,
       receiver,
+      method,
       amount,
       date: today
     };
@@ -283,7 +285,7 @@ function setupEvents() {
       showToast(`✓ সফল হয়েছে! ${donor}-এর ৳${amount.toLocaleString()} জমা যুক্ত হয়েছে।`);
     }, 500);
 
-    postToSheet({ action: 'addDeposit', pin: getAdminPin(), donor, receiver, amount });
+    postToSheet({ action: 'addDeposit', pin: getAdminPin(), donor, receiver, method, amount });
   });
 
   // খরচ যোগ ফর্ম সাবমিট
@@ -481,6 +483,7 @@ function setupEvents() {
     const id = Number(document.getElementById('editDepositId')?.value);
     const donor = document.getElementById('editDonorName')?.value.trim();
     const receiver = document.getElementById('editDepositReceiver')?.value;
+    const method = document.getElementById('editDepositMethod')?.value || 'বিকাশ';
     const amount = parseFloat(document.getElementById('editDepositAmount')?.value) || 0;
 
     const item = currentData.deposits.find(d => d.id === id);
@@ -489,6 +492,7 @@ function setupEvents() {
       updateReceiver(item.receiver, -item.amount, 0);
       item.donor = donor;
       item.receiver = receiver;
+      item.method = method;
       item.amount = amount;
       updateReceiver(receiver, amount, 0);
 
@@ -672,12 +676,24 @@ function render() {
   const depTbody = document.getElementById('depositsTbody');
   if (depTbody) {
     if (currentData.deposits.length === 0) {
-      depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 4}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
+      depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
     } else {
       depTbody.innerHTML = currentData.deposits.map((item, idx) => {
         const displayName = isAdmin 
           ? `<span class="text-white font-semibold">${item.donor || 'অজ্ঞাত'}</span>` 
           : `<span class="text-emerald-400/90 font-medium">শুভাকাঙ্ক্ষী #${idx + 1}</span>`;
+
+        const methodBadge = (() => {
+          const m = (item.method || item.channel || 'বিকাশ').toLowerCase();
+          if (m.includes('cash') || m === 'নগদ' || m.includes('হাতে')) {
+            return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 text-[10px] border border-emerald-500/20 font-medium">নগদ</span>`;
+          } else if (m.includes('nagad') || m.includes('মোবাইল')) {
+            return `<span class="px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 text-[10px] border border-orange-500/20 font-medium">নগদ</span>`;
+          } else if (m.includes('bank') || m.includes('ব্যাংক')) {
+            return `<span class="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-300 text-[10px] border border-blue-500/20 font-medium">ব্যাংক</span>`;
+          }
+          return `<span class="px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-300 text-[10px] border border-pink-500/20 font-medium">বিকাশ</span>`;
+        })();
 
         return `
           <tr class="hover:bg-slate-800/30 transition-colors">
@@ -685,6 +701,9 @@ function render() {
             <td class="py-2.5 px-3 text-xs">${displayName}</td>
             <td class="py-2.5 px-3 text-xs">
               <span class="px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 text-[11px] border border-teal-500/20">${item.receiver || '—'}</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-xs">
+              ${methodBadge}
             </td>
             <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
             <!-- রশিদ কলাম (শুধুমাত্র এডমিন এক্সেস, ইউজার থেকে হাইড) -->
@@ -1336,6 +1355,7 @@ function openEditDeposit(id) {
   document.getElementById('editDepositId').value = item.id;
   document.getElementById('editDonorName').value = item.donor || '';
   document.getElementById('editDepositReceiver').value = item.receiver || 'Rejaul';
+  document.getElementById('editDepositMethod').value = item.method || 'বিকাশ';
   document.getElementById('editDepositAmount').value = item.amount || 0;
 
   openModal('editDepositModal');
