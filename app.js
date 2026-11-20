@@ -648,18 +648,6 @@ function updateAdminUI() {
     else el.classList.add('hidden');
   });
 
-  // রশিদ প্রিন্ট বাটন শুধুমাত্র এডমিনের জন্য দৃশ্যমান হবে, সাধারণ ইউজারের জন্য সম্পূর্ণ অফ
-  const rcptPrintBtn = document.getElementById('rcptPrintBtn');
-  if (rcptPrintBtn) {
-    if (isAdmin) {
-      rcptPrintBtn.style.setProperty('display', 'flex', 'important');
-      rcptPrintBtn.classList.remove('hidden');
-    } else {
-      rcptPrintBtn.style.setProperty('display', 'none', 'important');
-      rcptPrintBtn.classList.add('hidden');
-    }
-  }
-
   lucide.createIcons();
 }
 
@@ -882,7 +870,6 @@ function viewReceipt(depositId) {
   const rcptReceiver = document.getElementById('rcptReceiver');
   const rcptAmount = document.getElementById('rcptAmount');
   const rcptVerifyLink = document.getElementById('rcptVerifyLink');
-  const rcptPrintBtn = document.getElementById('rcptPrintBtn');
 
   if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
   if (rcptDate) rcptDate.innerText = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
@@ -895,17 +882,6 @@ function viewReceipt(depositId) {
   if (rcptVerifyLink) {
     rcptVerifyLink.innerText = shareUrl;
     rcptVerifyLink.href = shareUrl;
-  }
-
-  // রিসিট শুধু এডমিন প্রিন্ট করতে পারবে, সাধারণ ইউজার পারবে না (সম্পূর্ণ অফ)
-  if (rcptPrintBtn) {
-    if (isAdmin) {
-      rcptPrintBtn.style.setProperty('display', 'flex', 'important');
-      rcptPrintBtn.classList.remove('hidden');
-    } else {
-      rcptPrintBtn.style.setProperty('display', 'none', 'important');
-      rcptPrintBtn.classList.add('hidden');
-    }
   }
 
   openModal('receiptModal');
@@ -943,19 +919,6 @@ function shareToWhatsApp() {
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
   const text = `বাঁশগাড়ি মানবতার দেওয়াল - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
-}
-
-// মানি রিসিট প্রিন্ট (শুধুমাত্র এডমিনের জন্য)
-function printMoneyReceipt() {
-  if (!isAdmin) {
-    showToast('শুধুমাত্র এডমিন রশিদ প্রিন্ট করতে পারেন!', true);
-    return;
-  }
-  document.body.classList.add('printing-receipt');
-  window.print();
-  setTimeout(() => {
-    document.body.classList.remove('printing-receipt');
-  }, 1000);
 }
 
 // ডিরেক্ট ইউআরএল রিসিট চেক

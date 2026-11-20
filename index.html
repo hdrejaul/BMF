@@ -479,23 +479,20 @@
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2 no-print flex-wrap">
-        <!-- শেয়ার / কপি লিংক বোতাম (সবার জন্য) -->
-        <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-slate-700">
+      <!-- Action Buttons (শুধুমাত্র অনলাইন ভিউ ও শেয়ার - কোনো প্রিন্ট অপশন নেই) -->
+      <div class="flex items-center gap-2.5 no-print">
+        <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
           <i data-lucide="link" class="w-4 h-4"></i>
-          <span>রশিদ লিংক কপি</span>
+          <span>রশিদ লিংক কপি করুন</span>
         </button>
 
-        <button onclick="shareToWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-700/20 hover:bg-emerald-700/30 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-600/30" title="হোয়াটসঅ্যাপে পাঠান">
+        <button onclick="shareToWhatsApp()" class="py-2.5 px-3.5 rounded-xl bg-emerald-700/20 hover:bg-emerald-700/30 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-600/30" title="হোয়াটসঅ্যাপে পাঠান">
           <i data-lucide="send" class="w-3.5 h-3.5"></i>
           <span>WhatsApp</span>
         </button>
 
-        <!-- শুধুমাত্র এডমিন প্রিন্ট করতে পারবে (সাধারণ ইউজারের জন্য সম্পূর্ণ অফ) -->
-        <button id="rcptPrintBtn" onclick="printMoneyReceipt()" style="display: none !important;" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>রশিদ প্রিন্ট (PDF)</span>
+        <button onclick="closeModal('receiptModal')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors border border-slate-700">
+          বন্ধ করুন
         </button>
       </div>
 
