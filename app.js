@@ -367,47 +367,81 @@ function render() {
     }
   }
 
-  // ৩. দায়িত্বশীলদের প্রিমিয়াম ও আকর্ষণীয় কার্ড রেন্ডার
+  // ৩. দায়িত্বশীলদের ছবি ও পূর্ণাঙ্গ হিসাবসহ (গৃহীত, খরচ, হাতে আছে) প্রিমিয়াম কার্ড রেন্ডার
   const recContainer = document.getElementById('receiversPills');
   if (recContainer) {
+    // সদস্যদের ছবি ম্যাপিং
+    const memberImages = {
+      'rejaul': 'rejaul.jpeg',
+      'arman': 'arman.jpg',
+      'faruk': 'faruk.jpg',
+      'fayez': 'fayez.jpg'
+    };
+
     const colorThemes = {
-      'rejaul': { avatar: 'from-emerald-500 to-teal-500', glow: 'border-emerald-500/30 bg-emerald-950/20' },
-      'arman': { avatar: 'from-cyan-500 to-blue-500', glow: 'border-cyan-500/30 bg-cyan-950/20' },
-      'faruk': { avatar: 'from-indigo-500 to-violet-500', glow: 'border-indigo-500/20 bg-slate-900/40' },
-      'fayez': { avatar: 'from-amber-500 to-orange-500', glow: 'border-amber-500/20 bg-slate-900/40' }
+      'rejaul': { avatar: 'from-emerald-500 to-teal-500', ring: 'ring-emerald-500/50', glow: 'border-emerald-500/30 bg-emerald-950/20' },
+      'arman': { avatar: 'from-cyan-500 to-blue-500', ring: 'ring-cyan-500/50', glow: 'border-cyan-500/30 bg-cyan-950/20' },
+      'faruk': { avatar: 'from-indigo-500 to-violet-500', ring: 'ring-indigo-500/50', glow: 'border-indigo-500/20 bg-slate-900/60' },
+      'fayez': { avatar: 'from-amber-500 to-orange-500', ring: 'ring-amber-500/50', glow: 'border-amber-500/20 bg-slate-900/60' }
     };
 
     recContainer.innerHTML = currentData.receivers.map(r => {
-      const bal = Number(r.balance) || (Number(r.received) - Number(r.expense));
+      const received = Number(r.received) || 0;
+      const expense = Number(r.expense) || 0;
+      const bal = Number(r.balance) || (received - expense);
       const hasFund = bal > 0;
       const nameKey = (r.name || '').toLowerCase();
-      const theme = colorThemes[nameKey] || { avatar: 'from-slate-700 to-slate-600', glow: 'border-slate-800 bg-slate-900/40' };
+      const imgPath = memberImages[nameKey] || '';
+      const theme = colorThemes[nameKey] || { avatar: 'from-slate-700 to-slate-600', ring: 'ring-slate-700', glow: 'border-slate-800 bg-slate-900/40' };
 
       return `
-        <div class="relative rounded-xl p-3 sm:p-3.5 border transition-all duration-200 group hover:-translate-y-0.5 hover:shadow-lg ${
+        <div class="relative rounded-2xl p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
           hasFund 
-            ? `${theme.glow} shadow-sm` 
-            : 'border-slate-800/80 bg-slate-900/40 opacity-75'
+            ? `${theme.glow} shadow-md` 
+            : 'border-slate-800/80 bg-slate-900/50 opacity-80'
         }">
-          <div class="flex items-center justify-between mb-2">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr ${theme.avatar} flex items-center justify-center text-white font-bold text-xs shadow-md">
-              ${r.name.charAt(0).toUpperCase()}
+          <!-- Profile Header (Image & Name) -->
+          <div class="flex items-center gap-3 mb-3">
+            <div class="relative shrink-0">
+              ${imgPath ? `
+                <img src="${imgPath}" alt="${r.name}" class="w-12 h-12 rounded-xl object-cover ring-2 ${theme.ring} shadow-md" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${theme.avatar} hidden items-center justify-center text-white font-bold text-base shadow-md">
+                  ${r.name.charAt(0).toUpperCase()}
+                </div>
+              ` : `
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${theme.avatar} flex items-center justify-center text-white font-bold text-base shadow-md">
+                  ${r.name.charAt(0).toUpperCase()}
+                </div>
+              `}
+              <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ${hasFund ? 'bg-emerald-500 ring-2 ring-slate-900' : 'bg-slate-500 ring-2 ring-slate-900'}"></span>
             </div>
-            <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-              hasFund ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-slate-800 text-slate-400'
-            }">
-              <span class="w-1.5 h-1.5 rounded-full ${hasFund ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
-              ${hasFund ? 'হাতে আছে' : 'শূন্য'}
-            </span>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h4 class="font-bold text-white text-sm truncate">${r.name}</h4>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                  hasFund ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'
+                }">
+                  ${hasFund ? 'তহবিল আছে' : 'শূন্য'}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400">দায়িত্বশীল</p>
+            </div>
           </div>
 
-          <div class="mt-1">
-            <div class="font-bold text-white text-xs tracking-tight">${r.name}</div>
-            <div class="text-[10px] text-slate-400">তহবিল রক্ষক</div>
-            <div class="text-base sm:text-lg font-black font-mono tracking-tight mt-1.5 ${
-              hasFund ? 'text-emerald-400' : 'text-slate-400'
-            }">
-              ${formatTaka(bal)}
+          <!-- Financial Breakdown: গৃহীত, খরচ, হাতে অবশিষ্ট -->
+          <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-[11px]">মোট গ্রহণ:</span>
+              <span class="font-mono font-semibold text-slate-200">${formatTaka(received)}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 text-[11px]">খরচ করেছে:</span>
+              <span class="font-mono font-semibold ${expense > 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${formatTaka(expense)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/60">
+              <span class="text-emerald-400 text-xs font-semibold">হাতে অবশিষ্ট:</span>
+              <span class="font-mono text-sm sm:text-base font-black ${hasFund ? 'text-emerald-400' : 'text-slate-400'}">${formatTaka(bal)}</span>
             </div>
           </div>
         </div>
