@@ -927,6 +927,7 @@ function viewReceipt(depositId) {
   const rcptAddress = document.getElementById('rcptAddress');
   const rcptAmountWords = document.getElementById('rcptAmountWords');
   const rcptPurpose = document.getElementById('rcptPurpose');
+  const rcptReceiver = document.getElementById('rcptReceiver');
   const rcptAmount = document.getElementById('rcptAmount');
   const rcptVerifyLink = document.getElementById('rcptVerifyLink');
   const rcptSignName = document.getElementById('rcptSignName');
@@ -946,6 +947,7 @@ function viewReceipt(depositId) {
   if (rcptAddress) rcptAddress.innerText = 'বাঁশগাড়ি, রায়পুরা, নরসিংদী';
   if (rcptAmountWords) rcptAmountWords.innerText = numberToBengaliWords(item.amount);
   if (rcptPurpose) rcptPurpose.innerText = 'অসহায় ও দুস্থদের সহায়তা তহবিল (অনুদান)';
+  if (rcptReceiver) rcptReceiver.innerText = `${receiverName} (বাঁশগাড়ি মানবতার দেওয়াল)`;
   if (rcptAmount) rcptAmount.innerText = `${formatTaka(item.amount)}/-`;
   if (rcptSignName) rcptSignName.innerText = receiverName;
 

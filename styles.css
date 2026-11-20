@@ -60,11 +60,11 @@ body {
   }
 }
 
-/* Authentic Money Receipt Card Styles */
+/* Authentic & Modern Hybrid Money Receipt Card Styles */
 .bmd-receipt-card {
-  border: 2px solid #065f46;
-  border-radius: 12px;
-  background-color: #ffffff;
+  border: 2px solid #059669;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
   position: relative;
   overflow: hidden;
 }
@@ -76,47 +76,48 @@ body {
   left: 0;
   right: 0;
   height: 5px;
-  background: linear-gradient(90deg, #065f46 0%, #1e3a8a 60%, #dc2626 100%);
+  background: linear-gradient(90deg, #059669 0%, #0284c7 50%, #dc2626 100%);
   z-index: 2;
 }
 
 .bmd-dotted-line {
-  border-bottom: 1.3px dotted #475569;
-  padding: 0 4px 1px 4px;
+  border-bottom: 1.5px dotted #64748b;
+  padding: 0 6px 1px 6px;
   color: #0f172a;
   font-weight: 700;
-  min-height: 20px;
+  min-height: 22px;
   display: inline-block;
 }
 
 .bmd-flex-line {
   flex: 1;
-  border-bottom: 1.3px dotted #475569;
-  padding: 0 6px 1px 6px;
+  border-bottom: 1.5px dotted #64748b;
+  padding: 0 8px 1px 8px;
   color: #0f172a;
   font-weight: 700;
-  min-height: 20px;
+  min-height: 22px;
 }
 
 .bmd-pay-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 15px;
-  height: 15px;
-  border: 1.5px solid #065f46;
-  border-radius: 3px;
-  margin-right: 4px;
+  width: 16px;
+  height: 16px;
+  border: 1.8px solid #059669;
+  border-radius: 4px;
+  margin-right: 5px;
   font-size: 11px;
-  font-weight: bold;
+  font-weight: 900;
   color: #ffffff;
   background-color: #ffffff;
 }
 
 .bmd-pay-box.checked {
-  background-color: #065f46;
-  border-color: #065f46;
+  background-color: #059669;
+  border-color: #059669;
 }
+
 
     visibility: visible;
   }
