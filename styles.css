@@ -26,37 +26,88 @@ body {
 
 /* Print styling */
 @media print {
-  body {
-    background-color: #ffffff;
-    color: #000000;
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm;
   }
-  #adminBar, #adminAuthBtn, #refreshBtn, #donateInfoBtn, button {
-    display: none !important;
-  }
-  .bg-slate-900, .bg-slate-950, .bg-slate-900\/70, .bg-slate-900\/80 {
-    background: transparent !important;
-    border: 1px solid #ddd !important;
-    color: #000 !important;
-  }
-  .text-white, .text-slate-200, .text-slate-300, .text-slate-400 {
-    color: #000 !important;
+
+  html, body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   /* Receipt Specific Print */
   body.printing-receipt * {
-    visibility: hidden;
+    visibility: hidden !important;
   }
+
+  body.printing-receipt #receiptModal {
+    position: static !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    inset: auto !important;
+  }
+
+  body.printing-receipt #receiptModal > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
   body.printing-receipt #receiptPrintArea,
   body.printing-receipt #receiptPrintArea * {
-    visibility: visible;
+    visibility: visible !important;
   }
+
   body.printing-receipt #receiptPrintArea {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 10mm;
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Normal Page Print (When not printing receipt) */
+  body:not(.printing-receipt) #adminBar, 
+  body:not(.printing-receipt) #adminAuthBtn, 
+  body:not(.printing-receipt) #refreshBtn, 
+  body:not(.printing-receipt) #donateInfoBtn, 
+  body:not(.printing-receipt) button {
+    display: none !important;
+  }
+
+  body:not(.printing-receipt) .bg-slate-900, 
+  body:not(.printing-receipt) .bg-slate-950, 
+  body:not(.printing-receipt) .bg-slate-900\/70, 
+  body:not(.printing-receipt) .bg-slate-900\/80 {
+    background: transparent !important;
+    border: 1px solid #ddd !important;
+    color: #000 !important;
+  }
+
+  body:not(.printing-receipt) .text-white, 
+  body:not(.printing-receipt) .text-slate-200, 
+  body:not(.printing-receipt) .text-slate-300, 
+  body:not(.printing-receipt) .text-slate-400 {
+    color: #000 !important;
   }
 }
 

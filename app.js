@@ -61,15 +61,19 @@ function formatTaka(num) {
 }
 
 // তারিখ সুন্দর করে দেখানোর হেল্পার
-function formatDateDisplay(dateStr) {
+function formatDateDisplay(dateStr, includeYear = false) {
   if (!dateStr) return '—';
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString('bn-BD', {
+    const options = {
       month: 'short',
       day: 'numeric'
-    });
+    };
+    if (includeYear) {
+      options.year = 'numeric';
+    }
+    return d.toLocaleDateString('bn-BD', options);
   } catch (e) {
     return dateStr;
   }
@@ -938,7 +942,7 @@ function viewReceipt(depositId) {
   const payBoxNagad = document.getElementById('payBoxNagad');
   const payBoxBank = document.getElementById('payBoxBank');
 
-  const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
+  const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0], true);
   const receiverName = item.receiver || 'Rejaul';
 
   if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
