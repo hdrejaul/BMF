@@ -912,6 +912,7 @@ function numberToBengaliWords(n) {
 }
 
 let currentReceiptId = null;
+let currentReceiptDonor = '';
 
 // User Feature 2: অনলাইন মানি রিসিট দেখা
 function viewReceipt(depositId) {
@@ -924,6 +925,8 @@ function viewReceipt(depositId) {
   const urlParamReceipt = new URLSearchParams(window.location.search).get('receipt');
   const isDirectLink = urlParamReceipt && (parseInt(urlParamReceipt, 10) === depositId);
   const displayName = (isAdmin || isDirectLink) ? (item.donor || 'সম্মানিত দাতা') : 'সম্মানিত শুভাকাঙ্ক্ষী';
+
+  currentReceiptDonor = (item.donor || displayName || 'দাতা').trim();
 
   const rcptId = document.getElementById('rcptId');
   const rcptDate = document.getElementById('rcptDate');
@@ -1061,14 +1064,21 @@ async function downloadReceiptImage(btn) {
       });
 
       const imgData = canvas.toDataURL('image/png', 1.0);
+      
+      // ফাইলনেম তৈরিতে 'bmd_দাতার নাম' ফরম্যাট (যেমন: bmd_বিজয় কর্মকার বা bmd_tanvir)
+      const cleanDonorName = (currentReceiptDonor || 'donor')
+        .replace(/[\/\\?%*:|"<>]/g, '') // স্পেশাল ক্যারেক্টার রিমুভ
+        .replace(/\s+/g, '_'); // স্পেসের বদলে আন্ডারস্কোর
+      const fileName = `bmd_${cleanDonorName}.png`;
+
       const link = document.createElement('a');
-      link.download = `Bashgari_Receipt_${currentReceiptId || '001'}.png`;
+      link.download = fileName;
       link.href = imgData;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      showToast('রশিদ ছবি সফলভাবে ডাউনলোড হয়েছে!');
+      showToast(`রশিদ ছবি (${fileName}) সফলভাবে ডাউনলোড হয়েছে!`);
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
