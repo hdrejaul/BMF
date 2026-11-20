@@ -316,18 +316,30 @@ function setupEvents() {
       return;
     }
 
-    // From ব্যক্তির ব্যালেন্স কমানো (expense হিসেবে বা handover হিসেবে)
+    // স্থানান্তর কোনো খরচ নয়! শুধুমাত্র এক হাত থেকে অন্য হাতে তহবিলের স্থানান্তর
     let sender = currentData.receivers.find(r => r.name.toLowerCase() === from.toLowerCase());
     let receiver = currentData.receivers.find(r => r.name.toLowerCase() === to.toLowerCase());
 
     if (sender) {
-      sender.expense = (Number(sender.expense) || 0) + amount;
-      sender.balance = sender.received - sender.expense;
+      // প্রদানকারীর প্রাপ্ত তহবিল থেকে স্থানান্তরকৃত অর্থ বিয়োগ (খরচ অপরিবর্তিত থাকবে)
+      sender.received = (Number(sender.received) || 0) - amount;
+      sender.balance = sender.received - (Number(sender.expense) || 0);
     }
     if (receiver) {
+      // গ্রহণকারীর প্রাপ্ত তহবিলে অর্থ যোগ (তার নামে যুক্ত হলো)
       receiver.received = (Number(receiver.received) || 0) + amount;
-      receiver.balance = receiver.received - receiver.expense;
+      receiver.balance = receiver.received - (Number(receiver.expense) || 0);
     }
+
+    // ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (ঐচ্ছিক সংরক্ষণ)
+    if (!currentData.transfers) currentData.transfers = [];
+    currentData.transfers.unshift({
+      date: new Date().toISOString().split('T')[0],
+      from,
+      to,
+      amount,
+      note
+    });
 
     render();
     saveLocal();
