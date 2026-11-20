@@ -935,6 +935,14 @@ function viewReceipt(depositId) {
   const rcptAmount = document.getElementById('rcptAmount');
   const rcptVerifyLink = document.getElementById('rcptVerifyLink');
   const rcptSignName = document.getElementById('rcptSignName');
+  const rcptHeaderLogo = document.getElementById('rcptHeaderLogo');
+  const rcptWatermarkLogo = document.getElementById('rcptWatermarkLogo');
+
+  // সিকিউর Base64 লোগো সেট করা যাতে ছবি ডাউনলোড ক্যানভাস সিকিউরিটি এরর না দেয়
+  if (typeof LOGO_BASE64 !== 'undefined' && LOGO_BASE64) {
+    if (rcptHeaderLogo) rcptHeaderLogo.src = LOGO_BASE64;
+    if (rcptWatermarkLogo) rcptWatermarkLogo.src = LOGO_BASE64;
+  }
 
   // পেমেন্ট মাধ্যম বক্স
   const payBoxCash = document.getElementById('payBoxCash');
@@ -1017,6 +1025,14 @@ async function downloadReceiptImage(btn) {
 
   showToast('হাই-কোয়ালিটি রশিদ ছবি তৈরি হচ্ছে...');
 
+  // ছবি তৈরির আগে লোগো Base64 ইনজেক্ট নিশ্চিত করা
+  const rcptHeaderLogo = document.getElementById('rcptHeaderLogo');
+  const rcptWatermarkLogo = document.getElementById('rcptWatermarkLogo');
+  if (typeof LOGO_BASE64 !== 'undefined' && LOGO_BASE64) {
+    if (rcptHeaderLogo) rcptHeaderLogo.src = LOGO_BASE64;
+    if (rcptWatermarkLogo) rcptWatermarkLogo.src = LOGO_BASE64;
+  }
+
   // html2canvas স্ক্রিপ্ট যদি লোড না হয়ে থাকে তবে ডাইনামিকালি লোড করার চেষ্টা
   if (typeof html2canvas === 'undefined') {
     try {
@@ -1034,15 +1050,14 @@ async function downloadReceiptImage(btn) {
 
   if (typeof html2canvas !== 'undefined') {
     try {
-      // রিসিট ক্লোন করে ব্রাউজার স্ক্রল বা মোডাল অপাসিটির ঝামেলা মুক্ত রাখা
       const canvas = await html2canvas(el, {
         scale: 2.5,
         useCORS: true,
-        allowTaint: false,
+        allowTaint: true,
         backgroundColor: '#ffffff',
         logging: false,
         scrollX: 0,
-        scrollY: 0
+        scrollY: -window.scrollY
       });
 
       const imgData = canvas.toDataURL('image/png', 1.0);

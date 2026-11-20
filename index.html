@@ -436,14 +436,14 @@
         
         <!-- Center Watermark Logo with soft glow -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
-          <img src="logo.jpg" alt="" class="w-52 sm:w-64 h-52 sm:h-64 object-contain opacity-[0.055]">
+          <img id="rcptWatermarkLogo" src="logo.jpg" alt="" class="w-52 sm:w-64 h-52 sm:h-64 object-contain opacity-[0.055]">
         </div>
 
         <div class="relative z-10 space-y-4">
           <!-- Top Header: Logo + Organization Info + Badges -->
           <div class="flex items-start justify-between gap-3 border-b-2 border-emerald-900/15 pb-3.5">
             <div class="flex items-center gap-3">
-              <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-contain border-2 border-emerald-600 p-0.5 bg-white shadow-md shadow-emerald-600/10 shrink-0">
+              <img id="rcptHeaderLogo" src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-contain border-2 border-emerald-600 p-0.5 bg-white shadow-md shadow-emerald-600/10 shrink-0">
               <div>
                 <h2 class="text-base sm:text-xl font-black text-emerald-950 tracking-tight leading-snug">বাঁশগাড়ি মানবতার দেওয়াল</h2>
                 <p class="text-[11px] sm:text-xs text-slate-600 font-semibold mt-0.5">একটি অরাজনৈতিক ও স্বেচ্ছাসেবী সামাজিক সংগঠন</p>
@@ -1000,6 +1000,7 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-xl border text-xs font-semibold shadow-2xl transition-all"></div>
 
   <!-- Script -->
+  <script src="logo_base64.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
