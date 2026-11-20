@@ -10,20 +10,21 @@
  * ৬. Select type (গিয়ার আইকন) থেকে 'Web app' সিলেক্ট করুন।
  * ৭. 'Description' এ লিখুন: "Bashgari Manobotar Dewal API"
  * ৮. 'Execute as' রাখুন: "Me"
- * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone" (যাতে ওয়েবসাইট থেকে ডাটা রিড করা যায়)
+ * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone" (যাতে সাধারণ ইউজাররা ডাটা দেখতে পারে এবং এডমিনরা এন্ট্রি করতে পারে)
  * ১০. 'Deploy' বাটনে চাপ দিন এবং প্রয়োজনে অনুমতি (Authorize access) দিন।
- * ১১. যে "Web app URL" (যেমন: https://script.google.com/macros/s/.../exec) পাবেন, সেটি কপি করে ওয়েবসাইটের Settings এ বসিয়ে দিন!
+ * ১১. যে "Web app URL" পাবেন, সেটি কপি করে ওয়েবসাইটের Settings এ বসিয়ে দিন!
  */
 
+// এডমিন সিক্রেট পিন কোড (আপনি চাইলে নিজের মতো পরিবর্তন করতে পারেন)
+var ADMIN_PIN = "1234";
+
+// ১. ডাটা পড়ার ফাংশন (সাধারণ ভিজিটরদের জন্য Read-Only)
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0]; // প্রথম শিট বা নাম দিতে পারেন ss.getSheetByName("Sheet1")
-    
-    // সম্পূর্ণ শিটের ডাটা
+    var sheet = ss.getSheets()[0];
     var data = sheet.getDataRange().getValues();
     
-    // ফলাফল অবজেক্ট
     var result = {
       status: "success",
       lastUpdated: new Date().toISOString(),
@@ -37,16 +38,24 @@ function doGet(e) {
       receivers: []
     };
     
-    // ১. Deposits এক্সট্রাক্ট করা (কলাম A থেকে E)
-    // শিটের হেডার রো সাধারণত রো ৩ বা ৪ এ থাকে
+    // Deposits এক্সট্রাক্ট করা (কলাম A থেকে E)
     for (var r = 3; r < data.length; r++) {
       var donor = data[r][1] ? String(data[r][1]).trim() : "";      // Column B: Donor Person
       var receiver = data[r][3] ? String(data[r][3]).trim() : "";   // Column D: Receiver Person
       var amount = cleanNumber(data[r][4]);                          // Column E: Amount
+      var dateVal = data[r][0];                                      // Column A বা ডেট কলাম
       
+      var formattedDate = "";
+      if (dateVal instanceof Date) {
+        formattedDate = Utilities.formatDate(dateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      } else if (dateVal) {
+        formattedDate = String(dateVal).trim();
+      }
+
       if (donor || receiver || amount > 0) {
         result.deposits.push({
           id: result.deposits.length + 1,
+          date: formattedDate,
           donor: donor || "অজ্ঞাত",
           receiver: receiver || "অনির্দিষ্ট",
           amount: amount
@@ -54,28 +63,27 @@ function doGet(e) {
       }
     }
     
-    // ২. Details of total Cost / Expenses এক্সট্রাক্ট করা (কলাম G থেকে M)
+    // Details of total Cost / Expenses এক্সট্রাক্ট করা (কলাম G থেকে M)
     for (var r = 3; r < data.length; r++) {
       var sl = data[r][6];                                           // Column G: SL
-      var dateVal = data[r][7];                                      // Column H: Date
+      var expDateVal = data[r][7];                                   // Column H: Date
       var spender = data[r][8] ? String(data[r][8]).trim() : "";     // Column I: Spender's Name
       var description = data[r][9] ? String(data[r][9]).trim() : ""; // Column J: Description
       var perKg = cleanNumber(data[r][10]);                          // Column K: Per kg
       var kgBox = cleanNumber(data[r][11]);                          // Column L: KG/Box
       var costAmount = cleanNumber(data[r][12]);                     // Column M: Amount
       
-      // ফরম্যাটেড তারিখ
-      var formattedDate = "";
-      if (dateVal instanceof Date) {
-        formattedDate = Utilities.formatDate(dateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
-      } else if (dateVal) {
-        formattedDate = String(dateVal).trim();
+      var formattedExpDate = "";
+      if (expDateVal instanceof Date) {
+        formattedExpDate = Utilities.formatDate(expDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      } else if (expDateVal) {
+        formattedExpDate = String(expDateVal).trim();
       }
       
       if (spender || description || costAmount > 0) {
         result.expenses.push({
           id: sl || (result.expenses.length + 1),
-          date: formattedDate,
+          date: formattedExpDate,
           spender: spender || "অনির্দিষ্ট",
           description: description || "খরচের বিবরণ নেই",
           perKg: perKg,
@@ -85,7 +93,7 @@ function doGet(e) {
       }
     }
     
-    // ৩. Total Donation Receiver এক্সট্রাক্ট করা (কলাম Q থেকে U)
+    // Total Donation Receiver এক্সট্রাক্ট করা (কলাম Q থেকে U)
     for (var r = 3; r < data.length; r++) {
       var rSL = data[r][16];                                         // Column Q: SL
       var rName = data[r][17] ? String(data[r][17]).trim() : "";    // Column R: Received (Name)
@@ -119,6 +127,100 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify({
       status: "error",
       message: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (শুধুমাত্র এডমিনের জন্য)
+function doPost(e) {
+  try {
+    var raw = e.postData ? e.postData.contents : "";
+    var body = {};
+    if (raw) {
+      body = JSON.parse(raw);
+    } else if (e.parameter) {
+      body = e.parameter;
+    }
+
+    // পিন ভেরিফিকেশন
+    if (body.pin !== ADMIN_PIN) {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "ভুল এডমিন পিন কোড! অ্যাক্সেস প্রত্যাখ্যাত।"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheets()[0];
+    var data = sheet.getDataRange().getValues();
+
+    // ক) নতুন অনুদান যোগ করা
+    if (body.action === "addDeposit") {
+      var targetRow = -1;
+      for (var r = 3; r < data.length; r++) {
+        if (!data[r][1] && !data[r][4]) { // Column B এবং E ফাঁকা থাকলে
+          targetRow = r + 1;
+          break;
+        }
+      }
+      if (targetRow === -1) {
+        targetRow = data.length + 1;
+      }
+
+      sheet.getRange(targetRow, 2).setValue(body.donor || "অজ্ঞাত");
+      sheet.getRange(targetRow, 4).setValue(body.receiver || "Rejaul");
+      sheet.getRange(targetRow, 5).setValue(cleanNumber(body.amount));
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "নতুন অনুদান সফলভাবে শিটে যুক্ত হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // খ) নতুন খরচ যোগ করা
+    if (body.action === "addExpense") {
+      var targetExpRow = -1;
+      for (var r = 3; r < data.length; r++) {
+        if (!data[r][8] && !data[r][9] && !data[r][12]) { // Col I, J, M ফাঁকা থাকলে
+          targetExpRow = r + 1;
+          break;
+        }
+      }
+      if (targetExpRow === -1) {
+        targetExpRow = data.length + 1;
+      }
+
+      sheet.getRange(targetExpRow, 7).setValue(targetExpRow - 3); // Col G: SL
+      sheet.getRange(targetExpRow, 8).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd")); // Col H: Date
+      sheet.getRange(targetExpRow, 9).setValue(body.spender || "অনির্দিষ্ট"); // Col I: Spender
+      sheet.getRange(targetExpRow, 10).setValue(body.description || "খরচ"); // Col J: Description
+      sheet.getRange(targetExpRow, 11).setValue(cleanNumber(body.perKg)); // Col K: Per kg
+      sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.kgBox)); // Col L: KG/Box
+      sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.amount)); // Col M: Amount
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "নতুন খরচ সফলভাবে শিটে যুক্ত হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // গ) পিন যাচাই করা
+    if (body.action === "verifyPin") {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "এডমিন পিন সঠিক!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: "অজানা অ্যাকশন!"
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: err.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   }
 }

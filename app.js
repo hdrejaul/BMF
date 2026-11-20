@@ -1,8 +1,9 @@
 /**
  * বাঁশগাড়ি মানবতার দেওয়াল - Transparency Dashboard App Logic
+ * Role-based: Public Users (View-Only) & Admins (Add/Update/Delete)
  */
 
-// ডেমো ডাটা (ছবিতে থাকা এক্সেল শিটের অবিকল রূপ)
+// ডিফল্ট ডেমো ডাটা (শিটের তথ্যানুযায়ী)
 const DEFAULT_DATA = {
   status: "success",
   lastUpdated: new Date().toISOString(),
@@ -17,9 +18,7 @@ const DEFAULT_DATA = {
     { id: 3, donor: "বিজয় কর্মকার", receiver: "Rejaul", amount: 3150, date: "2026-11-17" },
     { id: 4, donor: "তানভীর হাসান", receiver: "Arman", amount: 2700, date: "2026-11-18" }
   ],
-  expenses: [
-    // শিটে খরচ বর্তমানে শূন্য
-  ],
+  expenses: [],
   receivers: [
     { sl: 1, name: "Rejaul", received: 11250, expense: 0, balance: 11250 },
     { sl: 2, name: "Arman", received: 2700, expense: 0, balance: 2700 },
@@ -28,11 +27,15 @@ const DEFAULT_DATA = {
   ]
 };
 
-// স্টেট ম্যানেজমেন্ট (ডিফল্টভাবে 'combined' ট্যাব ওপেন হবে)
+// স্টেট ভেরিয়েবল
 let currentData = { ...DEFAULT_DATA };
 let activeTab = 'combined';
 let combinedSubView = 'sideBySide'; // 'sideBySide' or 'cashbook'
 let charts = {};
+
+// এডমিন সিক্রেট পিন (ডিফল্ট: 1234)
+let adminPin = localStorage.getItem('manobota_admin_pin') || '1234';
+let isAdmin = sessionStorage.getItem('manobota_is_admin') === 'true';
 
 // লোকাল স্টোরেজ কি
 const STORAGE_KEY_URL = 'manobota_sheet_api_url';
@@ -81,7 +84,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // ইভেন্ট লিসেনার সেটআপ
   setupEventListeners();
 
-  // যদি API URL থাকে তবে লাইভ ফেচ করার চেষ্টা করা হবে
+  // এডমিন স্টেট আপডেট
+  updateAdminUI();
+
+  // তারিখ ফিল্ডে আজকের তারিখ সেট
+  const today = new Date().toISOString().split('T')[0];
+  const depDateInput = document.getElementById('modalDepositDate');
+  const expDateInput = document.getElementById('modalExpenseDate');
+  if (depDateInput) depDateInput.value = today;
+  if (expDateInput) expDateInput.value = today;
+
+  // লাইভ ডাটা লোড
   if (savedUrl) {
     fetchLiveData(savedUrl, false);
   } else {
@@ -95,12 +108,11 @@ function setupEventListeners() {
   const tabButtons = document.querySelectorAll('.tab-btn');
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      switchTab(target);
+      switchTab(btn.dataset.tab);
     });
   });
 
-  // পাশাপাশি ভিউ বনাম ক্যাশবহি ভিউ টগল বাটন
+  // পাশাপাশি বনাম ক্যাশবহি ভিউ সুইচ
   const viewSideBySideBtn = document.getElementById('viewSideBySideBtn');
   const viewCashbookBtn = document.getElementById('viewCashbookBtn');
   const sideBySideContainer = document.getElementById('sideBySideContainer');
@@ -127,33 +139,13 @@ function setupEventListeners() {
     });
   }
 
-  // পাশাপাশি ভিউয়ের সার্চ ইনপুটস
+  // সার্চ ইনপুটস
   const sideSearchDeposit = document.getElementById('sideSearchDeposit');
-  if (sideSearchDeposit) {
-    sideSearchDeposit.addEventListener('input', renderSideDeposits);
-  }
+  if (sideSearchDeposit) sideSearchDeposit.addEventListener('input', renderSideDeposits);
 
   const sideSearchExpense = document.getElementById('sideSearchExpense');
-  if (sideSearchExpense) {
-    sideSearchExpense.addEventListener('input', renderSideExpenses);
-  }
+  if (sideSearchExpense) sideSearchExpense.addEventListener('input', renderSideExpenses);
 
-  // রিফ্রেশ বাটন
-  const refreshBtn = document.getElementById('refreshBtn');
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', () => {
-      const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
-      if (savedUrl) {
-        fetchLiveData(savedUrl, true);
-      } else {
-        showToast('কোনো শিট লিঙ্ক যুক্ত নেই! ডেমো ডাটা রিলোড হচ্ছে।', 'info');
-        currentData = { ...DEFAULT_DATA };
-        renderAll();
-      }
-    });
-  }
-
-  // অন্যান্য ট্যাবের সার্চ ও ফিল্টার
   const searchDeposit = document.getElementById('searchDeposit');
   if (searchDeposit) searchDeposit.addEventListener('input', renderDepositsTable);
 
@@ -163,7 +155,147 @@ function setupEventListeners() {
   const searchExpense = document.getElementById('searchExpense');
   if (searchExpense) searchExpense.addEventListener('input', renderExpensesTable);
 
-  // সেটিংস মডাল ওপেন/ক্লোজ
+  // রিফ্রেশ বাটন
+  const refreshBtn = document.getElementById('refreshBtn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
+      if (savedUrl) {
+        fetchLiveData(savedUrl, true);
+      } else {
+        showToast('কোনো শিট লিঙ্ক যুক্ত নেই! ডেমো ডাটা রিফ্রেশ করা হয়েছে।', 'info');
+        renderAll();
+      }
+    });
+  }
+
+  // ==========================================
+  // এডমিন অথেনটিকেশন ও মডাল হ্যান্ডলার্স
+  // ==========================================
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+  const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+  const adminLoginModal = document.getElementById('adminLoginModal');
+  const closeAdminLoginModalBtn = document.getElementById('closeAdminLoginModalBtn');
+  const cancelAdminLoginBtn = document.getElementById('cancelAdminLoginBtn');
+  const submitAdminLoginBtn = document.getElementById('submitAdminLoginBtn');
+  const adminPinInput = document.getElementById('adminPinInput');
+
+  if (adminLoginBtn && adminLoginModal) {
+    adminLoginBtn.addEventListener('click', () => {
+      adminLoginModal.classList.remove('hidden');
+      adminLoginModal.classList.add('flex');
+      if (adminPinInput) {
+        adminPinInput.value = '';
+        setTimeout(() => adminPinInput.focus(), 100);
+      }
+    });
+  }
+
+  const closeLoginModal = () => {
+    if (adminLoginModal) {
+      adminLoginModal.classList.add('hidden');
+      adminLoginModal.classList.remove('flex');
+    }
+  };
+
+  if (closeAdminLoginModalBtn) closeAdminLoginModalBtn.addEventListener('click', closeLoginModal);
+  if (cancelAdminLoginBtn) cancelAdminLoginBtn.addEventListener('click', closeLoginModal);
+
+  if (submitAdminLoginBtn && adminPinInput) {
+    submitAdminLoginBtn.addEventListener('click', handleAdminLogin);
+    adminPinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAdminLogin();
+    });
+  }
+
+  if (adminLogoutBtn) {
+    adminLogoutBtn.addEventListener('click', () => {
+      isAdmin = false;
+      sessionStorage.removeItem('manobota_is_admin');
+      updateAdminUI();
+      renderAll();
+      showToast('এডমিন মোড থেকে সফলভাবে লগআউট হয়েছেন।', 'info');
+    });
+  }
+
+  // ==========================================
+  // নতুন জমা (Add Donation) মডাল হ্যান্ডলার্স
+  // ==========================================
+  const openAddDepositModalBtn = document.getElementById('openAddDepositModalBtn');
+  const addDepositModal = document.getElementById('addDepositModal');
+  const closeAddDepositModalBtn = document.getElementById('closeAddDepositModalBtn');
+  const cancelAddDepositBtn = document.getElementById('cancelAddDepositBtn');
+  const addDepositForm = document.getElementById('addDepositForm');
+
+  if (openAddDepositModalBtn && addDepositModal) {
+    openAddDepositModalBtn.addEventListener('click', () => {
+      addDepositModal.classList.remove('hidden');
+      addDepositModal.classList.add('flex');
+    });
+  }
+
+  const closeDepositModal = () => {
+    if (addDepositModal) {
+      addDepositModal.classList.add('hidden');
+      addDepositModal.classList.remove('flex');
+    }
+  };
+
+  if (closeAddDepositModalBtn) closeAddDepositModalBtn.addEventListener('click', closeDepositModal);
+  if (cancelAddDepositBtn) cancelAddDepositBtn.addEventListener('click', closeDepositModal);
+
+  if (addDepositForm) {
+    addDepositForm.addEventListener('submit', handleAddDepositSubmit);
+  }
+
+  // ==========================================
+  // নতুন খরচ (Add Expense) মডাল হ্যান্ডলার্স
+  // ==========================================
+  const openAddExpenseModalBtn = document.getElementById('openAddExpenseModalBtn');
+  const addExpenseModal = document.getElementById('addExpenseModal');
+  const closeAddExpenseModalBtn = document.getElementById('closeAddExpenseModalBtn');
+  const cancelAddExpenseBtn = document.getElementById('cancelAddExpenseBtn');
+  const addExpenseForm = document.getElementById('addExpenseForm');
+  const modalExpensePerKg = document.getElementById('modalExpensePerKg');
+  const modalExpenseKgBox = document.getElementById('modalExpenseKgBox');
+  const modalExpenseAmount = document.getElementById('modalExpenseAmount');
+
+  // অটো মাল্টিপ্লিকেশন (দর x পরিমাণ = মোট টাকা)
+  const calcExpenseTotal = () => {
+    const rate = parseFloat(modalExpensePerKg.value) || 0;
+    const qty = parseFloat(modalExpenseKgBox.value) || 0;
+    if (rate > 0 && qty > 0) {
+      modalExpenseAmount.value = Math.round(rate * qty);
+    }
+  };
+
+  if (modalExpensePerKg) modalExpensePerKg.addEventListener('input', calcExpenseTotal);
+  if (modalExpenseKgBox) modalExpenseKgBox.addEventListener('input', calcExpenseTotal);
+
+  if (openAddExpenseModalBtn && addExpenseModal) {
+    openAddExpenseModalBtn.addEventListener('click', () => {
+      addExpenseModal.classList.remove('hidden');
+      addExpenseModal.classList.add('flex');
+    });
+  }
+
+  const closeExpenseModal = () => {
+    if (addExpenseModal) {
+      addExpenseModal.classList.add('hidden');
+      addExpenseModal.classList.remove('flex');
+    }
+  };
+
+  if (closeAddExpenseModalBtn) closeAddExpenseModalBtn.addEventListener('click', closeExpenseModal);
+  if (cancelAddExpenseBtn) cancelAddExpenseBtn.addEventListener('click', closeExpenseModal);
+
+  if (addExpenseForm) {
+    addExpenseForm.addEventListener('submit', handleAddExpenseSubmit);
+  }
+
+  // ==========================================
+  // সেটিংস মডাল
+  // ==========================================
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsModal = document.getElementById('settingsModal');
   const closeSettingsBtn = document.getElementById('closeSettingsBtn');
@@ -211,6 +343,217 @@ function setupEventListeners() {
       settingsModal.classList.remove('flex');
     });
   }
+}
+
+// এডমিন লগইন যাচাই
+function handleAdminLogin() {
+  const pinInput = document.getElementById('adminPinInput');
+  const enteredPin = (pinInput?.value || '').trim();
+
+  if (enteredPin === adminPin) {
+    isAdmin = true;
+    sessionStorage.setItem('manobota_is_admin', 'true');
+    const modal = document.getElementById('adminLoginModal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    updateAdminUI();
+    renderAll();
+    showToast('অভিনন্দন! আপনি সফলভাবে এডমিন হিসেবে লগইন করেছেন।', 'success');
+  } else {
+    showToast('ভুল এডমিন পিন কোড! অনুগ্রহ করে সঠিক পিন দিন।', 'error');
+  }
+}
+
+// এডমিন ইন্টারফেস টগল
+function updateAdminUI() {
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+  const adminActiveBadge = document.getElementById('adminActiveBadge');
+  const adminActionBar = document.getElementById('adminActionBar');
+
+  if (isAdmin) {
+    if (adminLoginBtn) adminLoginBtn.classList.add('hidden');
+    if (adminActiveBadge) {
+      adminActiveBadge.classList.remove('hidden');
+      adminActiveBadge.classList.add('flex');
+    }
+    if (adminActionBar) adminActionBar.classList.remove('hidden');
+  } else {
+    if (adminLoginBtn) adminLoginBtn.classList.remove('hidden');
+    if (adminActiveBadge) {
+      adminActiveBadge.classList.add('hidden');
+      adminActiveBadge.classList.remove('flex');
+    }
+    if (adminActionBar) adminActionBar.classList.add('hidden');
+  }
+}
+
+// নতুন জমা সাবমিট হ্যান্ডলার (Google Sheet + Local)
+async function handleAddDepositSubmit(e) {
+  e.preventDefault();
+  const donor = document.getElementById('modalDonorName')?.value.trim();
+  const receiver = document.getElementById('modalDepositReceiver')?.value.trim() || 'Rejaul';
+  const amount = parseFloat(document.getElementById('modalDepositAmount')?.value) || 0;
+  const date = document.getElementById('modalDepositDate')?.value || new Date().toISOString().split('T')[0];
+
+  if (!donor || amount <= 0) {
+    showToast('সঠিক দাতার নাম এবং টাকার পরিমাণ লিখুন!', 'warning');
+    return;
+  }
+
+  const newDeposit = {
+    id: currentData.deposits.length + 1,
+    donor,
+    receiver,
+    amount,
+    date
+  };
+
+  // ১. লোকাল স্টেটে দ্রুত যোগ
+  currentData.deposits.unshift(newDeposit);
+  updateReceiverTotal(receiver, amount, 0);
+  renderAll();
+
+  // মডাল বন্ধ
+  const addDepositModal = document.getElementById('addDepositModal');
+  if (addDepositModal) {
+    addDepositModal.classList.add('hidden');
+    addDepositModal.classList.remove('flex');
+  }
+  document.getElementById('addDepositForm')?.reset();
+
+  showToast(`সফল হয়েছে! ${donor}-এর ৳${amount} অনুদান যোগ হয়েছে।`, 'success');
+
+  // ২. Google Sheet API এ পোস্ট করা (যদি সংযুক্ত থাকে)
+  const scriptUrl = localStorage.getItem(STORAGE_KEY_URL);
+  if (scriptUrl) {
+    try {
+      await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'addDeposit',
+          pin: adminPin,
+          donor: donor,
+          receiver: receiver,
+          amount: amount,
+          date: date
+        })
+      });
+      showToast('গুগল শিটেও এন্ট্রিটি সফলভাবে সংরক্ষিত হয়েছে!', 'success');
+    } catch (err) {
+      console.warn('Google Sheet Sync warning:', err);
+    }
+  }
+
+  localStorage.setItem(STORAGE_KEY_CACHED_DATA, JSON.stringify(currentData));
+}
+
+// নতুন খরচ সাবমিট হ্যান্ডলার (Google Sheet + Local)
+async function handleAddExpenseSubmit(e) {
+  e.preventDefault();
+  const description = document.getElementById('modalExpenseDesc')?.value.trim();
+  const spender = document.getElementById('modalExpenseSpender')?.value.trim() || 'অনির্দিষ্ট';
+  const date = document.getElementById('modalExpenseDate')?.value || new Date().toISOString().split('T')[0];
+  const perKg = parseFloat(document.getElementById('modalExpensePerKg')?.value) || 0;
+  const kgBox = parseFloat(document.getElementById('modalExpenseKgBox')?.value) || 0;
+  const amount = parseFloat(document.getElementById('modalExpenseAmount')?.value) || 0;
+
+  if (!description || amount <= 0) {
+    showToast('সঠিক খরচের বিবরণ এবং টাকার পরিমাণ দিন!', 'warning');
+    return;
+  }
+
+  const newExpense = {
+    id: currentData.expenses.length + 1,
+    date,
+    spender,
+    description,
+    perKg,
+    kgBox,
+    amount
+  };
+
+  // ১. লোকাল স্টেটে দ্রুত যোগ
+  currentData.expenses.unshift(newExpense);
+  updateReceiverTotal(spender, 0, amount);
+  renderAll();
+
+  // মডাল বন্ধ
+  const addExpenseModal = document.getElementById('addExpenseModal');
+  if (addExpenseModal) {
+    addExpenseModal.classList.add('hidden');
+    addExpenseModal.classList.remove('flex');
+  }
+  document.getElementById('addExpenseForm')?.reset();
+
+  showToast(`সফল হয়েছে! "${description}" বাবদ ৳${amount} খরচ যোগ হয়েছে।`, 'success');
+
+  // ২. Google Sheet API এ পোস্ট করা
+  const scriptUrl = localStorage.getItem(STORAGE_KEY_URL);
+  if (scriptUrl) {
+    try {
+      await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'addExpense',
+          pin: adminPin,
+          description: description,
+          spender: spender,
+          date: date,
+          perKg: perKg,
+          kgBox: kgBox,
+          amount: amount
+        })
+      });
+      showToast('গুগল শিটেও খরচটি সফলভাবে সংরক্ষিত হয়েছে!', 'success');
+    } catch (err) {
+      console.warn('Google Sheet Sync warning:', err);
+    }
+  }
+
+  localStorage.setItem(STORAGE_KEY_CACHED_DATA, JSON.stringify(currentData));
+}
+
+// রিসিভারদের মোট যোগফল সমন্বয়
+function updateReceiverTotal(name, addReceived, addExpense) {
+  let rec = currentData.receivers.find(r => r.name.toLowerCase() === name.toLowerCase());
+  if (rec) {
+    rec.received = (Number(rec.received) || 0) + addReceived;
+    rec.expense = (Number(rec.expense) || 0) + addExpense;
+    rec.balance = rec.received - rec.expense;
+  } else if (addReceived > 0 || addExpense > 0) {
+    currentData.receivers.push({
+      sl: currentData.receivers.length + 1,
+      name: name,
+      received: addReceived,
+      expense: addExpense,
+      balance: addReceived - addExpense
+    });
+  }
+}
+
+// আইটেম ডিলিট করার হ্যান্ডলার (শুধুমাত্র এডমিনের জন্য)
+function deleteEntry(type, id) {
+  if (!isAdmin) {
+    showToast('আপনার ডিলিট করার অনুমতি নেই!', 'error');
+    return;
+  }
+
+  if (!confirm('আপনি কি নিশ্চিত যে এই এন্ট্রিটি মুছে ফেলতে চান?')) return;
+
+  if (type === 'deposit') {
+    currentData.deposits = currentData.deposits.filter(d => d.id !== id);
+    showToast('অনুদান এন্ট্রিটি মুছে ফেলা হয়েছে।', 'info');
+  } else if (type === 'expense') {
+    currentData.expenses = currentData.expenses.filter(e => e.id !== id);
+    showToast('খরচের এন্ট্রিটি মুছে ফেলা হয়েছে।', 'info');
+  }
+
+  renderAll();
+  localStorage.setItem(STORAGE_KEY_CACHED_DATA, JSON.stringify(currentData));
 }
 
 // ট্যাব সুইচিং হ্যান্ডলার
@@ -306,6 +649,7 @@ function renderAll() {
   renderReceiversTable();
   populateReceiverFilterOptions();
   renderCharts();
+  toggleAdminActionColumns();
 
   // লাস্ট আপডেটেড সময়
   const lastUpdatedEl = document.getElementById('lastUpdatedTime');
@@ -313,6 +657,18 @@ function renderAll() {
     const d = new Date(currentData.lastUpdated);
     lastUpdatedEl.innerText = d.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) + ' (' + d.toLocaleDateString('bn-BD') + ')';
   }
+}
+
+// এডমিন অ্যাকশন কলাম টগল
+function toggleAdminActionColumns() {
+  const adminCols = document.querySelectorAll('.admin-only-col');
+  adminCols.forEach(col => {
+    if (isAdmin) {
+      col.classList.remove('hidden');
+    } else {
+      col.classList.add('hidden');
+    }
+  });
 }
 
 // মোট হিসাব ক্যালকুলেশন
@@ -373,7 +729,7 @@ function renderSideDeposits() {
   if (countEl) countEl.innerText = `${filtered.length} জন দাতা`;
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-500">কোনো জমা তথ্য মেলেনি</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="py-8 text-center text-slate-500">কোনো জমা তথ্য মেলেনি</td></tr>`;
     return;
   }
 
@@ -392,8 +748,17 @@ function renderSideDeposits() {
       <td class="py-2.5 px-3 text-right font-bold text-emerald-400 font-mono text-xs">
         ${formatTaka(item.amount)}
       </td>
+      ${isAdmin ? `
+        <td class="py-2.5 px-3 text-center admin-only-col">
+          <button onclick="deleteEntry('deposit', ${item.id})" title="মুছুন" class="p-1 rounded text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </td>
+      ` : ''}
     </tr>
   `).join('');
+
+  lucide.createIcons();
 }
 
 // পাশাপাশি ভিউ: খরচের তালিকা (ডান কলাম)
@@ -419,10 +784,10 @@ function renderSideExpenses() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="4" class="py-10 text-center text-slate-400">
+        <td colspan="${isAdmin ? 5 : 4}" class="py-10 text-center text-slate-400">
           <i data-lucide="receipt" class="w-8 h-8 mx-auto text-slate-600 mb-2"></i>
           <p class="font-medium text-slate-300 text-xs">কোনো খরচের হিসাব নেই</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">শিটে খরচ এন্ট্রি দিলে স্বয়ংক্রিয়ভাবে এখানে দেখাবে</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">এডমিন প্যানেল থেকে নতুন খরচ যোগ করতে পারেন</p>
         </td>
       </tr>
     `;
@@ -443,6 +808,13 @@ function renderSideExpenses() {
       <td class="py-2.5 px-3 text-right font-bold text-rose-400 font-mono text-xs">
         ${formatTaka(item.amount)}
       </td>
+      ${isAdmin ? `
+        <td class="py-2.5 px-3 text-center admin-only-col">
+          <button onclick="deleteEntry('expense', ${item.id})" title="মুছুন" class="p-1 rounded text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </td>
+      ` : ''}
     </tr>
   `).join('');
 
@@ -459,10 +831,8 @@ function renderCashbook() {
     balanceTextEl.innerText = formatTaka(currentData.summary.currentBalance);
   }
 
-  // সব জমা ও খরচ এক তালিকায় আনা
   const transactions = [];
 
-  // জমা যোগ করা
   currentData.deposits.forEach(d => {
     transactions.push({
       type: 'deposit',
@@ -474,7 +844,6 @@ function renderCashbook() {
     });
   });
 
-  // খরচ যোগ করা
   currentData.expenses.forEach(e => {
     transactions.push({
       type: 'expense',
@@ -491,7 +860,6 @@ function renderCashbook() {
     return;
   }
 
-  // রানিং ব্যালেন্স গণনা
   let runningBalance = 0;
   tbody.innerHTML = transactions.map((t, idx) => {
     if (t.type === 'deposit') {
@@ -517,7 +885,7 @@ function renderCashbook() {
           ${isDeposit ? '+' + formatTaka(t.depositAmount) : '—'}
         </td>
         <td class="py-3 px-4 text-right font-mono font-bold text-rose-400">
-          {!isDeposit ? '-' + formatTaka(t.expenseAmount) : '—'}
+          ${!isDeposit ? '-' + formatTaka(t.expenseAmount) : '—'}
         </td>
         <td class="py-3 px-4 text-right font-mono font-bold text-white text-sm">
           ${formatTaka(runningBalance)}
@@ -527,7 +895,7 @@ function renderCashbook() {
   }).join('');
 }
 
-// রিসিভার কার্ড গ্রিড (এক নজরে ট্যাব)
+// রিসিভার কার্ড গ্রিড
 function renderReceiversGrid() {
   const container = document.getElementById('receiversCardGrid');
   if (!container) return;
@@ -592,7 +960,7 @@ function populateReceiverFilterOptions() {
     uniqueReceivers.map(name => `<option value="${name}" ${name === currentVal ? 'selected' : ''}>${name}</option>`).join('');
 }
 
-// জমার তালিকা টেবিল রেন্ডার (শুধু জমার তালিকা ট্যাব)
+// জমার তালিকা টেবিল রেন্ডার
 function renderDepositsTable() {
   const tbody = document.getElementById('depositsTableBody');
   const countEl = document.getElementById('filteredDepositCount');
@@ -620,7 +988,7 @@ function renderDepositsTable() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="py-10 text-center text-slate-400">
+        <td colspan="${isAdmin ? 6 : 5}" class="py-10 text-center text-slate-400">
           <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-600 mb-2"></i>
           কোনো অনুদান এন্ট্রি পাওয়া যায়নি
         </td>
@@ -649,13 +1017,20 @@ function renderDepositsTable() {
       <td class="py-3 px-4 text-center">
         <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">গৃহীত</span>
       </td>
+      ${isAdmin ? `
+        <td class="py-3 px-4 text-center admin-only-col">
+          <button onclick="deleteEntry('deposit', ${item.id})" title="মুছুন" class="p-1.5 rounded-lg text-rose-400 hover:text-white hover:bg-rose-600/30 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </td>
+      ` : ''}
     </tr>
   `).join('');
 
   lucide.createIcons();
 }
 
-// খরচের তালিকা টেবিল রেন্ডার (শুধু খরচের তালিকা ট্যাব)
+// খরচের তালিকা টেবিল রেন্ডার
 function renderExpensesTable() {
   const tbody = document.getElementById('expensesTableBody');
   const countEl = document.getElementById('filteredExpenseCount');
@@ -678,12 +1053,12 @@ function renderExpensesTable() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="py-12 text-center text-slate-400">
+        <td colspan="${isAdmin ? 8 : 7}" class="py-12 text-center text-slate-400">
           <div class="w-12 h-12 rounded-full bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-500">
             <i data-lucide="receipt" class="w-6 h-6"></i>
           </div>
           <p class="font-medium text-slate-300">এখনো পর্যন্ত কোনো খরচের হিসাব যোগ করা হয়নি</p>
-          <p class="text-xs text-slate-500 mt-1">শিটে 'Details of total Cost' কলামে এন্ট্রি দিলে এখানে স্বয়ংক্রিয়ভাবে দেখাবে।</p>
+          <p class="text-xs text-slate-500 mt-1">এডমিন প্যানেলে লগইন করে সরাসরি নতুন খরচ যোগ করতে পারেন।</p>
         </td>
       </tr>
     `;
@@ -700,13 +1075,20 @@ function renderExpensesTable() {
       <td class="py-3 px-4 text-right text-xs text-slate-400 font-mono">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
       <td class="py-3 px-4 text-right text-xs text-slate-400 font-mono">${item.kgBox || '—'}</td>
       <td class="py-3 px-4 text-right font-bold text-rose-400 font-mono text-sm">${formatTaka(item.amount)}</td>
+      ${isAdmin ? `
+        <td class="py-3 px-4 text-center admin-only-col">
+          <button onclick="deleteEntry('expense', ${item.id})" title="মুছুন" class="p-1.5 rounded-lg text-rose-400 hover:text-white hover:bg-rose-600/30 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </td>
+      ` : ''}
     </tr>
   `).join('');
 
   lucide.createIcons();
 }
 
-// রিসিভারদের বিস্তারিত টেবিল (রিসিভার হিসাব ট্যাব)
+// রিসিভারদের বিস্তারিত টেবিল
 function renderReceiversTable() {
   const tbody = document.getElementById('receiversTableBody');
   if (!tbody) return;

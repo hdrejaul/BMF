@@ -72,15 +72,59 @@
           <span class="hidden sm:inline">প্রিন্ট</span>
         </button>
 
-        <!-- Google Sheet Connect Settings Button -->
-        <button id="settingsBtn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all">
-          <i data-lucide="sheet" class="w-4 h-4"></i>
-          <span>শিট কানেক্ট</span>
-        </button>
+        <!-- Admin Login / Logout Section -->
+        <div id="adminAuthSection" class="flex items-center gap-2">
+          <!-- Button when NOT logged in -->
+          <button id="adminLoginBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-medium text-xs border border-slate-700/80 shadow-md flex items-center gap-1.5 transition-all">
+            <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
+            <span>এডমিন লগইন</span>
+          </button>
+
+          <!-- Badge & Logout when logged in (hidden by default) -->
+          <div id="adminActiveBadge" class="hidden items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              এডমিন সক্রিয়
+            </span>
+            <button id="adminLogoutBtn" title="এডমিন লগআউট" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition-all">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
 
       </div>
     </div>
   </header>
+
+  <!-- Admin Action Toolbar (Visible ONLY to Admin when logged in) -->
+  <div id="adminActionBar" class="hidden no-print bg-gradient-to-r from-amber-950/40 via-slate-900 to-emerald-950/40 border-b border-amber-500/30 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="p-1 rounded-md bg-amber-500/20 text-amber-400">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        </span>
+        <span class="text-slate-200 font-semibold">এডমিন প্যানেল:</span>
+        <span class="text-slate-400 hidden sm:inline">আপনি তথ্য যোগ বা আপডেট করার অনুমতিপ্রাপ্ত।</span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openAddDepositModalBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>নতুন জমা যোগ</span>
+        </button>
+
+        <button id="openAddExpenseModalBtn" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs shadow-md shadow-rose-900/30 flex items-center gap-1.5 transition-all">
+          <i data-lucide="minus-circle" class="w-4 h-4"></i>
+          <span>নতুন খরচ যোগ</span>
+        </button>
+
+        <button id="settingsBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 flex items-center gap-1.5 transition-all">
+          <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
+          <span>শিট লিংক</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Content Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
@@ -252,6 +296,7 @@
                   <th class="py-2.5 px-3">দাতার নাম</th>
                   <th class="py-2.5 px-3">সংগ্রহক</th>
                   <th class="py-2.5 px-3 text-right">টাকা</th>
+                  <th class="py-2.5 px-3 text-center admin-only-col hidden">অ্যাকশন</th>
                 </tr>
               </thead>
               <tbody id="sideDepositTableBody" class="divide-y divide-slate-800/40 text-slate-300">
@@ -300,6 +345,7 @@
                   <th class="py-2.5 px-3">খরচের বিবরণ</th>
                   <th class="py-2.5 px-3">খরচকারী</th>
                   <th class="py-2.5 px-3 text-right">টাকা</th>
+                  <th class="py-2.5 px-3 text-center admin-only-col hidden">অ্যাকশন</th>
                 </tr>
               </thead>
               <tbody id="sideExpenseTableBody" class="divide-y divide-slate-800/40 text-slate-300">
@@ -479,6 +525,7 @@
                 <th class="py-3 px-4">সংগ্রহ করেছেন (Receiver)</th>
                 <th class="py-3 px-4 text-right">টাকার পরিমাণ (Amount)</th>
                 <th class="py-3 px-4 text-center">স্ট্যাটাস</th>
+                <th class="py-3 px-4 text-center admin-only-col hidden">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="depositsTableBody" class="divide-y divide-slate-800/40">
@@ -525,6 +572,7 @@
                 <th class="py-3 px-4 text-right">দর (Per kg)</th>
                 <th class="py-3 px-4 text-right">পরিমাণ (KG/Box)</th>
                 <th class="py-3 px-4 text-right">মোট টাকা (Amount)</th>
+                <th class="py-3 px-4 text-center admin-only-col hidden">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="expensesTableBody" class="divide-y divide-slate-800/40">
@@ -575,11 +623,190 @@
   <footer class="border-t border-slate-900 bg-slate-950/80 py-6 text-center text-xs text-slate-500 no-print">
     <div class="max-w-7xl mx-auto px-4">
       <p>বাঁশগাড়ি মানবতার দেওয়াল &copy; ২০২৬ । স্বচ্ছতা আমাদের অঙ্গীকার</p>
-      <p class="mt-1">তৈরি করা হয়েছে Google Sheets এবং GitHub Pages এর সমন্বয়ে</p>
+      <p class="mt-1">সাধারণ ভিজিটরদের জন্য সম্পূর্ণ উন্মুক্ত ও স্বচ্ছ হিসাব বিবরণী</p>
     </div>
   </footer>
 
-  <!-- Settings / Google Sheet Connection Modal -->
+  <!-- ======================================= -->
+  <!-- MODAL 1: ADMIN LOGIN MODAL              -->
+  <!-- ======================================= -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-6 border border-slate-700 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-white text-base">এডমিন অথেনটিকেশন</h3>
+        </div>
+        <button id="closeAdminLoginModalBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="py-5 space-y-4">
+        <p class="text-xs text-slate-400">
+          শুধুমাত্র অনুমোদিত এডমিনরা ডাটা যোগ ও পরিবর্তন করতে পারবেন। অনুগ্রহ করে এডমিন পিন কোড দিন:
+        </p>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold text-slate-300">এডমিন সিক্রেট পিন (PIN):</label>
+          <div class="relative">
+            <input type="password" id="adminPinInput" placeholder="পিন কোড লিখুন..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 font-mono text-center tracking-widest text-lg">
+          </div>
+          <p class="text-[11px] text-slate-500">ডিফল্ট পিন: <code class="text-amber-400 font-bold">1234</code></p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+        <button id="cancelAdminLoginBtn" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800">
+          বাতিল
+        </button>
+        <button id="submitAdminLoginBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-semibold text-xs shadow-lg shadow-amber-900/30 flex items-center gap-1.5 transition-all">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>লগইন করুন</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================= -->
+  <!-- MODAL 2: ADD DONATION MODAL (জমা যোগ)   -->
+  <!-- ======================================= -->
+  <div id="addDepositModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-slate-700 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">নতুন অনুদান জমা দিন</h3>
+            <p class="text-[11px] text-slate-400">সরাসরি গুগল শিট ও পোর্টালে যুক্ত হবে</p>
+          </div>
+        </div>
+        <button id="closeAddDepositModalBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="addDepositForm" class="py-4 space-y-3.5">
+        
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">দাতার নাম (Donor Name) *</label>
+          <input type="text" id="modalDonorName" required placeholder="যেমন: মোহাম্মদ কামরুল হাসান" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">সংগ্রহক / রিসিভার *</label>
+            <input type="text" id="modalDepositReceiver" required list="receiverOptions" placeholder="যেমন: Rejaul" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+            <datalist id="receiverOptions">
+              <option value="Rejaul">
+              <option value="Arman">
+              <option value="Faruk">
+              <option value="Fayez">
+            </datalist>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">টাকার পরিমাণ (৳) *</label>
+            <input type="number" id="modalDepositAmount" required min="1" placeholder="যেমন: 5000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono">
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">তারিখ (ঐচ্ছিক)</label>
+          <input type="date" id="modalDepositDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+          <button type="button" id="cancelAddDepositBtn" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">
+            বাতিল
+          </button>
+          <button type="submit" id="submitDepositBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>জমা নিশ্চিত করুন</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================= -->
+  <!-- MODAL 3: ADD EXPENSE MODAL (খরচ যোগ)    -->
+  <!-- ======================================= -->
+  <div id="addExpenseModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-slate-700 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">নতুন খরচের হিসাব যোগ করুন</h3>
+            <p class="text-[11px] text-slate-400">সরাসরি গুগল শিট ও পোর্টালে যুক্ত হবে</p>
+          </div>
+        </div>
+        <button id="closeAddExpenseModalBtn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="addExpenseForm" class="py-4 space-y-3.5">
+        
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-300">খরচের বিবরণ (Description) *</label>
+          <input type="text" id="modalExpenseDesc" required placeholder="যেমন: চাল ক্রয় / কম্বল বিতরণ / পরিবহন খরচ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">খরচকারী (Spender) *</label>
+            <input type="text" id="modalExpenseSpender" required placeholder="যেমন: Rejaul" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">তারিখ</label>
+            <input type="date" id="modalExpenseDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">দর (Per kg)</label>
+            <input type="number" id="modalExpensePerKg" min="0" placeholder="যেমন: 55" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">পরিমাণ (KG/Box)</label>
+            <input type="number" id="modalExpenseKgBox" min="0" placeholder="যেমন: 100" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-300">মোট টাকা (৳) *</label>
+            <input type="number" id="modalExpenseAmount" required min="1" placeholder="যেমন: 5500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-rose-400 font-bold placeholder-slate-500 focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+          <button type="button" id="cancelAddExpenseBtn" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">
+            বাতিল
+          </button>
+          <button type="submit" id="submitExpenseBtn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs shadow-md shadow-rose-900/30 flex items-center gap-1.5 transition-all">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>খরচ নিশ্চিত করুন</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================= -->
+  <!-- MODAL 4: GOOGLE SHEET SETTINGS MODAL    -->
+  <!-- ======================================= -->
   <div id="settingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="glass-panel w-full max-w-lg rounded-3xl p-6 border border-slate-700 shadow-2xl relative">
       
