@@ -32,11 +32,24 @@ function doGet(e) {
         totalExpense: 0,
         currentBalance: 0
       },
+      notice: {
+        text: "📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+        visible: true
+      },
       deposits: [],
       expenses: [],
       receivers: [],
       transfers: []
     };
+
+    // Notice শিট থেকে নোটিশ পড়া (যদি থাকে)
+    var noticeSheet = ss.getSheetByName("Notice");
+    if (noticeSheet && noticeSheet.getLastRow() >= 1) {
+      var nText = noticeSheet.getRange(1, 1).getValue();
+      var nVis = noticeSheet.getRange(1, 2).getValue();
+      if (nText) result.notice.text = String(nText);
+      if (nVis !== "") result.notice.visible = (String(nVis).toLowerCase() !== "false");
+    }
     
     // Deposits এক্সট্রাক্ট করা (কলাম A থেকে E)
     for (var r = 3; r < data.length; r++) {
@@ -244,6 +257,21 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
         message: "তহবিল স্থানান্তর গুগল শিটের 'Transfers' ট্যাবে রেকর্ড হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ঘ) নোটিশ আপডেট করা (Notice শিটে)
+    if (body.action === "updateNotice") {
+      var noticeSheet = ss.getSheetByName("Notice");
+      if (!noticeSheet) {
+        noticeSheet = ss.insertSheet("Notice");
+      }
+      noticeSheet.getRange(1, 1).setValue(body.text || "");
+      noticeSheet.getRange(1, 2).setValue(body.visible !== false ? "true" : "false");
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "নোটিশ সফলভাবে শিটে আপডেট হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 

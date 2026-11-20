@@ -27,16 +27,28 @@ const DEFAULT_DATA = {
   ]
 };
 
+// ==========================================
+// কনফিগারেশন সেটিংস (সবার জন্য গিটহাবে সেভ থাকবে)
+// ==========================================
+const CONFIG = {
+  // আপনার Google Apps Script Web App URL এখানে বসিয়ে গিটহাবে পুশ করলেই
+  // পৃথিবীর যেকোনো মোবাইল বা ব্রাউজার থেকে সবাই স্বয়ংক্রিয়ভাবে লাইভ শিটের ডাটা দেখতে পারবে!
+  SHEET_API_URL: "", 
+  DATA_JSON_URL: "./data.json"
+};
+
 // স্টেট
 let currentData = { ...DEFAULT_DATA };
 let isAdmin = sessionStorage.getItem('bm_is_admin') === 'true';
 
-// লোকাল স্টোরেজ কীসমূহ
+// লোকাল স্টোরেজ কী (শুধুমাত্র ব্রাউজারে টেস্ট রান বা সেশনের জন্য)
 const STORAGE_KEY_URL = 'bm_sheet_url';
-const STORAGE_KEY_DATA = 'bm_cached_data';
 const STORAGE_KEY_PIN = 'bm_admin_pin';
-const STORAGE_KEY_NOTICE = 'bm_notice_text';
-const STORAGE_KEY_NOTICE_VIS = 'bm_notice_visible';
+
+// কার্যকর API লিংক পাওয়া
+function getActiveApiUrl() {
+  return CONFIG.SHEET_API_URL || localStorage.getItem(STORAGE_KEY_URL) || "";
+}
 
 // ডাইনামিক এডমিন পিন (ডিফল্ট: 1234)
 function getAdminPin() {
@@ -64,49 +76,59 @@ function formatDateDisplay(dateStr) {
 }
 
 // অ্যাপ রান
-document.addEventListener('DOMContentLoaded', () => {
-  const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
-  const cachedData = localStorage.getItem(STORAGE_KEY_DATA);
-
-  if (savedUrl) {
-    const inp = document.getElementById('inpSheetUrl');
-    if (inp) inp.value = savedUrl;
-  }
-
-  if (cachedData) {
-    try {
-      currentData = JSON.parse(cachedData);
-    } catch (e) {
-      currentData = { ...DEFAULT_DATA };
-    }
-  }
-
+document.addEventListener('DOMContentLoaded', async () => {
   setupEvents();
   updateAdminUI();
-  initNotice();
 
   const today = new Date().toISOString().split('T')[0];
   const expDateInp = document.getElementById('inpExpenseDate');
   if (expDateInp) expDateInp.value = today;
 
-  if (savedUrl) {
-    fetchData(savedUrl);
-  } else {
-    render();
-  }
+  const currentApi = getActiveApiUrl();
+  const inp = document.getElementById('inpSheetUrl');
+  if (inp && currentApi) inp.value = currentApi;
+
+  // ব্রাউজারে কোনো তথ্য লোকালি স্টোর করা থাকবে না।
+  // সরাসরি লাইভ গুগল শিট অথবা গিটহাবের data.json থেকে সবার জন্য লোড হবে:
+  await loadGlobalData();
 });
+
+// গ্লোবাল ডাটা লোড ফাংশন
+async function loadGlobalData() {
+  const apiUrl = getActiveApiUrl();
+  
+  if (apiUrl) {
+    const success = await fetchData(apiUrl);
+    if (success) return;
+  }
+
+  // শিট না থাকলে অথবা সংযোগ ব্যর্থ হলে সরাসরি গিটহাবের data.json থেকে লোড হবে:
+  try {
+    const res = await fetch(CONFIG.DATA_JSON_URL + '?t=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.deposits) {
+        currentData = data;
+        initNotice();
+        render();
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn('data.json fetch:', err);
+  }
+
+  // ডিফল্ট ব্যাকআপ রেন্ডার
+  render();
+  initNotice();
+}
 
 // ইভেন্ট সেটআপ
 function setupEvents() {
   // রিফ্রেশ বাটন
   document.getElementById('refreshBtn')?.addEventListener('click', () => {
-    const url = localStorage.getItem(STORAGE_KEY_URL);
-    if (url) {
-      fetchData(url);
-    } else {
-      render();
-      showToast('তথ্য রিফ্রেশ করা হয়েছে');
-    }
+    loadGlobalData();
+    showToast('সর্বশেষ তথ্য সিঙ্ক করা হচ্ছে...');
   });
 
   // User Feature 1: অনুদান পাঠান মডাল
@@ -366,12 +388,20 @@ function setupEvents() {
     const text = document.getElementById('inpNoticeText')?.value.trim();
     const isVisible = document.getElementById('inpNoticeVisible')?.checked;
 
-    localStorage.setItem(STORAGE_KEY_NOTICE, text);
-    localStorage.setItem(STORAGE_KEY_NOTICE_VIS, isVisible ? 'true' : 'false');
+    if (!currentData.notice) currentData.notice = {};
+    currentData.notice.text = text;
+    currentData.notice.visible = isVisible;
 
     initNotice();
     closeModal('noticeModal');
-    showToast('নোটিশ আপডেট হয়েছে!');
+    showToast('নোটিশ আপডেট হয়েছে');
+
+    postToSheet({
+      action: 'updateNotice',
+      pin: getAdminPin(),
+      text,
+      visible: isVisible
+    });
   });
 
   // Admin Feature 3: এডিট জমা সাবমিট
@@ -443,14 +473,15 @@ function doLogin() {
   }
 }
 
-// নোটিশ ইনিশিয়ালাইজ
+// নোটিশ ইনিশিয়ালাইজ (গুগল শিট বা গিটহাব data.json থেকে)
 function initNotice() {
   const banner = document.getElementById('noticeBanner');
   const bannerText = document.getElementById('noticeBannerText');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
-  const text = localStorage.getItem(STORAGE_KEY_NOTICE) || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
-  const isVisible = localStorage.getItem(STORAGE_KEY_NOTICE_VIS) !== 'false';
+  const noticeObj = currentData.notice || {};
+  const text = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  const isVisible = noticeObj.visible !== false;
 
   if (bannerText) bannerText.innerText = text;
 
@@ -471,8 +502,9 @@ function initNotice() {
 function openNoticeModal() {
   const inpText = document.getElementById('inpNoticeText');
   const inpVis = document.getElementById('inpNoticeVisible');
-  if (inpText) inpText.value = localStorage.getItem(STORAGE_KEY_NOTICE) || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
-  if (inpVis) inpVis.checked = localStorage.getItem(STORAGE_KEY_NOTICE_VIS) !== 'false';
+  const noticeObj = currentData.notice || {};
+  if (inpText) inpText.value = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  if (inpVis) inpVis.checked = noticeObj.visible !== false;
   openModal('noticeModal');
 }
 
@@ -929,19 +961,20 @@ async function fetchData(url) {
     const data = await res.json();
     if (data && data.status === "success") {
       currentData = data;
-      saveLocal();
+      initNotice();
       render();
       showToast('গুগল শিট থেকে ডাটা সিঙ্ক হয়েছে');
+      return true;
     }
   } catch (err) {
     console.warn('Sync error:', err);
-    render();
   }
+  return false;
 }
 
-// শিটে পোস্ট
+// শিটে পোস্ট (গুগল শিট ডাটাবেজে ডাটা পাঠানো)
 async function postToSheet(payload) {
-  const url = localStorage.getItem(STORAGE_KEY_URL);
+  const url = getActiveApiUrl();
   if (!url) return;
   try {
     await fetch(url, {
@@ -954,9 +987,23 @@ async function postToSheet(payload) {
   }
 }
 
-// লোকাল সেভ
+// ব্রাউজারে আলাদা করে তথ্য আটকে থাকবে না
 function saveLocal() {
-  localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(currentData));
+  // নো লোকালস্টোরেজ ডাম্প - সমস্ত ডাটা কেন্দ্রীয়ভাবে গুগল শিট বা গিটহাবের data.json এ থাকবে
+}
+
+// গিটহাব রিপোজিটরির জন্য data.json ডাউনলোড
+function downloadDataJson() {
+  const jsonStr = JSON.stringify(currentData, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.setAttribute("href", url);
+  link.setAttribute("download", "data.json");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('data.json ডাউনলোড সম্পন্ন হয়েছে! এটি গিটহাবে পুশ করে দিতে পারেন।');
 }
 
 // মডাল হেল্পার

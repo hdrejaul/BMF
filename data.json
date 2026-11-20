@@ -1,0 +1,70 @@
+{
+  "status": "success",
+  "summary": {
+    "totalDeposit": 13950,
+    "totalExpense": 0,
+    "currentBalance": 13950
+  },
+  "notice": {
+    "text": "📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+    "visible": true
+  },
+  "deposits": [
+    {
+      "id": 1,
+      "date": "2026-11-15",
+      "donor": "হাজী মোঃ রফিকুল ইসলাম",
+      "receiver": "Rejaul",
+      "amount": 5000
+    },
+    {
+      "id": 2,
+      "date": "2026-11-16",
+      "donor": "মোঃ আলমগীর হোসেন",
+      "receiver": "Rejaul",
+      "amount": 3000
+    },
+    {
+      "id": 3,
+      "date": "2026-11-17",
+      "donor": "প্রবাস বন্ধু (দুবাই)",
+      "receiver": "Arman",
+      "amount": 2700
+    },
+    {
+      "id": 4,
+      "date": "2026-11-18",
+      "donor": "জনাব আনোয়ারুল হক",
+      "receiver": "Rejaul",
+      "amount": 3250
+    }
+  ],
+  "expenses": [],
+  "receivers": [
+    {
+      "name": "Rejaul",
+      "received": 11250,
+      "expense": 0,
+      "balance": 11250
+    },
+    {
+      "name": "Arman",
+      "received": 2700,
+      "expense": 0,
+      "balance": 2700
+    },
+    {
+      "name": "Fayez",
+      "received": 0,
+      "expense": 0,
+      "balance": 0
+    },
+    {
+      "name": "Faruk",
+      "received": 0,
+      "expense": 0,
+      "balance": 0
+    }
+  ],
+  "transfers": []
+}
