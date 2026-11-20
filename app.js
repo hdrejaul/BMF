@@ -91,6 +91,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ব্রাউজারে কোনো তথ্য লোকালি স্টোর করা থাকবে না।
   // সরাসরি লাইভ গুগল শিট অথবা গিটহাবের data.json থেকে সবার জন্য লোড হবে:
   await loadGlobalData();
+
+  // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
+  checkUrlReceipt();
 });
 
 // গ্লোবাল ডাটা লোড ফাংশন
@@ -686,17 +689,12 @@ function render() {
                 <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
               </button>
             </td>
-            <!-- Admin Feature 3: এডিট ও ডিলিট বাটন -->
+            <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (ডিলিট অপশন থাকবে না) -->
             ${isAdmin ? `
               <td class="py-2.5 px-3 text-center admin-action-col">
-                <div class="flex items-center justify-center gap-1.5">
-                  <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="delItem('deposit', ${item.id})" title="মুছুন" class="text-rose-400 hover:text-rose-300 p-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
+                <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
               </td>
             ` : ''}
           </tr>
@@ -723,17 +721,12 @@ function render() {
             <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
             <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.kgBox || '—'}</td>
             <td class="py-2.5 px-2.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
-            <!-- Admin Feature 3: এডিট ও ডিলিট বাটন -->
+            <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (ডিলিট অপশন থাকবে না) -->
             ${isAdmin ? `
               <td class="py-2.5 px-2 text-center admin-action-col">
-                <div class="flex items-center justify-center gap-1.5">
-                  <button onclick="openEditExpense(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1">
-                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  </button>
-                  <button onclick="delItem('expense', ${item.id})" title="মুছুন" class="text-rose-400 hover:text-rose-300 p-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
+                <button onclick="openEditExpense(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
               </td>
             ` : ''}
           </tr>
@@ -857,17 +850,27 @@ function render() {
   lucide.createIcons();
 }
 
+let currentReceiptId = null;
+
 // User Feature 2: অনলাইন মানি রিসিট দেখা
 function viewReceipt(depositId) {
   const item = currentData.deposits.find(d => d.id === depositId);
   if (!item) return;
 
-  const displayName = isAdmin ? (item.donor || 'সম্মানিত দাতা') : 'সম্মানিত শুভাকাঙ্ক্ষী';
+  currentReceiptId = depositId;
+
+  // ডিরেক্ট লিংকে আসলে অথবা এডমিন হলে আসল নাম দেখা যাবে
+  const urlParamReceipt = new URLSearchParams(window.location.search).get('receipt');
+  const isDirectLink = urlParamReceipt && (parseInt(urlParamReceipt, 10) === depositId);
+  const displayName = (isAdmin || isDirectLink) ? (item.donor || 'সম্মানিত দাতা') : 'সম্মানিত শুভাকাঙ্ক্ষী';
+
   const rcptId = document.getElementById('rcptId');
   const rcptDate = document.getElementById('rcptDate');
   const rcptDonor = document.getElementById('rcptDonor');
   const rcptReceiver = document.getElementById('rcptReceiver');
   const rcptAmount = document.getElementById('rcptAmount');
+  const rcptVerifyLink = document.getElementById('rcptVerifyLink');
+  const rcptPrintBtn = document.getElementById('rcptPrintBtn');
 
   if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
   if (rcptDate) rcptDate.innerText = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
@@ -875,16 +878,84 @@ function viewReceipt(depositId) {
   if (rcptReceiver) rcptReceiver.innerText = `${item.receiver || 'Rejaul'} (বাঁশগাড়ি মানবতার দেওয়াল)`;
   if (rcptAmount) rcptAmount.innerText = formatTaka(item.amount);
 
+  // যাচাইকরণ সরাসরি শেয়ার লিংক
+  const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${item.id}`;
+  if (rcptVerifyLink) {
+    rcptVerifyLink.innerText = shareUrl;
+    rcptVerifyLink.href = shareUrl;
+  }
+
+  // রিসিট শুধু এডমিন প্রিন্ট করতে পারবে, সাধারণ ইউজার পারবে না
+  if (rcptPrintBtn) {
+    if (isAdmin) {
+      rcptPrintBtn.classList.remove('hidden');
+    } else {
+      rcptPrintBtn.classList.add('hidden');
+    }
+  }
+
   openModal('receiptModal');
+  lucide.createIcons();
 }
 
-// মানি রিসিট প্রিন্ট
+// রশিদের সরাসরি শেয়ার লিংক কপি করা
+function shareCurrentReceipt(btn) {
+  if (!currentReceiptId) return;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
+  
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span>কপি হয়েছে!</span>`;
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          lucide.createIcons();
+        }, 2000);
+      }
+      showToast('রশিদের সরাসরি লিংক কপি হয়েছে! এটি শেয়ার করতে পারেন।');
+    }).catch(() => {
+      prompt('রশিদ শেয়ার লিংক:', shareUrl);
+    });
+  } else {
+    prompt('রশিদ শেয়ার লিংক:', shareUrl);
+  }
+}
+
+// হোয়াটসঅ্যাপে সরাসরি রিসিট লিংক পাঠানো
+function shareToWhatsApp() {
+  if (!currentReceiptId) return;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
+  const text = `বাঁশগাড়ি মানবতার দেওয়াল - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// মানি রিসিট প্রিন্ট (শুধুমাত্র এডমিনের জন্য)
 function printMoneyReceipt() {
+  if (!isAdmin) {
+    showToast('শুধুমাত্র এডমিন রশিদ প্রিন্ট করতে পারেন!', true);
+    return;
+  }
   document.body.classList.add('printing-receipt');
   window.print();
   setTimeout(() => {
     document.body.classList.remove('printing-receipt');
   }, 1000);
+}
+
+// ডিরেক্ট ইউআরএল রিসিট চেক
+function checkUrlReceipt() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const receiptParam = urlParams.get('receipt');
+  if (receiptParam) {
+    const rId = parseInt(receiptParam, 10);
+    if (rId) {
+      setTimeout(() => {
+        viewReceipt(rId);
+      }, 350);
+    }
+  }
 }
 
 // User Feature 1: কপি টু ক্লিপবোর্ড হেল্পার

@@ -472,13 +472,30 @@
             <span>কর্তৃপক্ষের স্বাক্ষর</span>
           </div>
         </div>
+
+        <!-- অনলাইন ভেরিফিকেশন ও শেয়ার লিংক -->
+        <div class="mt-2 text-[9px] text-slate-500 text-center border-t border-dashed border-slate-300 pt-1.5 truncate">
+          <span>অনলাইন যাচাইকরণ লিংক: <a id="rcptVerifyLink" href="#" target="_blank" class="text-emerald-700 font-mono underline"></a></span>
+        </div>
       </div>
 
-      <!-- Action Button -->
-      <div class="flex items-center justify-end gap-2 no-print">
-        <button onclick="printMoneyReceipt()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2">
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 no-print flex-wrap">
+        <!-- শেয়ার / কপি লিংক বোতাম (সবার জন্য) -->
+        <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-2 border border-slate-700">
+          <i data-lucide="link" class="w-4 h-4"></i>
+          <span>রশিদ লিংক কপি</span>
+        </button>
+
+        <button onclick="shareToWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-700/20 hover:bg-emerald-700/30 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-600/30" title="হোয়াটসঅ্যাপে পাঠান">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>WhatsApp</span>
+        </button>
+
+        <!-- শুধুমাত্র এডমিন প্রিন্ট করতে পারবে (ইউজার পারবে না) -->
+        <button id="rcptPrintBtn" onclick="printMoneyReceipt()" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
           <i data-lucide="printer" class="w-4 h-4"></i>
-          <span>রশিদ প্রিন্ট / সেভ করুন (PDF)</span>
+          <span>রশিদ প্রিন্ট (PDF)</span>
         </button>
       </div>
 
