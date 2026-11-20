@@ -1056,13 +1056,89 @@ function downloadReceiptImage(btn) {
   });
 }
 
-// সরাসরি রশিদ প্রিন্ট বা PDF হিসেবে সেভ করার ফাংশন
+// সরাসরি রশিদ প্রিন্ট বা PDF হিসেবে সেভ করার ফাংশন (একটি সিঙ্গেল ও নিখুঁত ১-পেজ প্রিভিউ)
 function printReceiptDirectly() {
-  document.body.classList.add('printing-receipt');
-  window.print();
-  setTimeout(() => {
-    document.body.classList.remove('printing-receipt');
-  }, 1000);
+  const el = document.getElementById('receiptPrintArea');
+  if (!el) return;
+
+  // একটি ক্লিন পপআপ প্রিন্ট উইন্ডো তৈরি
+  const printWindow = window.open('', '_blank', 'width=850,height=950');
+  if (!printWindow) {
+    showToast('পপআপ উইন্ডো ব্লক করা হয়েছে। অনুগ্রহ করে ব্রাউজারের পপআপ পারমিশন দিন।', true);
+    return;
+  }
+
+  // রিসিটের ভেতরের ক্লোন HTML
+  const receiptHTML = el.outerHTML;
+
+  printWindow.document.open();
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8">
+      <title>রশিদ_${currentReceiptId || '001'} - বাঁশগাড়ি মানবতার দেওয়াল</title>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <link rel="stylesheet" href="styles.css">
+      <script src="https://unpkg.com/lucide@latest"></script>
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 10mm 15mm;
+        }
+        html, body {
+          background: #ffffff !important;
+          color: #000000 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        .print-container {
+          max-width: 190mm;
+          margin: 0 auto;
+          padding-top: 5mm;
+        }
+        .bmd-receipt-card {
+          box-shadow: none !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+          page-break-after: avoid !important;
+          break-after: avoid !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        @media print {
+          body {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+          .bmd-receipt-card {
+            border: 2px solid #059669 !important;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="print-container">
+        ${receiptHTML}
+      </div>
+      <script>
+        window.onload = function() {
+          if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+          }
+          setTimeout(function() {
+            window.focus();
+            window.print();
+            window.close();
+          }, 400);
+        };
+      </script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
 }
 
 // রশিদের সরাসরি শেয়ার লিংক কপি করা
