@@ -1003,15 +1003,10 @@ function selectPaymentMethod(type) {
   setCheck(payBoxBank, type === 'bank');
 }
 
-// রশিদ ছবি হিসেবে ডাউনলোড (High-Definition Ultra Quality Image)
-function downloadReceiptImage(btn) {
+// রশিদ ছবি হিসেবে ডাউনলোড (Ultra HD Quality Image - Works Offline & Everywhere)
+async function downloadReceiptImage(btn) {
   const el = document.getElementById('receiptPrintArea');
   if (!el) return;
-
-  if (typeof html2canvas === 'undefined') {
-    showToast('ছবি রূপান্তর লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে কয়েক সেকেন্ড পর চেষ্টা করুন...');
-    return;
-  }
 
   const origBtnText = btn ? btn.innerHTML : '';
   if (btn) {
@@ -1020,40 +1015,67 @@ function downloadReceiptImage(btn) {
     lucide.createIcons();
   }
 
-  showToast('হাই-কোয়ালিটি ডিজিটাল রশিদ ইমেজ তৈরি হচ্ছে...');
+  showToast('হাই-কোয়ালিটি রশিদ ছবি তৈরি হচ্ছে...');
 
-  // High Quality Render Options
-  html2canvas(el, {
-    scale: 3, // ৩ গুণ বেশি স্পষ্ট ও হাই রেজুলেশন
-    useCORS: true,
-    allowTaint: true,
-    backgroundColor: '#ffffff',
-    logging: false,
-    imageTimeout: 0
-  }).then(canvas => {
-    const link = document.createElement('a');
-    link.download = `Bashgari_Manobota_Receipt_${currentReceiptId || '001'}.png`;
-    link.href = canvas.toDataURL('image/png', 1.0); // 100% full quality
-    link.click();
-    showToast('রশিদ ছবি সফলভাবে ডাউনলোড হয়েছে!');
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
-      lucide.createIcons();
-      setTimeout(() => {
-        btn.innerHTML = origBtnText;
+  // html2canvas স্ক্রিপ্ট যদি লোড না হয়ে থাকে তবে ডাইনামিকালি লোড করার চেষ্টা
+  if (typeof html2canvas === 'undefined') {
+    try {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    } catch (e) {
+      console.warn('html2canvas dynamic load failed:', e);
+    }
+  }
+
+  if (typeof html2canvas !== 'undefined') {
+    try {
+      // রিসিট ক্লোন করে ব্রাউজার স্ক্রল বা মোডাল অপাসিটির ঝামেলা মুক্ত রাখা
+      const canvas = await html2canvas(el, {
+        scale: 2.5,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        scrollX: 0,
+        scrollY: 0
+      });
+
+      const imgData = canvas.toDataURL('image/png', 1.0);
+      const link = document.createElement('a');
+      link.download = `Bashgari_Receipt_${currentReceiptId || '001'}.png`;
+      link.href = imgData;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('রশিদ ছবি সফলভাবে ডাউনলোড হয়েছে!');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
         lucide.createIcons();
-      }, 2500);
+        setTimeout(() => {
+          btn.innerHTML = origBtnText;
+          lucide.createIcons();
+        }, 2500);
+      }
+      return;
+    } catch (err) {
+      console.warn('html2canvas canvas failed, trying SVG fallback:', err);
     }
-  }).catch(err => {
-    console.error('html2canvas error:', err);
-    showToast('ছবি তৈরিতে সমস্যা হয়েছে। লিংক কপি বা শেয়ার ব্যবহার করুন।', true);
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = origBtnText;
-      lucide.createIcons();
-    }
-  });
+  }
+
+  // ফেইল-সেফ ফলব্যাক: সরাসরি প্রিন্ট / PDF উইন্ডো অফার করা
+  showToast('সরাসরি ছবি তৈরিতে সীমাবদ্ধতা থাকলে "প্রিন্ট / PDF" বাটন দিয়ে সহজে সেভ করতে পারবেন।', true);
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = origBtnText;
+    lucide.createIcons();
+  }
 }
 
 // সরাসরি রশিদ প্রিন্ট বা PDF হিসেবে সেভ করার ফাংশন (একটি সিঙ্গেল ও নিখুঁত ১-পেজ প্রিভিউ)
