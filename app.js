@@ -648,6 +648,18 @@ function updateAdminUI() {
     else el.classList.add('hidden');
   });
 
+  // রশিদ প্রিন্ট বাটন শুধুমাত্র এডমিনের জন্য দৃশ্যমান হবে, সাধারণ ইউজারের জন্য সম্পূর্ণ অফ
+  const rcptPrintBtn = document.getElementById('rcptPrintBtn');
+  if (rcptPrintBtn) {
+    if (isAdmin) {
+      rcptPrintBtn.style.setProperty('display', 'flex', 'important');
+      rcptPrintBtn.classList.remove('hidden');
+    } else {
+      rcptPrintBtn.style.setProperty('display', 'none', 'important');
+      rcptPrintBtn.classList.add('hidden');
+    }
+  }
+
   lucide.createIcons();
 }
 
@@ -885,11 +897,13 @@ function viewReceipt(depositId) {
     rcptVerifyLink.href = shareUrl;
   }
 
-  // রিসিট শুধু এডমিন প্রিন্ট করতে পারবে, সাধারণ ইউজার পারবে না
+  // রিসিট শুধু এডমিন প্রিন্ট করতে পারবে, সাধারণ ইউজার পারবে না (সম্পূর্ণ অফ)
   if (rcptPrintBtn) {
     if (isAdmin) {
+      rcptPrintBtn.style.setProperty('display', 'flex', 'important');
       rcptPrintBtn.classList.remove('hidden');
     } else {
+      rcptPrintBtn.style.setProperty('display', 'none', 'important');
       rcptPrintBtn.classList.add('hidden');
     }
   }

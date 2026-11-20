@@ -492,8 +492,8 @@
           <span>WhatsApp</span>
         </button>
 
-        <!-- শুধুমাত্র এডমিন প্রিন্ট করতে পারবে (ইউজার পারবে না) -->
-        <button id="rcptPrintBtn" onclick="printMoneyReceipt()" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+        <!-- শুধুমাত্র এডমিন প্রিন্ট করতে পারবে (সাধারণ ইউজারের জন্য সম্পূর্ণ অফ) -->
+        <button id="rcptPrintBtn" onclick="printMoneyReceipt()" style="display: none !important;" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
           <i data-lucide="printer" class="w-4 h-4"></i>
           <span>রশিদ প্রিন্ট (PDF)</span>
         </button>
