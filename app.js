@@ -158,7 +158,7 @@ function setupEvents() {
     }
     openModal('addExpenseModal');
   });
-  document.getElementById('openTransferBtn')?.addEventListener('click', () => openModal('transferModal'));
+  document.getElementById('openTransferBtn')?.addEventListener('click', () => openTransferModal());
   document.getElementById('openNoticeModalBtn')?.addEventListener('click', () => openNoticeModal());
   document.getElementById('adminEditNoticeQuickBtn')?.addEventListener('click', () => openNoticeModal());
   document.getElementById('openChangePinBtn')?.addEventListener('click', () => openModal('changePinModal'));
@@ -331,21 +331,33 @@ function setupEvents() {
       receiver.balance = receiver.received - (Number(receiver.expense) || 0);
     }
 
-    // ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (ঐচ্ছিক সংরক্ষণ)
+    // ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (সংরক্ষণ)
     if (!currentData.transfers) currentData.transfers = [];
-    currentData.transfers.unshift({
+    const transferEntry = {
+      id: Date.now(),
       date: new Date().toISOString().split('T')[0],
       from,
       to,
       amount,
       note
-    });
+    };
+    currentData.transfers.unshift(transferEntry);
 
     render();
     saveLocal();
     closeModal('transferModal');
     document.getElementById('transferForm')?.reset();
     showToast(`${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর সম্পন্ন!`);
+
+    postToSheet({
+      action: 'transferFund',
+      pin: getAdminPin(),
+      from,
+      to,
+      amount,
+      note,
+      date: transferEntry.date
+    });
   });
 
   // Admin Feature 5: নোটিশ আপডেট সাবমিট
@@ -462,6 +474,49 @@ function openNoticeModal() {
   if (inpText) inpText.value = localStorage.getItem(STORAGE_KEY_NOTICE) || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
   if (inpVis) inpVis.checked = localStorage.getItem(STORAGE_KEY_NOTICE_VIS) !== 'false';
   openModal('noticeModal');
+}
+
+// তহবিল স্থানান্তর মডাল ও ইতিহাস রেন্ডার
+function openTransferModal() {
+  renderTransferHistory();
+  openModal('transferModal');
+}
+
+function renderTransferHistory() {
+  const listEl = document.getElementById('transferHistoryList');
+  const badgeEl = document.getElementById('transferCountBadge');
+  const transfers = currentData.transfers || [];
+  
+  if (badgeEl) badgeEl.innerText = `${transfers.length} টি`;
+  if (!listEl) return;
+
+  if (transfers.length === 0) {
+    listEl.innerHTML = `
+      <div class="p-4 text-center text-slate-500 text-xs">
+        এখনও কোনো তহবিল স্থানান্তর করা হয়নি
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = transfers.map(t => `
+    <div class="p-2.5 px-3 flex items-center justify-between gap-2 hover:bg-slate-900 transition-colors">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 font-medium text-slate-200">
+          <span class="text-indigo-400 font-bold">${t.from}</span>
+          <i data-lucide="arrow-right" class="w-3 h-3 text-slate-500"></i>
+          <span class="text-emerald-400 font-bold">${t.to}</span>
+        </div>
+        <div class="text-[11px] text-slate-400 truncate mt-0.5">
+          ${t.note || 'হস্তান্তর'} • <span class="font-mono text-slate-500">${formatDateDisplay(t.date)}</span>
+        </div>
+      </div>
+      <div class="text-right shrink-0">
+        <span class="font-mono font-bold text-indigo-300 text-xs sm:text-sm">৳ ${Number(t.amount || 0).toLocaleString('en-US')}</span>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
 }
 
 // এডমিন UI অবস্থা আপডেট
@@ -756,6 +811,15 @@ function exportToExcelCSV() {
   currentData.receivers.forEach(r => {
     csvContent += `"${r.name}",${r.received || 0},${r.expense || 0},${r.balance || 0}\n`;
   });
+
+  // অভ্যন্তরীণ তহবিল স্থানান্তর লগ
+  if (currentData.transfers && currentData.transfers.length > 0) {
+    csvContent += "\n=== অভ্যন্তরীণ তহবিল স্থানান্তর ইতিহাস (Transfers) ===\n";
+    csvContent += "নং,তারিখ,প্রেরক (From),প্রাপক (To),টাকার পরিমাণ (৳),বিবরণ / নোট\n";
+    currentData.transfers.forEach((t, i) => {
+      csvContent += `${i + 1},"${t.date || '—'}","${t.from || '—'}","${t.to || '—'}",${t.amount || 0},"${t.note || '—'}"\n`;
+    });
+  }
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement("a");

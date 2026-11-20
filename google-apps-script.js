@@ -10,15 +10,14 @@
  * ৬. Select type (গিয়ার আইকন) থেকে 'Web app' সিলেক্ট করুন।
  * ৭. 'Description' এ লিখুন: "Bashgari Manobotar Dewal API"
  * ৮. 'Execute as' রাখুন: "Me"
- * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone" (যাতে সাধারণ ইউজাররা ডাটা দেখতে পারে এবং এডমিনরা এন্ট্রি করতে পারে)
+ * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone"
  * ১০. 'Deploy' বাটনে চাপ দিন এবং প্রয়োজনে অনুমতি (Authorize access) দিন।
- * ১১. যে "Web app URL" পাবেন, সেটি কপি করে ওয়েবসাইটের Settings এ বসিয়ে দিন!
+ * ১১. যে "Web app URL" পাবেন, সেটি ওয়েবসাইটের শিট সেটিংসে দিয়ে দিন।
  */
 
-// এডমিন সিক্রেট পিন কোড (আপনি চাইলে নিজের মতো পরিবর্তন করতে পারেন)
 var ADMIN_PIN = "1234";
 
-// ১. ডাটা পড়ার ফাংশন (সাধারণ ভিজিটরদের জন্য Read-Only)
+// ১. ডাটা পড়ার ফাংশন (Read-Only API)
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -35,7 +34,8 @@ function doGet(e) {
       },
       deposits: [],
       expenses: [],
-      receivers: []
+      receivers: [],
+      transfers: []
     };
     
     // Deposits এক্সট্রাক্ট করা (কলাম A থেকে E)
@@ -43,7 +43,7 @@ function doGet(e) {
       var donor = data[r][1] ? String(data[r][1]).trim() : "";      // Column B: Donor Person
       var receiver = data[r][3] ? String(data[r][3]).trim() : "";   // Column D: Receiver Person
       var amount = cleanNumber(data[r][4]);                          // Column E: Amount
-      var dateVal = data[r][0];                                      // Column A বা ডেট কলাম
+      var dateVal = data[r][0];                                      // Column A বা ডেট
       
       var formattedDate = "";
       if (dateVal instanceof Date) {
@@ -57,7 +57,7 @@ function doGet(e) {
           id: result.deposits.length + 1,
           date: formattedDate,
           donor: donor || "অজ্ঞাত",
-          receiver: receiver || "অনির্দিষ্ট",
+          receiver: receiver || "Rejaul",
           amount: amount
         });
       }
@@ -84,7 +84,7 @@ function doGet(e) {
         result.expenses.push({
           id: sl || (result.expenses.length + 1),
           date: formattedExpDate,
-          spender: spender || "অনির্দিষ্ট",
+          spender: spender || "Rejaul",
           description: description || "খরচের বিবরণ নেই",
           perKg: perKg,
           kgBox: kgBox,
@@ -111,6 +111,24 @@ function doGet(e) {
         });
       }
     }
+
+    // Transfers শিট থেকে স্থানান্তরের ইতিহাস এক্সট্রাক্ট করা (যদি থাকে)
+    var transferSheet = ss.getSheetByName("Transfers");
+    if (transferSheet && transferSheet.getLastRow() > 1) {
+      var tData = transferSheet.getDataRange().getValues();
+      for (var t = 1; t < tData.length; t++) {
+        var tDateVal = tData[t][1];
+        var tDateStr = tDateVal instanceof Date ? Utilities.formatDate(tDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd") : String(tDateVal);
+        result.transfers.push({
+          id: tData[t][0] || t,
+          date: tDateStr,
+          from: tData[t][2],
+          to: tData[t][3],
+          amount: cleanNumber(tData[t][4]),
+          note: tData[t][5] || "তহবিল স্থানান্তর"
+        });
+      }
+    }
     
     // সামারি ক্যালকুলেশন
     var totalDepositCalc = result.deposits.reduce(function(acc, item) { return acc + item.amount; }, 0);
@@ -131,7 +149,7 @@ function doGet(e) {
   }
 }
 
-// ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (শুধুমাত্র এডমিনের জন্য)
+// ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (Write API)
 function doPost(e) {
   try {
     var raw = e.postData ? e.postData.contents : "";
@@ -158,7 +176,7 @@ function doPost(e) {
     if (body.action === "addDeposit") {
       var targetRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][1] && !data[r][4]) { // Column B এবং E ফাঁকা থাকলে
+        if (!data[r][1] && !data[r][4]) {
           targetRow = r + 1;
           break;
         }
@@ -181,7 +199,7 @@ function doPost(e) {
     if (body.action === "addExpense") {
       var targetExpRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][8] && !data[r][9] && !data[r][12]) { // Col I, J, M ফাঁকা থাকলে
+        if (!data[r][8] && !data[r][9] && !data[r][12]) {
           targetExpRow = r + 1;
           break;
         }
@@ -190,13 +208,13 @@ function doPost(e) {
         targetExpRow = data.length + 1;
       }
 
-      sheet.getRange(targetExpRow, 7).setValue(targetExpRow - 3); // Col G: SL
-      sheet.getRange(targetExpRow, 8).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd")); // Col H: Date
-      sheet.getRange(targetExpRow, 9).setValue(body.spender || "অনির্দিষ্ট"); // Col I: Spender
-      sheet.getRange(targetExpRow, 10).setValue(body.description || "খরচ"); // Col J: Description
-      sheet.getRange(targetExpRow, 11).setValue(cleanNumber(body.perKg)); // Col K: Per kg
-      sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.kgBox)); // Col L: KG/Box
-      sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.amount)); // Col M: Amount
+      sheet.getRange(targetExpRow, 7).setValue(targetExpRow - 3);
+      sheet.getRange(targetExpRow, 8).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+      sheet.getRange(targetExpRow, 9).setValue(body.spender || "Rejaul");
+      sheet.getRange(targetExpRow, 10).setValue(body.description || "খরচ");
+      sheet.getRange(targetExpRow, 11).setValue(cleanNumber(body.perKg));
+      sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.kgBox));
+      sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.amount));
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
@@ -204,11 +222,28 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // গ) পিন যাচাই করা
-    if (body.action === "verifyPin") {
+    // গ) তহবিল স্থানান্তর রেকর্ড করা (Transfers ট্যাবে)
+    if (body.action === "transferFund") {
+      var transferSheet = ss.getSheetByName("Transfers");
+      if (!transferSheet) {
+        transferSheet = ss.insertSheet("Transfers");
+        transferSheet.appendRow(["SL", "তারিখ", "প্রদানকারী (From)", "গ্রহণকারী (To)", "টাকার পরিমাণ (Amount ৳)", "বিবরণ / নোট"]);
+        transferSheet.getRange(1, 1, 1, 6).setFontWeight("bold").setBackground("#dcfce7");
+      }
+
+      var nextSL = Math.max(1, transferSheet.getLastRow());
+      transferSheet.appendRow([
+        nextSL,
+        body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"),
+        body.from,
+        body.to,
+        cleanNumber(body.amount),
+        body.note || "তহবিল স্থানান্তর"
+      ]);
+
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        message: "এডমিন পিন সঠিক!"
+        message: "তহবিল স্থানান্তর গুগল শিটের 'Transfers' ট্যাবে রেকর্ড হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -225,7 +260,7 @@ function doPost(e) {
   }
 }
 
-// সংখ্যা বা টাকার ফরম্যাট ক্লিন করার হেল্পার
+// সংখ্যা ক্লিন করার হেল্পার
 function cleanNumber(val) {
   if (val === null || val === undefined || val === "") return 0;
   if (typeof val === "number") return val;

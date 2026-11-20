@@ -487,7 +487,7 @@
 
   <!-- Admin Feature 4: অভ্যন্তরীণ তহবিল স্থানান্তর (Handover) Modal -->
   <div id="transferModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h3 class="font-bold text-white text-sm flex items-center gap-1.5 text-indigo-400">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
@@ -538,6 +538,20 @@
           স্থানান্তর নিশ্চিত করুন
         </button>
       </form>
+
+      <!-- স্থানান্তরের ইতিহাস (Transfer Logs) -->
+      <div class="mt-2 pt-3 border-t border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>স্থানান্তরের পূর্ববর্তী হিস্ট্রি</span>
+          </h4>
+          <span id="transferCountBadge" class="text-[10px] text-slate-400 font-mono">০ টি</span>
+        </div>
+        <div class="max-h-40 overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-950/60 divide-y divide-slate-800/60 text-xs" id="transferHistoryList">
+          <!-- dynamically rendered in app.js -->
+        </div>
+      </div>
     </div>
   </div>
 
