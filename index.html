@@ -11,6 +11,8 @@
   <!-- Google Fonts & Lucide Icons -->
   <link rel="stylesheet" href="styles.css">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- html2canvas for Receipt Image Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
@@ -44,9 +46,7 @@
       
       <!-- Organization Title -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 flex items-center justify-center font-black text-white text-lg shadow-md shadow-emerald-500/20">
-          বা
-        </div>
+        <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-11 h-11 rounded-full object-contain bg-white p-0.5 shadow-md shadow-emerald-500/20 ring-2 ring-emerald-500/30">
         <div>
           <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">বাঁশগাড়ি মানবতার দেওয়াল</h1>
           <p class="text-xs text-slate-400">স্বচ্ছ আয় ও ব্যয়ের হিসাব বিবরণী</p>
@@ -431,69 +431,114 @@
         </button>
       </div>
 
-      <!-- Printable Voucher Area -->
-      <div id="receiptPrintArea" class="bg-white text-slate-900 p-6 rounded-2xl my-4 space-y-4 border-2 border-dashed border-emerald-600 shadow-inner">
-        <div class="text-center pb-3 border-b border-slate-300">
-          <div class="text-xs uppercase tracking-widest text-emerald-700 font-extrabold">অফিসিয়াল মানি রিসিট</div>
-          <h2 class="text-lg font-black text-slate-900 mt-0.5">বাঁশগাড়ি মানবতার দেওয়াল</h2>
-          <p class="text-[11px] text-slate-600">স্বচ্ছতা ও মানবতার সেবায় নিয়োজিত</p>
+      <!-- Digital Receipt Card Area -->
+      <div id="receiptPrintArea" class="bg-gradient-to-b from-white via-emerald-50/25 to-white text-slate-900 p-5 sm:p-6 rounded-3xl my-3 space-y-3.5 border-2 border-emerald-600/60 shadow-2xl relative overflow-hidden">
+        
+        <!-- Watermark in Background -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none select-none">
+          <img src="logo.jpg" alt="" class="w-72 h-72 object-contain">
         </div>
 
-        <div class="space-y-2 text-xs">
-          <div class="flex justify-between border-b border-slate-200 pb-1.5">
-            <span class="text-slate-600">রশিদ ভাউচার নং:</span>
-            <span id="rcptId" class="font-mono font-bold text-slate-900">#001</span>
+        <!-- Receipt Header with Logo & Org Name -->
+        <div class="text-center pb-3 border-b border-emerald-900/15 relative z-10">
+          <div class="flex items-center justify-center gap-3">
+            <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার দেওয়াল" class="w-14 h-14 rounded-full object-contain border-2 border-emerald-600 p-0.5 bg-white shadow-sm shrink-0">
+            <div class="text-left">
+              <h2 class="text-lg font-black text-emerald-900 tracking-tight leading-snug">বাঁশগাড়ি মানবতার দেওয়াল</h2>
+              <p class="text-[11px] text-slate-600 font-medium">মানবতার সেবায় নিবেদিত এক বিশ্বস্ত নাম</p>
+              <div class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-300">
+                অফিসিয়াল ডিজিটাল অনুদান রশিদ
+              </div>
+            </div>
           </div>
-          <div class="flex justify-between border-b border-slate-200 pb-1.5">
-            <span class="text-slate-600">তারিখ:</span>
-            <span id="rcptDate" class="font-bold text-slate-900">—</span>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="space-y-2 text-xs relative z-10">
+          <div class="flex justify-between items-center bg-slate-100/90 px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="text-slate-600 font-medium">রশিদ ভাউচার নং:</span>
+            <span id="rcptId" class="font-mono font-black text-emerald-800 text-xs sm:text-sm">#BMD-0001</span>
           </div>
-          <div class="flex justify-between border-b border-slate-200 pb-1.5">
-            <span class="text-slate-600">সম্মানিত দাতা:</span>
-            <span id="rcptDonor" class="font-bold text-slate-900">—</span>
+
+          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
+            <span class="text-slate-600 font-medium">অনুদানের তারিখ:</span>
+            <span id="rcptDate" class="font-bold text-slate-900 font-mono">—</span>
           </div>
-          <div class="flex justify-between border-b border-slate-200 pb-1.5">
-            <span class="text-slate-600">তহবিল সংগ্রহক:</span>
+
+          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
+            <span class="text-slate-600 font-medium">সম্মানিত দাতা:</span>
+            <span id="rcptDonor" class="font-bold text-slate-900 text-sm">—</span>
+          </div>
+
+          <div class="flex justify-between items-center border-b border-slate-200/80 pb-1.5 px-1">
+            <span class="text-slate-600 font-medium">তহবিল সংগ্রহক:</span>
             <span id="rcptReceiver" class="font-bold text-emerald-700">—</span>
           </div>
-          <div class="flex justify-between items-center pt-2">
-            <span class="font-bold text-slate-900 text-sm">গৃহীত মোট টাকা:</span>
-            <span id="rcptAmount" class="text-lg font-black text-emerald-700 font-mono">৳ 0</span>
+
+          <!-- Total Amount Big Box -->
+          <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-emerald-600/15 to-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-slate-700 text-xs block">গৃহীত মোট অনুদান:</span>
+              <span class="text-[10px] text-emerald-700 font-medium">কল্যাণ তহবিলে সফলভাবে জমা হয়েছে</span>
+            </div>
+            <span id="rcptAmount" class="text-xl sm:text-2xl font-black text-emerald-700 font-mono">৳ 0</span>
           </div>
         </div>
 
-        <div class="pt-4 border-t border-slate-300 flex justify-between items-end text-[10px] text-slate-500">
-          <div>
-            <p>স্ট্যাটাস: <strong class="text-emerald-700">স্বীকৃত ও সংরক্ষিত</strong></p>
-            <p>আপনার দান পৌঁছে গেছে অসহায় মানুষের পাশে।</p>
+        <!-- Signatures & Verification Seal -->
+        <div class="pt-3 border-t border-slate-300 flex justify-between items-end gap-3 text-xs relative z-10">
+          <!-- Left: Official Seal -->
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-300 font-bold text-[10px]">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>সত্যায়িত ও সংরক্ষিত</span>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-tight">আপনার দান পৌঁছে গেছে অসহায় মানুষের পাশে।</p>
           </div>
-          <div class="text-center">
-            <div class="w-16 border-b border-slate-400 mb-1"></div>
-            <span>কর্তৃপক্ষের স্বাক্ষর</span>
+
+          <!-- Right: Received Signature -->
+          <div class="text-center shrink-0 min-w-[125px]">
+            <div class="font-serif italic font-bold text-indigo-900 text-sm sm:text-base border-b-2 border-slate-400 pb-0.5 tracking-wide flex items-center justify-center gap-1">
+              <span class="text-xs">✍️</span>
+              <span id="rcptSignName">Rejaul</span>
+            </div>
+            <span class="text-[10px] text-slate-700 font-bold block mt-1">রিসিভড সিগনেচার</span>
+            <span class="text-[9px] text-slate-500 block">(তহবিল গ্রহণকারী)</span>
           </div>
         </div>
 
-        <!-- অনলাইন ভেরিফিকেশন ও শেয়ার লিংক -->
-        <div class="mt-2 text-[9px] text-slate-500 text-center border-t border-dashed border-slate-300 pt-1.5 truncate">
+        <!-- Verification link -->
+        <div class="mt-2 text-[9px] text-slate-500 text-center border-t border-dashed border-slate-300 pt-1.5 truncate relative z-10">
           <span>অনলাইন যাচাইকরণ লিংক: <a id="rcptVerifyLink" href="#" target="_blank" class="text-emerald-700 font-mono underline"></a></span>
         </div>
       </div>
 
-      <!-- Action Buttons (শুধুমাত্র অনলাইন ভিউ ও শেয়ার - কোনো প্রিন্ট অপশন নেই) -->
-      <div class="flex items-center gap-2.5 no-print">
-        <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
-          <i data-lucide="link" class="w-4 h-4"></i>
-          <span>রশিদ লিংক কপি করুন</span>
-        </button>
+      <!-- Action Buttons -->
+      <div class="space-y-2 no-print">
+        <div class="flex items-center gap-2">
+          <!-- রশিদ ছবি হিসেবে ডাউনলোড করুন -->
+          <button onclick="downloadReceiptImage(this)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20">
+            <i data-lucide="image-down" class="w-4 h-4"></i>
+            <span>ছবি ডাউনলোড করুন</span>
+          </button>
 
-        <button onclick="shareToWhatsApp()" class="py-2.5 px-3.5 rounded-xl bg-emerald-700/20 hover:bg-emerald-700/30 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-600/30" title="হোয়াটসঅ্যাপে পাঠান">
-          <i data-lucide="send" class="w-3.5 h-3.5"></i>
-          <span>WhatsApp</span>
-        </button>
+          <!-- সরাসরি শেয়ার / কপি লিংক -->
+          <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>লিংক কপি করুন</span>
+          </button>
+        </div>
 
-        <button onclick="closeModal('receiptModal')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors border border-slate-700">
-          বন্ধ করুন
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="shareToWhatsApp()" class="flex-1 py-2 rounded-xl bg-emerald-700/15 hover:bg-emerald-700/25 text-emerald-300 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-600/30" title="হোয়াটসঅ্যাপে পাঠান">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>WhatsApp-এ শেয়ার</span>
+          </button>
+
+          <button onclick="closeModal('receiptModal')" class="py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors border border-slate-700">
+            বন্ধ করুন
+          </button>
+        </div>
       </div>
 
     </div>

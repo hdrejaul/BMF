@@ -870,12 +870,17 @@ function viewReceipt(depositId) {
   const rcptReceiver = document.getElementById('rcptReceiver');
   const rcptAmount = document.getElementById('rcptAmount');
   const rcptVerifyLink = document.getElementById('rcptVerifyLink');
+  const rcptSignName = document.getElementById('rcptSignName');
+
+  const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
+  const receiverName = item.receiver || 'Rejaul';
 
   if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
-  if (rcptDate) rcptDate.innerText = formatDateDisplay(item.date || new Date().toISOString().split('T')[0]);
+  if (rcptDate) rcptDate.innerText = formattedDate;
   if (rcptDonor) rcptDonor.innerText = displayName;
-  if (rcptReceiver) rcptReceiver.innerText = `${item.receiver || 'Rejaul'} (বাঁশগাড়ি মানবতার দেওয়াল)`;
+  if (rcptReceiver) rcptReceiver.innerText = `${receiverName} (বাঁশগাড়ি মানবতার দেওয়াল)`;
   if (rcptAmount) rcptAmount.innerText = formatTaka(item.amount);
+  if (rcptSignName) rcptSignName.innerText = receiverName;
 
   // যাচাইকরণ সরাসরি শেয়ার লিংক
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${item.id}`;
@@ -886,6 +891,55 @@ function viewReceipt(depositId) {
 
   openModal('receiptModal');
   lucide.createIcons();
+}
+
+// রশিদ ছবি হিসেবে ডাউনলোড (PNG Image)
+function downloadReceiptImage(btn) {
+  const el = document.getElementById('receiptPrintArea');
+  if (!el) return;
+
+  if (typeof html2canvas === 'undefined') {
+    showToast('ছবি রূপান্তর লাইব্রেরি লোড হচ্ছে, অনুগ্রহ করে কয়েক সেকেন্ড পর চেষ্টা করুন...');
+    return;
+  }
+
+  const origBtnText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>ছবি তৈরি হচ্ছে...</span>`;
+    lucide.createIcons();
+  }
+
+  showToast('ডিজিটাল রশিদ ইমেজ তৈরি হচ্ছে...');
+
+  html2canvas(el, {
+    scale: 2.5,
+    useCORS: true,
+    backgroundColor: '#ffffff'
+  }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = `Bashgari_Manobota_Receipt_${currentReceiptId || '001'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('রশিদ ছবি সফলভাবে ডাউনলোড হয়েছে!');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = origBtnText;
+        lucide.createIcons();
+      }, 2500);
+    }
+  }).catch(err => {
+    console.error('html2canvas error:', err);
+    showToast('ছবি তৈরিতে সমস্যা হয়েছে। লিংক কপি বা শেয়ার ব্যবহার করুন।', true);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origBtnText;
+      lucide.createIcons();
+    }
+  });
 }
 
 // রশিদের সরাসরি শেয়ার লিংক কপি করা
