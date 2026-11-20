@@ -955,17 +955,17 @@ function viewReceipt(depositId) {
   if (rcptAmount) rcptAmount.innerText = `${formatTaka(item.amount)}/-`;
   if (rcptSignName) rcptSignName.innerText = receiverName;
 
-  // পেমেন্ট মেথড টিক মার্ক সেট করা
+  // পেমেন্ট মেথড টিক মার্ক সেট করা (ডিফল্ট অটো বিকাশ সিলেক্টেড)
   const method = (item.method || item.channel || '').toLowerCase();
-  if (method.includes('bkash') || method.includes('বিকাশ')) {
-    selectPaymentMethod('bkash');
-  } else if (method.includes('nagad') || method.includes('নগদ')) {
+  if (method.includes('cash') || method.includes('নগদ (হাতে)') || method === 'নগদ') {
+    selectPaymentMethod('cash');
+  } else if (method.includes('nagad') || method.includes('নগদ (মোবাইল)')) {
     selectPaymentMethod('nagad');
   } else if (method.includes('bank') || method.includes('ব্যাংক')) {
     selectPaymentMethod('bank');
   } else {
-    // ডিফল্ট নগদ / ক্যাশ
-    selectPaymentMethod('cash');
+    // ডিফল্ট অটো বিকাশ সিলেক্টেড থাকবে
+    selectPaymentMethod('bkash');
   }
 
   // যাচাইকরণ সরাসরি শেয়ার লিংক
