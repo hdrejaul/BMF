@@ -132,7 +132,10 @@ function setupEvents() {
   });
 
   // User Feature 1: অনুদান পাঠান মডাল
-  document.getElementById('donateInfoBtn')?.addEventListener('click', () => openModal('donateModal'));
+  document.getElementById('donateInfoBtn')?.addEventListener('click', () => {
+    openModal('donateModal');
+    lucide.createIcons();
+  });
   document.getElementById('closeDonateModal')?.addEventListener('click', () => closeModal('donateModal'));
   document.getElementById('closeReceiptModal')?.addEventListener('click', () => closeModal('receiptModal'));
 
