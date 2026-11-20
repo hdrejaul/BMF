@@ -1,8 +1,9 @@
 /**
- * বাঁশগাড়ি মানবতার দেওয়াল - সিম্পল ও মিনিমাল ড্যাশবোর্ড লজিক
+ * বাঁশগাড়ি মানবতার দেওয়াল - ড্যাশবোর্ড লজিক
+ * ৪ জনের অটো নাম ড্রপডাউন এবং শিটের অনুরূপ সকল ফিল্ড এন্ট্রি
  */
 
-// প্রাথমিক ডাটা (শিটের অবিকল রূপ)
+// প্রাথমিক ডাটা (শিটের তথ্যানুযায়ী)
 const DEFAULT_DATA = {
   status: "success",
   lastUpdated: new Date().toISOString(),
@@ -12,10 +13,10 @@ const DEFAULT_DATA = {
     currentBalance: 13950
   },
   deposits: [
-    { id: 1, donor: "আমিনুল ইসলাম", receiver: "Rejaul", amount: 5100 },
-    { id: 2, donor: "অলিউল্লাহ ভাই", receiver: "Rejaul", amount: 3000 },
-    { id: 3, donor: "বিজয় কর্মকার", receiver: "Rejaul", amount: 3150 },
-    { id: 4, donor: "তানভীর হাসান", receiver: "Arman", amount: 2700 }
+    { id: 1, donor: "আমিনুল ইসলাম", receiver: "Rejaul", amount: 5100, date: "2026-11-15" },
+    { id: 2, donor: "অলিউল্লাহ ভাই", receiver: "Rejaul", amount: 3000, date: "2026-11-16" },
+    { id: 3, donor: "বিজয় কর্মকার", receiver: "Rejaul", amount: 3150, date: "2026-11-17" },
+    { id: 4, donor: "তানভীর হাসান", receiver: "Arman", amount: 2700, date: "2026-11-18" }
   ],
   expenses: [],
   receivers: [
@@ -39,6 +40,21 @@ function formatTaka(num) {
   return '৳ ' + (Number(num) || 0).toLocaleString('en-IN');
 }
 
+// তারিখ সুন্দর করে দেখানোর হেল্পার
+function formatDateDisplay(dateStr) {
+  if (!dateStr) return '—';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('bn-BD', {
+      month: 'short',
+      day: 'numeric'
+    });
+  } catch (e) {
+    return dateStr;
+  }
+}
+
 // অ্যাপ রান
 document.addEventListener('DOMContentLoaded', () => {
   const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
@@ -59,6 +75,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   setupEvents();
   updateAdminUI();
+
+  // ডিফল্ট আজকের তারিখ সেট করা
+  const today = new Date().toISOString().split('T')[0];
+  const expDateInp = document.getElementById('inpExpenseDate');
+  if (expDateInp) expDateInp.value = today;
 
   if (savedUrl) {
     fetchData(savedUrl);
@@ -83,14 +104,12 @@ function setupEvents() {
   // এডমিন বাটন (লগইন / লগআউট)
   document.getElementById('adminAuthBtn')?.addEventListener('click', () => {
     if (isAdmin) {
-      // লগআউট
       isAdmin = false;
       sessionStorage.removeItem('bm_is_admin');
       updateAdminUI();
       render();
       showToast('লগআউট সম্পন্ন হয়েছে');
     } else {
-      // লগইন মডাল
       openModal('loginModal');
       const pinInp = document.getElementById('adminPinInput');
       if (pinInp) {
@@ -114,8 +133,30 @@ function setupEvents() {
 
   // এডমিন বার বাটনসমূহ
   document.getElementById('openAddDepositBtn')?.addEventListener('click', () => openModal('addDepositModal'));
-  document.getElementById('openAddExpenseBtn')?.addEventListener('click', () => openModal('addExpenseModal'));
+  document.getElementById('openAddExpenseBtn')?.addEventListener('click', () => {
+    const expDateInp = document.getElementById('inpExpenseDate');
+    if (expDateInp && !expDateInp.value) {
+      expDateInp.value = new Date().toISOString().split('T')[0];
+    }
+    openModal('addExpenseModal');
+  });
   document.getElementById('sheetSettingsBtn')?.addEventListener('click', () => openModal('sheetModal'));
+
+  // শিটের দর এবং পরিমাণ গুণ করে অটো মোট টাকা বের করা
+  const inpPerKg = document.getElementById('inpExpensePerKg');
+  const inpKgBox = document.getElementById('inpExpenseKgBox');
+  const inpAmount = document.getElementById('inpExpenseAmount');
+
+  function autoCalcAmount() {
+    const rate = parseFloat(inpPerKg?.value) || 0;
+    const qty = parseFloat(inpKgBox?.value) || 0;
+    if (rate > 0 && qty > 0) {
+      inpAmount.value = Math.round(rate * qty);
+    }
+  }
+
+  inpPerKg?.addEventListener('input', autoCalcAmount);
+  inpKgBox?.addEventListener('input', autoCalcAmount);
 
   // শিট লিংক সেভ
   document.getElementById('saveSheetUrlBtn')?.addEventListener('click', () => {
@@ -135,6 +176,7 @@ function setupEvents() {
     const donor = document.getElementById('inpDonorName')?.value.trim();
     const receiver = document.getElementById('inpDepositReceiver')?.value.trim() || 'Rejaul';
     const amount = parseFloat(document.getElementById('inpDepositAmount')?.value) || 0;
+    const today = new Date().toISOString().split('T')[0];
 
     if (!donor || amount <= 0) return;
 
@@ -142,7 +184,8 @@ function setupEvents() {
       id: currentData.deposits.length + 1,
       donor,
       receiver,
-      amount
+      amount,
+      date: today
     };
 
     currentData.deposits.unshift(newDep);
@@ -157,19 +200,25 @@ function setupEvents() {
     postToSheet({ action: 'addDeposit', pin: ADMIN_PIN, donor, receiver, amount });
   });
 
-  // খরচ যোগ ফর্ম
+  // খরচ যোগ ফর্ম (শিটের সকল ফিল্ডসহ)
   document.getElementById('expenseForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const date = document.getElementById('inpExpenseDate')?.value || new Date().toISOString().split('T')[0];
+    const spender = document.getElementById('inpExpenseSpender')?.value.trim() || 'Rejaul';
     const description = document.getElementById('inpExpenseDesc')?.value.trim();
-    const spender = document.getElementById('inpExpenseSpender')?.value.trim() || 'অনির্দিষ্ট';
+    const perKg = parseFloat(document.getElementById('inpExpensePerKg')?.value) || 0;
+    const kgBox = parseFloat(document.getElementById('inpExpenseKgBox')?.value) || 0;
     const amount = parseFloat(document.getElementById('inpExpenseAmount')?.value) || 0;
 
     if (!description || amount <= 0) return;
 
     const newExp = {
       id: currentData.expenses.length + 1,
-      description,
+      date,
       spender,
+      description,
+      perKg,
+      kgBox,
       amount
     };
 
@@ -182,7 +231,16 @@ function setupEvents() {
     showToast('নতুন খরচ সফলভাবে যুক্ত হয়েছে');
 
     // গুগল শিটে পোস্ট
-    postToSheet({ action: 'addExpense', pin: ADMIN_PIN, description, spender, amount });
+    postToSheet({
+      action: 'addExpense',
+      pin: ADMIN_PIN,
+      date,
+      spender,
+      description,
+      perKg,
+      kgBox,
+      amount
+    });
   });
 }
 
@@ -253,19 +311,20 @@ function render() {
       depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
     } else {
       depTbody.innerHTML = currentData.deposits.map((item, idx) => {
-        // যদি এডমিন না হয়, তবে নাম গোপন রাখা হবে
         const displayName = isAdmin 
           ? `<span class="text-white font-semibold">${item.donor || 'অজ্ঞাত'}</span>` 
           : `<span class="text-emerald-400/90 font-medium">শুভাকাঙ্ক্ষী #${idx + 1}</span>`;
 
         return `
           <tr class="hover:bg-slate-800/30 transition-colors">
-            <td class="py-2.5 px-3.5 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
-            <td class="py-2.5 px-3.5 text-xs">${displayName}</td>
-            <td class="py-2.5 px-3.5 text-xs text-slate-400">${item.receiver || '—'}</td>
-            <td class="py-2.5 px-3.5 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
+            <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
+            <td class="py-2.5 px-3 text-xs">${displayName}</td>
+            <td class="py-2.5 px-3 text-xs">
+              <span class="px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 text-[11px] border border-teal-500/20">${item.receiver || '—'}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
             ${isAdmin ? `
-              <td class="py-2.5 px-3.5 text-center admin-action-col">
+              <td class="py-2.5 px-3 text-center admin-action-col">
                 <button onclick="delItem('deposit', ${item.id})" title="মুছুন" class="text-rose-400 hover:text-rose-300 p-1">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
@@ -277,21 +336,26 @@ function render() {
     }
   }
 
-  // ২. খরচের তালিকা রেন্ডার
+  // ২. খরচের তালিকা রেন্ডার (শিটের অনুরূপ সকল কলাম সহ)
   const expTbody = document.getElementById('expensesTbody');
   if (expTbody) {
     if (currentData.expenses.length === 0) {
-      expTbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="py-8 text-center text-slate-500">এখনো কোনো খরচ হয়নি</td></tr>`;
+      expTbody.innerHTML = `<tr><td colspan="${isAdmin ? 8 : 7}" class="py-8 text-center text-slate-500">এখনো কোনো খরচ হয়নি</td></tr>`;
     } else {
       expTbody.innerHTML = currentData.expenses.map((item, idx) => {
         return `
-          <tr class="hover:bg-slate-800/30 transition-colors">
-            <td class="py-2.5 px-3.5 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
-            <td class="py-2.5 px-3.5 text-xs font-medium text-white">${item.description}</td>
-            <td class="py-2.5 px-3.5 text-xs text-slate-400">${item.spender || '—'}</td>
-            <td class="py-2.5 px-3.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
+          <tr class="hover:bg-slate-800/30 transition-colors whitespace-nowrap">
+            <td class="py-2.5 px-2.5 text-slate-500 font-mono text-[11px]">${item.id || (idx + 1)}</td>
+            <td class="py-2.5 px-2.5 text-slate-400 text-[11px]">${formatDateDisplay(item.date)}</td>
+            <td class="py-2.5 px-2.5 text-xs font-semibold text-white">
+              <span class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 text-[11px]">${item.spender || '—'}</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-xs text-slate-200 max-w-[150px] truncate" title="${item.description}">${item.description}</td>
+            <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
+            <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.kgBox || '—'}</td>
+            <td class="py-2.5 px-2.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
             ${isAdmin ? `
-              <td class="py-2.5 px-3.5 text-center admin-action-col">
+              <td class="py-2.5 px-2 text-center admin-action-col">
                 <button onclick="delItem('expense', ${item.id})" title="মুছুন" class="text-rose-400 hover:text-rose-300 p-1">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
