@@ -1,6 +1,6 @@
 /* Custom Styles for বাঁশগাড়ি মানবতার দেওয়াল */
 
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 body {
   font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
@@ -30,7 +30,7 @@ body {
     background-color: #ffffff;
     color: #000000;
   }
-  #adminBar, #adminAuthBtn, #refreshBtn, button {
+  #adminBar, #adminAuthBtn, #refreshBtn, #donateInfoBtn, button {
     display: none !important;
   }
   .bg-slate-900, .bg-slate-950, .bg-slate-900\/70, .bg-slate-900\/80 {
@@ -40,5 +40,25 @@ body {
   }
   .text-white, .text-slate-200, .text-slate-300, .text-slate-400 {
     color: #000 !important;
+  }
+
+  /* Receipt Specific Print */
+  body.printing-receipt * {
+    visibility: hidden;
+  }
+  body.printing-receipt #receiptPrintArea,
+  body.printing-receipt #receiptPrintArea * {
+    visibility: visible;
+  }
+  body.printing-receipt #receiptPrintArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 2px dashed #059669 !important;
   }
 }
