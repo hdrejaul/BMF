@@ -367,15 +367,49 @@ function render() {
     }
   }
 
-  // ৩. দায়িত্বশীলদের পিলস
+  // ৩. দায়িত্বশীলদের প্রিমিয়াম ও আকর্ষণীয় কার্ড রেন্ডার
   const recContainer = document.getElementById('receiversPills');
   if (recContainer) {
+    const colorThemes = {
+      'rejaul': { avatar: 'from-emerald-500 to-teal-500', glow: 'border-emerald-500/30 bg-emerald-950/20' },
+      'arman': { avatar: 'from-cyan-500 to-blue-500', glow: 'border-cyan-500/30 bg-cyan-950/20' },
+      'faruk': { avatar: 'from-indigo-500 to-violet-500', glow: 'border-indigo-500/20 bg-slate-900/40' },
+      'fayez': { avatar: 'from-amber-500 to-orange-500', glow: 'border-amber-500/20 bg-slate-900/40' }
+    };
+
     recContainer.innerHTML = currentData.receivers.map(r => {
       const bal = Number(r.balance) || (Number(r.received) - Number(r.expense));
+      const hasFund = bal > 0;
+      const nameKey = (r.name || '').toLowerCase();
+      const theme = colorThemes[nameKey] || { avatar: 'from-slate-700 to-slate-600', glow: 'border-slate-800 bg-slate-900/40' };
+
       return `
-        <div class="px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center gap-2 text-xs">
-          <span class="text-slate-300 font-medium">${r.name}:</span>
-          <span class="font-mono font-bold ${bal > 0 ? 'text-emerald-400' : 'text-slate-400'}">${formatTaka(bal)}</span>
+        <div class="relative rounded-xl p-3 sm:p-3.5 border transition-all duration-200 group hover:-translate-y-0.5 hover:shadow-lg ${
+          hasFund 
+            ? `${theme.glow} shadow-sm` 
+            : 'border-slate-800/80 bg-slate-900/40 opacity-75'
+        }">
+          <div class="flex items-center justify-between mb-2">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr ${theme.avatar} flex items-center justify-center text-white font-bold text-xs shadow-md">
+              ${r.name.charAt(0).toUpperCase()}
+            </div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+              hasFund ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-slate-800 text-slate-400'
+            }">
+              <span class="w-1.5 h-1.5 rounded-full ${hasFund ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
+              ${hasFund ? 'হাতে আছে' : 'শূন্য'}
+            </span>
+          </div>
+
+          <div class="mt-1">
+            <div class="font-bold text-white text-xs tracking-tight">${r.name}</div>
+            <div class="text-[10px] text-slate-400">তহবিল রক্ষক</div>
+            <div class="text-base sm:text-lg font-black font-mono tracking-tight mt-1.5 ${
+              hasFund ? 'text-emerald-400' : 'text-slate-400'
+            }">
+              ${formatTaka(bal)}
+            </div>
+          </div>
         </div>
       `;
     }).join('');

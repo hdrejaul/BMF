@@ -185,13 +185,31 @@
 
     </div>
 
-    <!-- Minimal Fund Custodians (কার কাছে কত টাকা আছে) -->
-    <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
-      <div class="text-xs text-slate-400 font-semibold mb-3 flex items-center gap-2">
-        <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i>
-        <span>দায়িত্বশীলদের হাতে সংরক্ষিত তহবিলের হিসাব:</span>
+    <!-- Premium Fund Custodians Card (কার কাছে কত টাকা আছে) -->
+    <div class="bg-gradient-to-b from-slate-900/90 to-slate-950 border border-slate-800/90 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+      
+      <!-- Decorative ambient glow -->
+      <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Section Header -->
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm">দায়িত্বশীলদের হাতে সংরক্ষিত তহবিল</h3>
+            <p class="text-[11px] text-slate-400">কোন সদস্যের কাছে বর্তমানে কত টাকা রয়েছে তার স্বচ্ছ বিবরণ</p>
+          </div>
+        </div>
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700/80 font-medium flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          ৪ জন দায়িত্বশীল
+        </span>
       </div>
-      <div id="receiversPills" class="flex flex-wrap gap-2.5">
+
+      <!-- Modern Grid of 4 Cards -->
+      <div id="receiversPills" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <!-- Rendered via JS -->
       </div>
     </div>
