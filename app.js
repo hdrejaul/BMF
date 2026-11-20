@@ -259,8 +259,15 @@ function setupEvents() {
       lucide.createIcons();
     }
 
+    // পরবর্তী ক্রমিক সিরিয়াল আইডি নির্ধারণ
+    const maxExistingId = currentData.deposits.reduce((max, d) => {
+      const num = Number(d.id);
+      return (!isNaN(num) && num < 100000 && num > max) ? num : max;
+    }, 0);
+    const nextSerialId = maxExistingId > 0 ? (maxExistingId + 1) : (currentData.deposits.length + 1);
+
     const newDep = {
-      id: Date.now(),
+      id: nextSerialId,
       donor,
       receiver,
       method,
@@ -975,7 +982,15 @@ function viewReceipt(depositId) {
   const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0], true);
   const receiverName = item.receiver || 'Rejaul';
 
-  if (rcptId) rcptId.innerText = `#BMD-${String(item.id).padStart(4, '0')}`;
+  // সুন্দর ও ধারাবাহিক সিরিয়াল ভাউচার নম্বর (#BMD-0001, #BMD-0002, ইত্যাদি)
+  // টেবিলের সিরিয়াল বা আইডি বড় টাইমস্ট্যাম্প হলেও সুশৃঙ্খল সিরিয়াল তৈরি করা
+  const itemIndex = currentData.deposits.findIndex(d => d.id === depositId);
+  const serialNo = (item.id && Number(item.id) < 100000) 
+    ? Number(item.id) 
+    : (itemIndex !== -1 ? (currentData.deposits.length - itemIndex) : 1);
+  const formattedVoucherNo = `#BMD-${String(serialNo).padStart(4, '0')}`;
+
+  if (rcptId) rcptId.innerText = formattedVoucherNo;
   if (rcptDate) rcptDate.innerText = formattedDate;
   if (rcptDonor) rcptDonor.innerText = displayName;
   if (rcptAddress) rcptAddress.innerText = 'বাঁশগাড়ি, রায়পুরা, নরসিংদী';
