@@ -22,8 +22,8 @@ const DEFAULT_DATA = {
   receivers: [
     { name: "Rejaul", received: 11250, expense: 0, balance: 11250 },
     { name: "Arman", received: 2700, expense: 0, balance: 2700 },
-    { name: "Faruk", received: 0, expense: 0, balance: 0 },
-    { name: "Fayez", received: 0, expense: 0, balance: 0 }
+    { name: "Fayez", received: 0, expense: 0, balance: 0 },
+    { name: "Faruk", received: 0, expense: 0, balance: 0 }
   ]
 };
 
@@ -370,22 +370,32 @@ function render() {
   // ৩. দায়িত্বশীলদের ছবি ও পূর্ণাঙ্গ হিসাবসহ (গৃহীত, খরচ, হাতে আছে) প্রিমিয়াম কার্ড রেন্ডার
   const recContainer = document.getElementById('receiversPills');
   if (recContainer) {
+    // নির্দিষ্ট সিরিয়াল: Rejaul, Arman, Fayez, Faruk
+    const nameOrder = ['rejaul', 'arman', 'fayez', 'faruk'];
+
     // সদস্যদের ছবি ম্যাপিং
     const memberImages = {
       'rejaul': 'rejaul.jpeg',
       'arman': 'arman.jpg',
-      'faruk': 'faruk.jpg',
-      'fayez': 'fayez.jpg'
+      'fayez': 'fayez.jpg',
+      'faruk': 'faruk.jpg'
     };
 
     const colorThemes = {
       'rejaul': { avatar: 'from-emerald-500 to-teal-500', ring: 'ring-emerald-500/50', glow: 'border-emerald-500/30 bg-emerald-950/20' },
       'arman': { avatar: 'from-cyan-500 to-blue-500', ring: 'ring-cyan-500/50', glow: 'border-cyan-500/30 bg-cyan-950/20' },
-      'faruk': { avatar: 'from-indigo-500 to-violet-500', ring: 'ring-indigo-500/50', glow: 'border-indigo-500/20 bg-slate-900/60' },
-      'fayez': { avatar: 'from-amber-500 to-orange-500', ring: 'ring-amber-500/50', glow: 'border-amber-500/20 bg-slate-900/60' }
+      'fayez': { avatar: 'from-amber-500 to-orange-500', ring: 'ring-amber-500/50', glow: 'border-amber-500/20 bg-slate-900/60' },
+      'faruk': { avatar: 'from-indigo-500 to-violet-500', ring: 'ring-indigo-500/50', glow: 'border-indigo-500/20 bg-slate-900/60' }
     };
 
-    recContainer.innerHTML = currentData.receivers.map(r => {
+    // সিরিয়াল অনুযায়ী সাজানো
+    const sortedReceivers = [...currentData.receivers].sort((a, b) => {
+      const iA = nameOrder.indexOf((a.name || '').toLowerCase());
+      const iB = nameOrder.indexOf((b.name || '').toLowerCase());
+      return (iA === -1 ? 99 : iA) - (iB === -1 ? 99 : iB);
+    });
+
+    recContainer.innerHTML = sortedReceivers.map(r => {
       const received = Number(r.received) || 0;
       const expense = Number(r.expense) || 0;
       const bal = Number(r.balance) || (received - expense);
