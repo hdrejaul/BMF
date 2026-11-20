@@ -507,29 +507,29 @@
             </div>
           </div>
 
-          <!-- Payment Mode Checkboxes -->
+          <!-- Payment Mode Checkboxes (Interactive / Manually Selectable) -->
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-bold text-slate-700 shrink-0 flex items-center gap-1">
               <i data-lucide="credit-card" class="w-3.5 h-3.5 text-emerald-600"></i>
               <span>পেমেন্ট মাধ্যম:</span>
             </span>
-            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-              <div class="flex items-center">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 select-none">
+              <label onclick="selectPaymentMethod('cash')" class="flex items-center cursor-pointer hover:opacity-80 transition-opacity" title="ক্লিক করে সিলেক্ট করুন">
                 <span id="payBoxCash" class="bmd-pay-box checked">✓</span>
                 <span class="font-semibold text-slate-800">নগদ</span>
-              </div>
-              <div class="flex items-center">
+              </label>
+              <label onclick="selectPaymentMethod('bkash')" class="flex items-center cursor-pointer hover:opacity-80 transition-opacity" title="ক্লিক করে সিলেক্ট করুন">
                 <span id="payBoxBkash" class="bmd-pay-box"></span>
                 <span class="font-semibold text-slate-800">বিকাশ</span>
-              </div>
-              <div class="flex items-center">
+              </label>
+              <label onclick="selectPaymentMethod('nagad')" class="flex items-center cursor-pointer hover:opacity-80 transition-opacity" title="ক্লিক করে সিলেক্ট করুন">
                 <span id="payBoxNagad" class="bmd-pay-box"></span>
                 <span class="font-semibold text-slate-800">নগদ (মোবাইল)</span>
-              </div>
-              <div class="flex items-center">
+              </label>
+              <label onclick="selectPaymentMethod('bank')" class="flex items-center cursor-pointer hover:opacity-80 transition-opacity" title="ক্লিক করে সিলেক্ট করুন">
                 <span id="payBoxBank" class="bmd-pay-box"></span>
                 <span class="font-semibold text-slate-800">ব্যাংক</span>
-              </div>
+              </label>
             </div>
           </div>
 
@@ -574,17 +574,23 @@
 
       <!-- Action Buttons -->
       <div class="space-y-2 no-print">
-        <div class="flex items-center gap-2">
-          <!-- রশিদ ছবি হিসেবে ডাউনলোড করুন -->
-          <button onclick="downloadReceiptImage(this)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <!-- রশিদ ছবি হিসেবে ডাউনলোড করুন (Ultra-HD PNG) -->
+          <button onclick="downloadReceiptImage(this)" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20">
             <i data-lucide="image-down" class="w-4 h-4"></i>
-            <span>ছবি ডাউনলোড করুন</span>
+            <span>ছবি ডাউনলোড</span>
+          </button>
+
+          <!-- সরাসরি প্রিন্ট করুন বা PDF সেভ করুন -->
+          <button onclick="printReceiptDirectly()" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-red-600/20">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>প্রিন্ট / PDF</span>
           </button>
 
           <!-- সরাসরি শেয়ার / কপি লিংক -->
-          <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20">
+          <button id="rcptShareBtn" onclick="shareCurrentReceipt(this)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20">
             <i data-lucide="link" class="w-4 h-4"></i>
-            <span>লিংক কপি করুন</span>
+            <span>লিংক কপি</span>
           </button>
         </div>
 

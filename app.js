@@ -953,38 +953,15 @@ function viewReceipt(depositId) {
 
   // পেমেন্ট মেথড টিক মার্ক সেট করা
   const method = (item.method || item.channel || '').toLowerCase();
-  const setCheck = (el, isChecked) => {
-    if (!el) return;
-    if (isChecked) {
-      el.classList.add('checked');
-      el.innerText = '✓';
-    } else {
-      el.classList.remove('checked');
-      el.innerText = '';
-    }
-  };
-
   if (method.includes('bkash') || method.includes('বিকাশ')) {
-    setCheck(payBoxCash, false);
-    setCheck(payBoxBkash, true);
-    setCheck(payBoxNagad, false);
-    setCheck(payBoxBank, false);
+    selectPaymentMethod('bkash');
   } else if (method.includes('nagad') || method.includes('নগদ')) {
-    setCheck(payBoxCash, false);
-    setCheck(payBoxBkash, false);
-    setCheck(payBoxNagad, true);
-    setCheck(payBoxBank, false);
+    selectPaymentMethod('nagad');
   } else if (method.includes('bank') || method.includes('ব্যাংক')) {
-    setCheck(payBoxCash, false);
-    setCheck(payBoxBkash, false);
-    setCheck(payBoxNagad, false);
-    setCheck(payBoxBank, true);
+    selectPaymentMethod('bank');
   } else {
     // ডিফল্ট নগদ / ক্যাশ
-    setCheck(payBoxCash, true);
-    setCheck(payBoxBkash, false);
-    setCheck(payBoxNagad, false);
-    setCheck(payBoxBank, false);
+    selectPaymentMethod('cash');
   }
 
   // যাচাইকরণ সরাসরি শেয়ার লিংক
@@ -998,7 +975,31 @@ function viewReceipt(depositId) {
   lucide.createIcons();
 }
 
-// রশিদ ছবি হিসেবে ডাউনলোড (PNG Image)
+// ম্যানুয়াল পেমেন্ট মেথড সিলেকশন (নগদ, বিকাশ, নগদ-মোবাইল, ব্যাংক)
+function selectPaymentMethod(type) {
+  const payBoxCash = document.getElementById('payBoxCash');
+  const payBoxBkash = document.getElementById('payBoxBkash');
+  const payBoxNagad = document.getElementById('payBoxNagad');
+  const payBoxBank = document.getElementById('payBoxBank');
+
+  const setCheck = (el, isChecked) => {
+    if (!el) return;
+    if (isChecked) {
+      el.classList.add('checked');
+      el.innerText = '✓';
+    } else {
+      el.classList.remove('checked');
+      el.innerText = '';
+    }
+  };
+
+  setCheck(payBoxCash, type === 'cash');
+  setCheck(payBoxBkash, type === 'bkash');
+  setCheck(payBoxNagad, type === 'nagad');
+  setCheck(payBoxBank, type === 'bank');
+}
+
+// রশিদ ছবি হিসেবে ডাউনলোড (High-Definition Ultra Quality Image)
 function downloadReceiptImage(btn) {
   const el = document.getElementById('receiptPrintArea');
   if (!el) return;
@@ -1015,16 +1016,20 @@ function downloadReceiptImage(btn) {
     lucide.createIcons();
   }
 
-  showToast('ডিজিটাল রশিদ ইমেজ তৈরি হচ্ছে...');
+  showToast('হাই-কোয়ালিটি ডিজিটাল রশিদ ইমেজ তৈরি হচ্ছে...');
 
+  // High Quality Render Options
   html2canvas(el, {
-    scale: 2.5,
+    scale: 3, // ৩ গুণ বেশি স্পষ্ট ও হাই রেজুলেশন
     useCORS: true,
-    backgroundColor: '#ffffff'
+    allowTaint: true,
+    backgroundColor: '#ffffff',
+    logging: false,
+    imageTimeout: 0
   }).then(canvas => {
     const link = document.createElement('a');
     link.download = `Bashgari_Manobota_Receipt_${currentReceiptId || '001'}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.href = canvas.toDataURL('image/png', 1.0); // 100% full quality
     link.click();
     showToast('রশিদ ছবি সফলভাবে ডাউনলোড হয়েছে!');
     if (btn) {
@@ -1045,6 +1050,15 @@ function downloadReceiptImage(btn) {
       lucide.createIcons();
     }
   });
+}
+
+// সরাসরি রশিদ প্রিন্ট বা PDF হিসেবে সেভ করার ফাংশন
+function printReceiptDirectly() {
+  document.body.classList.add('printing-receipt');
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove('printing-receipt');
+  }, 1000);
 }
 
 // রশিদের সরাসরি শেয়ার লিংক কপি করা
