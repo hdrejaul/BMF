@@ -658,6 +658,20 @@ function render() {
       'faruk': 'faruk.jpg'
     };
 
+    const memberPhones = {
+      'rejaul': '01517-824188',
+      'arman': '01331-086671',
+      'fayez': '01762-098200',
+      'faruk': ''
+    };
+
+    const memberRawPhones = {
+      'rejaul': '01517824188',
+      'arman': '01331086671',
+      'fayez': '01762098200',
+      'faruk': ''
+    };
+
     const colorThemes = {
       'rejaul': { avatar: 'from-emerald-500 to-teal-500', ring: 'ring-emerald-500/50', glow: 'border-emerald-500/30 bg-emerald-950/20' },
       'arman': { avatar: 'from-cyan-500 to-blue-500', ring: 'ring-cyan-500/50', glow: 'border-cyan-500/30 bg-cyan-950/20' },
@@ -678,6 +692,8 @@ function render() {
       const hasFund = bal > 0;
       const nameKey = (r.name || '').toLowerCase();
       const imgPath = memberImages[nameKey] || '';
+      const phone = memberPhones[nameKey] || '';
+      const rawPhone = memberRawPhones[nameKey] || '';
       const theme = colorThemes[nameKey] || { avatar: 'from-slate-700 to-slate-600', ring: 'ring-slate-700', glow: 'border-slate-800 bg-slate-900/40' };
 
       return `
@@ -710,7 +726,15 @@ function render() {
                   ${hasFund ? 'তহবিল আছে' : 'শূন্য'}
                 </span>
               </div>
-              <p class="text-[11px] text-slate-400">দায়িত্বশীল</p>
+              <div class="flex items-center justify-between gap-1 mt-0.5">
+                <p class="text-[11px] text-slate-400">দায়িত্বশীল</p>
+                ${phone ? `
+                  <a href="tel:${rawPhone}" class="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-mono transition-colors" title="সরাসরি কল করতে ক্লিক করুন">
+                    <i data-lucide="phone" class="w-2.5 h-2.5"></i>
+                    <span>${phone}</span>
+                  </a>
+                ` : ''}
+              </div>
             </div>
           </div>
 
