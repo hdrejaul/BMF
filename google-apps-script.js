@@ -1,5 +1,5 @@
 /**
- * Google Apps Script for "Manobota" Sheet to Web Dashboard
+ * Google Apps Script for "বাঁশগাড়ি মানবতার দেওয়াল" Sheet to Web Dashboard
  * 
  * কিভাবে সেটআপ করবেন:
  * ১. আপনার Google Sheet ওপেন করুন।
@@ -8,7 +8,7 @@
  * ৪. উপরে 'Save' (💾) আইকনে ক্লিক করুন।
  * ৫. ডানদিকের উপরে 'Deploy' -> 'New deployment' এ ক্লিক করুন।
  * ৬. Select type (গিয়ার আইকন) থেকে 'Web app' সিলেক্ট করুন।
- * ৭. 'Description' এ লিখুন: "Manobota API"
+ * ৭. 'Description' এ লিখুন: "Bashgari Manobotar Dewal API"
  * ৮. 'Execute as' রাখুন: "Me"
  * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone" (যাতে ওয়েবসাইট থেকে ডাটা রিড করা যায়)
  * ১০. 'Deploy' বাটনে চাপ দিন এবং প্রয়োজনে অনুমতি (Authorize access) দিন।

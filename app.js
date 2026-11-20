@@ -1,5 +1,5 @@
 /**
- * Manobota - Transparency Dashboard App Logic
+ * বাঁশগাড়ি মানবতার দেওয়াল - Transparency Dashboard App Logic
  */
 
 // ডেমো ডাটা (ছবিতে থাকা এক্সেল শিটের অবিকল রূপ)
@@ -18,7 +18,7 @@ const DEFAULT_DATA = {
     { id: 4, donor: "তানভীর হাসান", receiver: "Arman", amount: 2700, date: "2026-11-18" }
   ],
   expenses: [
-    // প্রাথমিক পর্যায়ে খরচ শূন্য রাখা হয়েছে শিটের মতো
+    // শিটে খরচ বর্তমানে শূন্য
   ],
   receivers: [
     { sl: 1, name: "Rejaul", received: 11250, expense: 0, balance: 11250 },
@@ -28,9 +28,10 @@ const DEFAULT_DATA = {
   ]
 };
 
-// স্টেট ম্যানেজমেন্ট
+// স্টেট ম্যানেজমেন্ট (ডিফল্টভাবে 'combined' ট্যাব ওপেন হবে)
 let currentData = { ...DEFAULT_DATA };
-let activeTab = 'overview';
+let activeTab = 'combined';
+let combinedSubView = 'sideBySide'; // 'sideBySide' or 'cashbook'
 let charts = {};
 
 // লোকাল স্টোরেজ কি
@@ -61,7 +62,6 @@ function formatDateDisplay(dateStr) {
 
 // অ্যাপ ইনিশিয়ালাইজেশন
 document.addEventListener('DOMContentLoaded', () => {
-  // আগের ক্যাশ করা ডাটা অথবা ডেমো লোড
   const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
   const cachedData = localStorage.getItem(STORAGE_KEY_CACHED_DATA);
 
@@ -94,11 +94,49 @@ function setupEventListeners() {
   // ট্যাব সুইচিং
   const tabButtons = document.querySelectorAll('.tab-btn');
   tabButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
       switchTab(target);
     });
   });
+
+  // পাশাপাশি ভিউ বনাম ক্যাশবহি ভিউ টগল বাটন
+  const viewSideBySideBtn = document.getElementById('viewSideBySideBtn');
+  const viewCashbookBtn = document.getElementById('viewCashbookBtn');
+  const sideBySideContainer = document.getElementById('sideBySideContainer');
+  const cashbookContainer = document.getElementById('cashbookContainer');
+
+  if (viewSideBySideBtn && viewCashbookBtn) {
+    viewSideBySideBtn.addEventListener('click', () => {
+      combinedSubView = 'sideBySide';
+      viewSideBySideBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition-all flex items-center gap-1.5";
+      viewCashbookBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+      sideBySideContainer.classList.remove('hidden');
+      sideBySideContainer.classList.add('grid');
+      cashbookContainer.classList.add('hidden');
+    });
+
+    viewCashbookBtn.addEventListener('click', () => {
+      combinedSubView = 'cashbook';
+      viewCashbookBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 text-white transition-all flex items-center gap-1.5";
+      viewSideBySideBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5";
+      sideBySideContainer.classList.add('hidden');
+      sideBySideContainer.classList.remove('grid');
+      cashbookContainer.classList.remove('hidden');
+      renderCashbook();
+    });
+  }
+
+  // পাশাপাশি ভিউয়ের সার্চ ইনপুটস
+  const sideSearchDeposit = document.getElementById('sideSearchDeposit');
+  if (sideSearchDeposit) {
+    sideSearchDeposit.addEventListener('input', renderSideDeposits);
+  }
+
+  const sideSearchExpense = document.getElementById('sideSearchExpense');
+  if (sideSearchExpense) {
+    sideSearchExpense.addEventListener('input', renderSideExpenses);
+  }
 
   // রিফ্রেশ বাটন
   const refreshBtn = document.getElementById('refreshBtn');
@@ -115,21 +153,15 @@ function setupEventListeners() {
     });
   }
 
-  // সার্চ ও ফিল্টার
+  // অন্যান্য ট্যাবের সার্চ ও ফিল্টার
   const searchDeposit = document.getElementById('searchDeposit');
-  if (searchDeposit) {
-    searchDeposit.addEventListener('input', renderDepositsTable);
-  }
+  if (searchDeposit) searchDeposit.addEventListener('input', renderDepositsTable);
 
   const receiverFilter = document.getElementById('receiverFilter');
-  if (receiverFilter) {
-    receiverFilter.addEventListener('change', renderDepositsTable);
-  }
+  if (receiverFilter) receiverFilter.addEventListener('change', renderDepositsTable);
 
   const searchExpense = document.getElementById('searchExpense');
-  if (searchExpense) {
-    searchExpense.addEventListener('input', renderExpensesTable);
-  }
+  if (searchExpense) searchExpense.addEventListener('input', renderExpensesTable);
 
   // সেটিংস মডাল ওপেন/ক্লোজ
   const settingsBtn = document.getElementById('settingsBtn');
@@ -205,9 +237,8 @@ function switchTab(tabId) {
     }
   });
 
-  // চার্ট সাইজ অ্যাডজাস্ট
   if (tabId === 'overview' && charts.receiverDonut) {
-    charts.receiverDonut.resize();
+    setTimeout(() => charts.receiverDonut.resize(), 50);
   }
 }
 
@@ -225,9 +256,7 @@ async function fetchLiveData(url, showNotification = true) {
   try {
     const response = await fetch(url, {
       method: 'GET',
-      headers: {
-        'Accept': 'application/json'
-      }
+      headers: { 'Accept': 'application/json' }
     });
 
     if (!response.ok) {
@@ -270,6 +299,7 @@ async function fetchLiveData(url, showNotification = true) {
 function renderAll() {
   calculateTotals();
   renderSummaryCards();
+  renderCombinedView();
   renderReceiversGrid();
   renderDepositsTable();
   renderExpensesTable();
@@ -311,6 +341,190 @@ function renderSummaryCards() {
   if (totalExpenseEl) totalExpenseEl.innerText = formatTaka(totalExpense);
   if (currentBalanceEl) currentBalanceEl.innerText = formatTaka(currentBalance);
   if (totalDonorsCountEl) totalDonorsCountEl.innerText = currentData.deposits.length + ' জন';
+}
+
+// ==========================================
+// ১. আয় ও ব্যয় একসাথে ভিউ (Combined Views)
+// ==========================================
+function renderCombinedView() {
+  renderSideDeposits();
+  renderSideExpenses();
+  renderCashbook();
+}
+
+// পাশাপাশি ভিউ: জমার তালিকা (বাম কলাম)
+function renderSideDeposits() {
+  const tbody = document.getElementById('sideDepositTableBody');
+  const totalEl = document.getElementById('sideDepositTotal');
+  const countEl = document.getElementById('sideDepositCount');
+  if (!tbody) return;
+
+  const search = (document.getElementById('sideSearchDeposit')?.value || '').toLowerCase().trim();
+
+  const filtered = currentData.deposits.filter(d => {
+    return !search ||
+      (d.donor && d.donor.toLowerCase().includes(search)) ||
+      (d.receiver && d.receiver.toLowerCase().includes(search)) ||
+      String(d.amount).includes(search);
+  });
+
+  const sum = filtered.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  if (totalEl) totalEl.innerText = formatTaka(sum);
+  if (countEl) countEl.innerText = `${filtered.length} জন দাতা`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-500">কোনো জমা তথ্য মেলেনি</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((item, index) => `
+    <tr class="hover:bg-slate-800/40 transition-colors">
+      <td class="py-2.5 px-3 font-mono text-slate-500 text-[11px]">${index + 1}</td>
+      <td class="py-2.5 px-3">
+        <div class="font-semibold text-white text-xs">${item.donor || 'অজ্ঞাত'}</div>
+        <div class="text-[10px] text-slate-400">${formatDateDisplay(item.date)}</div>
+      </td>
+      <td class="py-2.5 px-3">
+        <span class="inline-block px-2 py-0.5 rounded-md bg-teal-500/10 text-teal-400 text-[11px] font-medium border border-teal-500/20">
+          ${item.receiver || '—'}
+        </span>
+      </td>
+      <td class="py-2.5 px-3 text-right font-bold text-emerald-400 font-mono text-xs">
+        ${formatTaka(item.amount)}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// পাশাপাশি ভিউ: খরচের তালিকা (ডান কলাম)
+function renderSideExpenses() {
+  const tbody = document.getElementById('sideExpenseTableBody');
+  const totalEl = document.getElementById('sideExpenseTotal');
+  const countEl = document.getElementById('sideExpenseCount');
+  if (!tbody) return;
+
+  const search = (document.getElementById('sideSearchExpense')?.value || '').toLowerCase().trim();
+
+  const filtered = currentData.expenses.filter(e => {
+    return !search ||
+      (e.description && e.description.toLowerCase().includes(search)) ||
+      (e.spender && e.spender.toLowerCase().includes(search)) ||
+      String(e.amount).includes(search);
+  });
+
+  const sum = filtered.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  if (totalEl) totalEl.innerText = formatTaka(sum);
+  if (countEl) countEl.innerText = `${filtered.length} টি খরচ`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="py-10 text-center text-slate-400">
+          <i data-lucide="receipt" class="w-8 h-8 mx-auto text-slate-600 mb-2"></i>
+          <p class="font-medium text-slate-300 text-xs">কোনো খরচের হিসাব নেই</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">শিটে খরচ এন্ট্রি দিলে স্বয়ংক্রিয়ভাবে এখানে দেখাবে</p>
+        </td>
+      </tr>
+    `;
+    lucide.createIcons();
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((item, index) => `
+    <tr class="hover:bg-slate-800/40 transition-colors">
+      <td class="py-2.5 px-3 font-mono text-slate-500 text-[11px]">${item.id || (index + 1)}</td>
+      <td class="py-2.5 px-3">
+        <div class="font-medium text-white text-xs">${item.description || 'খরচ'}</div>
+        <div class="text-[10px] text-slate-400">${formatDateDisplay(item.date)}</div>
+      </td>
+      <td class="py-2.5 px-3 text-slate-300 text-[11px]">
+        ${item.spender || '—'}
+      </td>
+      <td class="py-2.5 px-3 text-right font-bold text-rose-400 font-mono text-xs">
+        ${formatTaka(item.amount)}
+      </td>
+    </tr>
+  `).join('');
+
+  lucide.createIcons();
+}
+
+// সমন্বিত খতিয়ান / ক্যাশবহি (Unified Cashbook)
+function renderCashbook() {
+  const tbody = document.getElementById('cashbookTableBody');
+  const balanceTextEl = document.getElementById('cashbookBalanceText');
+  if (!tbody) return;
+
+  if (balanceTextEl) {
+    balanceTextEl.innerText = formatTaka(currentData.summary.currentBalance);
+  }
+
+  // সব জমা ও খরচ এক তালিকায় আনা
+  const transactions = [];
+
+  // জমা যোগ করা
+  currentData.deposits.forEach(d => {
+    transactions.push({
+      type: 'deposit',
+      date: d.date || '',
+      description: `অনুদান - ${d.donor || 'অজ্ঞাত'}`,
+      person: d.receiver || '—',
+      depositAmount: Number(d.amount) || 0,
+      expenseAmount: 0
+    });
+  });
+
+  // খরচ যোগ করা
+  currentData.expenses.forEach(e => {
+    transactions.push({
+      type: 'expense',
+      date: e.date || '',
+      description: e.description || 'খরচ',
+      person: e.spender || '—',
+      depositAmount: 0,
+      expenseAmount: Number(e.amount) || 0
+    });
+  });
+
+  if (transactions.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">কোনো লেনদেন রেকর্ড নেই</td></tr>`;
+    return;
+  }
+
+  // রানিং ব্যালেন্স গণনা
+  let runningBalance = 0;
+  tbody.innerHTML = transactions.map((t, idx) => {
+    if (t.type === 'deposit') {
+      runningBalance += t.depositAmount;
+    } else {
+      runningBalance -= t.expenseAmount;
+    }
+
+    const isDeposit = t.type === 'deposit';
+
+    return `
+      <tr class="hover:bg-slate-800/40 transition-colors">
+        <td class="py-3 px-4 font-mono text-slate-400">#${idx + 1}</td>
+        <td class="py-3 px-4 text-slate-300">${formatDateDisplay(t.date)}</td>
+        <td class="py-3 px-4">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isDeposit ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+            ${isDeposit ? '🟢 জমা' : '🔴 খরচ'}
+          </span>
+        </td>
+        <td class="py-3 px-4 font-medium text-white">${t.description}</td>
+        <td class="py-3 px-4 text-slate-300">${t.person}</td>
+        <td class="py-3 px-4 text-right font-mono font-bold text-emerald-400">
+          ${isDeposit ? '+' + formatTaka(t.depositAmount) : '—'}
+        </td>
+        <td class="py-3 px-4 text-right font-mono font-bold text-rose-400">
+          {!isDeposit ? '-' + formatTaka(t.expenseAmount) : '—'}
+        </td>
+        <td class="py-3 px-4 text-right font-mono font-bold text-white text-sm">
+          ${formatTaka(runningBalance)}
+        </td>
+      </tr>
+    `;
+  }).join('');
 }
 
 // রিসিভার কার্ড গ্রিড (এক নজরে ট্যাব)
@@ -378,7 +592,7 @@ function populateReceiverFilterOptions() {
     uniqueReceivers.map(name => `<option value="${name}" ${name === currentVal ? 'selected' : ''}>${name}</option>`).join('');
 }
 
-// জমার তালিকা টেবিল রেন্ডার
+// জমার তালিকা টেবিল রেন্ডার (শুধু জমার তালিকা ট্যাব)
 function renderDepositsTable() {
   const tbody = document.getElementById('depositsTableBody');
   const countEl = document.getElementById('filteredDepositCount');
@@ -441,7 +655,7 @@ function renderDepositsTable() {
   lucide.createIcons();
 }
 
-// খরচের তালিকা টেবিল রেন্ডার
+// খরচের তালিকা টেবিল রেন্ডার (শুধু খরচের তালিকা ট্যাব)
 function renderExpensesTable() {
   const tbody = document.getElementById('expensesTableBody');
   const countEl = document.getElementById('filteredExpenseCount');
@@ -529,7 +743,6 @@ function renderCharts() {
   const ctxDonut = document.getElementById('receiverChart');
   if (!ctxDonut) return;
 
-  // পুরানো চার্ট থাকলে ডেস্ট্রয় করা
   if (charts.receiverDonut) {
     charts.receiverDonut.destroy();
   }
@@ -549,12 +762,12 @@ function renderCharts() {
       datasets: [{
         data: receiverData,
         backgroundColor: [
-          '#10b981', // emerald
-          '#06b6d4', // cyan
-          '#6366f1', // indigo
-          '#f59e0b', // amber
-          '#ec4899', // pink
-          '#8b5cf6'  // violet
+          '#10b981',
+          '#06b6d4',
+          '#6366f1',
+          '#f59e0b',
+          '#ec4899',
+          '#8b5cf6'
         ],
         borderWidth: 0,
         hoverOffset: 4
