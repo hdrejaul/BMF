@@ -24,9 +24,9 @@
         <span class="tracking-wide">সর্বশেষ ঘোষণা</span>
       </div>
 
-      <!-- Marquee Ticker -->
+      <!-- Marquee Ticker (Alternate: এক পাশ থেকে অন্য পাশে দুলবে, স্ক্রিনের বাইরে যাবে না) -->
       <div class="flex-1 overflow-hidden relative">
-        <marquee behavior="scroll" direction="left" scrollamount="1" scrolldelay="30" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
+        <marquee behavior="alternate" direction="left" scrollamount="1" scrolldelay="25" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
           <span id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-xs sm:text-sm py-0.5">📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।</span>
         </marquee>
       </div>
