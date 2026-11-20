@@ -1141,6 +1141,34 @@ function printReceiptDirectly() {
   printWindow.document.close();
 }
 
+// সরাসরি সোশ্যাল মিডিয়া বা যেকোনো অ্যাপে শেয়ার (IMO, WhatsApp, Messenger, Bluetooth ইত্যাদি)
+async function shareAnywhere(btn) {
+  if (!currentReceiptId) return;
+  const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
+  const shareTitle = `বাঁশগাড়ি মানবতার দেওয়াল - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')})`;
+  const shareText = `বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের অনলাইন অনুদান রশিদ দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
+
+  // ১. ডিভাইস যদি Web Share API সাপোর্ট করে (সব অ্যান্ড্রয়েড ও আইফোনে)
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: shareTitle,
+        text: shareText,
+        url: shareUrl
+      });
+      showToast('সফলভাবে শেয়ার করা হয়েছে!');
+      return;
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        console.warn('Share error:', err);
+      }
+    }
+  }
+
+  // ২. ফলব্যাক: যদি ব্রাউজারে সাপোর্ট না করে তবে সরাসরি লিংক কপি করবে
+  shareCurrentReceipt(btn);
+}
+
 // রশিদের সরাসরি শেয়ার লিংক কপি করা
 function shareCurrentReceipt(btn) {
   if (!currentReceiptId) return;
