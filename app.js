@@ -235,12 +235,21 @@ function setupEvents() {
   // জমা যোগ ফর্ম সাবমিট
   document.getElementById('depositForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtn = btn ? btn.innerHTML : 'সংরক্ষণ করুন';
     const donor = document.getElementById('inpDonorName')?.value.trim();
     const receiver = document.getElementById('inpDepositReceiver')?.value.trim() || 'Rejaul';
     const amount = parseFloat(document.getElementById('inpDepositAmount')?.value) || 0;
     const today = new Date().toISOString().split('T')[0];
 
     if (!donor || amount <= 0) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.className = "w-full mt-2 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-600/30";
+      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>সফল হয়েছে! (Successful)</span>`;
+      lucide.createIcons();
+    }
 
     const newDep = {
       id: Date.now(),
@@ -254,9 +263,18 @@ function setupEvents() {
     updateReceiver(receiver, amount, 0);
     render();
     saveLocal();
-    closeModal('addDepositModal');
-    document.getElementById('depositForm')?.reset();
-    showToast('নতুন জমা সফলভাবে যুক্ত হয়েছে');
+
+    setTimeout(() => {
+      closeModal('addDepositModal');
+      document.getElementById('depositForm')?.reset();
+      if (btn) {
+        btn.disabled = false;
+        btn.className = "w-full mt-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-colors";
+        btn.innerHTML = originalBtn;
+        lucide.createIcons();
+      }
+      showToast(`✓ সফল হয়েছে! ${donor}-এর ৳${amount.toLocaleString()} জমা যুক্ত হয়েছে।`);
+    }, 500);
 
     postToSheet({ action: 'addDeposit', pin: getAdminPin(), donor, receiver, amount });
   });
@@ -264,6 +282,8 @@ function setupEvents() {
   // খরচ যোগ ফর্ম সাবমিট
   document.getElementById('expenseForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtn = btn ? btn.innerHTML : 'সংরক্ষণ করুন';
     const date = document.getElementById('inpExpenseDate')?.value || new Date().toISOString().split('T')[0];
     const spender = document.getElementById('inpExpenseSpender')?.value.trim() || 'Rejaul';
     const description = document.getElementById('inpExpenseDesc')?.value.trim();
@@ -272,6 +292,13 @@ function setupEvents() {
     const amount = parseFloat(document.getElementById('inpExpenseAmount')?.value) || 0;
 
     if (!description || amount <= 0) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.className = "w-full mt-2 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-rose-600/30";
+      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>সফল হয়েছে! (Successful)</span>`;
+      lucide.createIcons();
+    }
 
     const newExp = {
       id: Date.now(),
@@ -287,9 +314,18 @@ function setupEvents() {
     updateReceiver(spender, 0, amount);
     render();
     saveLocal();
-    closeModal('addExpenseModal');
-    document.getElementById('expenseForm')?.reset();
-    showToast('নতুন খরচ সফলভাবে যুক্ত হয়েছে');
+
+    setTimeout(() => {
+      closeModal('addExpenseModal');
+      document.getElementById('expenseForm')?.reset();
+      if (btn) {
+        btn.disabled = false;
+        btn.className = "w-full mt-2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs transition-colors";
+        btn.innerHTML = originalBtn;
+        lucide.createIcons();
+      }
+      showToast(`✓ সফল হয়েছে! ৳${amount.toLocaleString()} খরচের বিবরণ যুক্ত হয়েছে।`);
+    }, 500);
 
     postToSheet({
       action: 'addExpense',
@@ -327,6 +363,8 @@ function setupEvents() {
   // Admin Feature 4: অভ্যন্তরীণ তহবিল স্থানান্তর সাবমিট
   document.getElementById('transferForm')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtnHTML = btn ? btn.innerHTML : 'স্থানান্তর নিশ্চিত করুন';
     const from = document.getElementById('transferFrom')?.value;
     const to = document.getElementById('transferTo')?.value;
     const amount = parseFloat(document.getElementById('transferAmount')?.value) || 0;
@@ -341,17 +379,23 @@ function setupEvents() {
       return;
     }
 
+    // বাটনকে সফল অবস্থা (Successful) দেখানো
+    if (btn) {
+      btn.disabled = true;
+      btn.className = "w-full mt-2 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-600/30";
+      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>সফল হয়েছে! (Successful)</span>`;
+      lucide.createIcons();
+    }
+
     // স্থানান্তর কোনো খরচ নয়! শুধুমাত্র এক হাত থেকে অন্য হাতে তহবিলের স্থানান্তর
     let sender = currentData.receivers.find(r => r.name.toLowerCase() === from.toLowerCase());
     let receiver = currentData.receivers.find(r => r.name.toLowerCase() === to.toLowerCase());
 
     if (sender) {
-      // প্রদানকারীর প্রাপ্ত তহবিল থেকে স্থানান্তরকৃত অর্থ বিয়োগ (খরচ অপরিবর্তিত থাকবে)
       sender.received = (Number(sender.received) || 0) - amount;
       sender.balance = sender.received - (Number(sender.expense) || 0);
     }
     if (receiver) {
-      // গ্রহণকারীর প্রাপ্ত তহবিলে অর্থ যোগ (তার নামে যুক্ত হলো)
       receiver.received = (Number(receiver.received) || 0) + amount;
       receiver.balance = receiver.received - (Number(receiver.expense) || 0);
     }
@@ -368,11 +412,28 @@ function setupEvents() {
     };
     currentData.transfers.unshift(transferEntry);
 
+    // মেইন পেজের হিসাব সাথে সাথে আপডেট
     render();
     saveLocal();
-    closeModal('transferModal');
-    document.getElementById('transferForm')?.reset();
-    showToast(`${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর সম্পন্ন!`);
+
+    // ৪৫০ মিলি-সেকেন্ড পর মডাল অটো হাইড হয়ে যাবে যাতে মেইন পেজের হিসাব সাথে সাথে দেখা যায়
+    setTimeout(() => {
+      closeModal('transferModal');
+      document.getElementById('transferForm')?.reset();
+      if (btn) {
+        btn.disabled = false;
+        btn.className = "w-full mt-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors";
+        btn.innerHTML = originalBtnHTML;
+        lucide.createIcons();
+      }
+      showToast(`✓ সফল হয়েছে! ${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর সম্পন্ন!`);
+
+      // দায়িত্বশীলদের কার্ডগুলোতে দৃষ্টি আকর্ষণ করানো
+      const recContainer = document.getElementById('receiversPills');
+      if (recContainer) {
+        recContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }, 500);
 
     postToSheet({
       action: 'transferFund',
