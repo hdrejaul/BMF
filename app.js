@@ -149,9 +149,8 @@ function setupEvents() {
     showToast('সর্বশেষ তথ্য সিঙ্ক করা হচ্ছে...');
   });
 
-  // উদ্যোগ / শিট ট্যাব পরিবর্তন ইভেন্ট
-  document.getElementById('initiativeSelect')?.addEventListener('change', (e) => {
-    const selectedTab = e.target.value;
+  // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (হেডার ও এডমিন বার উভয়ের জন্য)
+  function handleTabChange(selectedTab) {
     localStorage.setItem('bm_sheet_tab', selectedTab);
     const apiUrl = getActiveApiUrl();
     if (apiUrl) {
@@ -159,7 +158,10 @@ function setupEvents() {
       fetchData(fullFetchUrl);
       showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
     }
-  });
+  }
+
+  document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value));
+  document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value));
 
   // User Feature 1: অনুদান পাঠান মডাল
   document.getElementById('donateInfoBtn')?.addEventListener('click', () => {
@@ -917,27 +919,41 @@ function render() {
   lucide.createIcons();
 }
 
-// উদ্যোগ / শিট ট্যাব সিলেক্টর রেন্ডার
+// উদ্যোগ / শিট ট্যাব সিলেক্টর রেন্ডার (হেডার এবং এডমিন বারে লাইভ সিঙ্ক)
 function renderInitiativeSelector() {
-  const wrapper = document.getElementById('initiativeSelectorWrapper');
-  const select = document.getElementById('initiativeSelect');
-  if (!wrapper || !select) return;
+  const headerWrapper = document.getElementById('initiativeSelectorWrapper');
+  const headerSelect = document.getElementById('initiativeSelect');
+  const adminSelect = document.getElementById('adminTabSelect');
 
   const tabs = currentData.availableTabs || [];
   const currentTab = currentData.tabName || getActiveTab() || "";
 
-  // যদি একের অধিক ট্যাব থাকে তবে ড্রপডাউনটি হেডারে দৃশ্যমান হবে
-  if (tabs.length > 1) {
-    wrapper.classList.remove('hidden');
-    wrapper.classList.add('flex');
+  // এডমিন বারের ড্রপডাউন পপুলেট করা
+  if (adminSelect) {
+    if (tabs.length > 0) {
+      adminSelect.innerHTML = tabs.map(t => {
+        const isSelected = (t === currentTab) ? 'selected' : '';
+        return `<option value="${t}" ${isSelected}>${t}</option>`;
+      }).join('');
+    } else {
+      adminSelect.innerHTML = `<option value="">মূল শিট (${currentTab || 'Default'})</option>`;
+    }
+  }
 
-    select.innerHTML = tabs.map(t => {
-      const isSelected = (t === currentTab) ? 'selected' : '';
-      return `<option value="${t}" ${isSelected}>${t}</option>`;
-    }).join('');
-  } else {
-    wrapper.classList.add('hidden');
-    wrapper.classList.remove('flex');
+  // পাবলিক হেডারের ড্রপডাউন (যদি একের অধিক ট্যাব থাকে)
+  if (headerWrapper && headerSelect) {
+    if (tabs.length > 1) {
+      headerWrapper.classList.remove('hidden');
+      headerWrapper.classList.add('flex');
+
+      headerSelect.innerHTML = tabs.map(t => {
+        const isSelected = (t === currentTab) ? 'selected' : '';
+        return `<option value="${t}" ${isSelected}>${t}</option>`;
+      }).join('');
+    } else {
+      headerWrapper.classList.add('hidden');
+      headerWrapper.classList.remove('flex');
+    }
   }
 }
 

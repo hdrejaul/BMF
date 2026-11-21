@@ -95,7 +95,18 @@
       
       <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold">
         <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
-        <span>এডমিন প্যানেল সক্রিয় (দাতার নাম দৃশ্যমান)</span>
+        <span>এডমিন প্যানেল সক্রিয়</span>
+      </div>
+
+      <!-- Admin Initiative/Tab Quick Switcher -->
+      <div id="adminTabSelectorWrapper" class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900 border border-amber-500/30 text-xs">
+        <div class="flex items-center gap-1.5 text-amber-300 font-bold">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>চলতি উদ্যোগ (শিট ট্যাব):</span>
+        </div>
+        <select id="adminTabSelect" class="bg-slate-950 border border-slate-700 text-white font-bold text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer">
+          <option value="">মূল শিট (ডিফল্ট)</option>
+        </select>
       </div>
 
       <!-- All Admin Controls -->
