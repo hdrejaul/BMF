@@ -33,7 +33,7 @@ const DEFAULT_DATA = {
 const CONFIG = {
   // আপনার Google Apps Script Web App URL এখানে বসিয়ে গিটহাবে পুশ করলেই
   // পৃথিবীর যেকোনো মোবাইল বা ব্রাউজার থেকে সবাই স্বয়ংক্রিয়ভাবে লাইভ শিটের ডাটা দেখতে পারবে!
-  SHEET_API_URL: "", 
+  SHEET_API_URL: "https://script.google.com/macros/s/AKfycbzi4s44MUEXh1B7-C63roeQWfXoBmziU3KAbi-oUUWqM6bQ2Ej-KwTwQxejTKi8oyk/exec", 
   DATA_JSON_URL: "./data.json"
 };
 
