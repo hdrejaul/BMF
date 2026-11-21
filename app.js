@@ -41,9 +41,10 @@ const CONFIG = {
 let currentData = { ...DEFAULT_DATA };
 let isAdmin = sessionStorage.getItem('bm_is_admin') === 'true';
 
-// লোকাল স্টোরেজ কী (শুধুমাত্র ব্রাউজারে টেস্ট রান বা সেশনের জন্য)
+// লোকাল স্টোরেজ কী
 const STORAGE_KEY_URL = 'bm_sheet_url';
 const STORAGE_KEY_PIN = 'bm_admin_pin';
+const STORAGE_KEY_SAVED_PIN = 'bm_saved_admin_pin';
 
 // কার্যকর API লিংক পাওয়া
 function getActiveApiUrl() {
@@ -616,16 +617,54 @@ function setupEvents() {
 
 // এডমিন লগইন
 function doLogin() {
-  const pin = document.getElementById('adminPinInput')?.value.trim();
+  const pinInput = document.getElementById('adminPinInput');
+  const rememberCheckbox = document.getElementById('rememberPinCheckbox');
+  const pin = pinInput?.value.trim();
+
   if (pin === getAdminPin()) {
     isAdmin = true;
     sessionStorage.setItem('bm_is_admin', 'true');
+    
+    // ডিভাইসে পিন মনে রাখা / সংরক্ষণ করা
+    if (rememberCheckbox && rememberCheckbox.checked) {
+      localStorage.setItem(STORAGE_KEY_SAVED_PIN, pin);
+    } else {
+      localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+    }
+
     closeModal('loginModal');
     updateAdminUI();
     render();
     showToast('এডমিন মোড সক্রিয় হয়েছে!');
   } else {
     showToast('ভুল পিন কোড!', true);
+  }
+}
+
+// লগইন মডাল ওপেন হলে সংরক্ষিত পিন অটো-লোড করা
+function prepareLoginModal() {
+  const pinInput = document.getElementById('adminPinInput');
+  const rememberCheckbox = document.getElementById('rememberPinCheckbox');
+  const clearBtn = document.getElementById('clearSavedPinBtn');
+  const savedPin = localStorage.getItem(STORAGE_KEY_SAVED_PIN);
+
+  if (savedPin) {
+    if (pinInput) pinInput.value = savedPin;
+    if (rememberCheckbox) rememberCheckbox.checked = true;
+    if (clearBtn) {
+      clearBtn.classList.remove('hidden');
+      clearBtn.onclick = () => {
+        localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+        if (pinInput) pinInput.value = '';
+        if (rememberCheckbox) rememberCheckbox.checked = false;
+        clearBtn.classList.add('hidden');
+        showToast('সংরক্ষিত পিন মুছে ফেলা হয়েছে');
+      };
+    }
+  } else {
+    if (pinInput) pinInput.value = '';
+    if (rememberCheckbox) rememberCheckbox.checked = false;
+    if (clearBtn) clearBtn.classList.add('hidden');
   }
 }
 
@@ -1687,10 +1726,19 @@ function downloadDataJson() {
 
 // মডাল হেল্পার
 function openModal(id) {
+  if (id === 'loginModal') {
+    prepareLoginModal();
+  }
   const m = document.getElementById(id);
   if (m) {
     m.classList.remove('hidden');
     m.classList.add('flex');
+    if (id === 'loginModal') {
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        setTimeout(() => pinInp.focus(), 150);
+      }
+    }
   }
 }
 

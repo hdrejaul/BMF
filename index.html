@@ -694,6 +694,17 @@
           </div>
         </div>
         
+        <!-- Remember PIN on this device checkbox -->
+        <div class="flex items-center justify-between text-xs px-1 select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white transition-colors">
+            <input type="checkbox" id="rememberPinCheckbox" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500/20 cursor-pointer accent-amber-500">
+            <span class="text-[11px] sm:text-xs">এই ডিভাইসে পিন মনে রাখুন (Remember PIN)</span>
+          </label>
+          <button type="button" id="clearSavedPinBtn" class="hidden text-[10px] text-rose-400 hover:text-rose-300 underline font-medium">
+            মুছুন
+          </button>
+        </div>
+
         <div class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/80 py-2.5 px-3.5 rounded-xl border border-slate-800/80">
           <div class="flex items-center gap-1.5">
             <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
