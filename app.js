@@ -1099,13 +1099,13 @@ function viewReceipt(depositId) {
   const formattedDate = formatDateDisplay(item.date || new Date().toISOString().split('T')[0], true);
   const receiverName = item.receiver || 'Rejaul';
 
-  // সুন্দর ও ধারাবাহিক সিরিয়াল ভাউচার নম্বর (#BMD-0001, #BMD-0002, ইত্যাদি)
+  // সুন্দর ও ধারাবাহিক সিরিয়াল ভাউচার নম্বর (#BMF-0001, #BMF-0002, ইত্যাদি)
   // টেবিলের সিরিয়াল বা আইডি বড় টাইমস্ট্যাম্প হলেও সুশৃঙ্খল সিরিয়াল তৈরি করা
   const itemIndex = currentData.deposits.findIndex(d => d.id === depositId);
   const serialNo = (item.id && Number(item.id) < 100000) 
     ? Number(item.id) 
     : (itemIndex !== -1 ? (currentData.deposits.length - itemIndex) : 1);
-  const formattedVoucherNo = `#BMD-${String(serialNo).padStart(4, '0')}`;
+  const formattedVoucherNo = `#BMF-${String(serialNo).padStart(4, '0')}`;
 
   if (rcptId) rcptId.innerText = formattedVoucherNo;
   if (rcptDate) rcptDate.innerText = formattedDate;
@@ -1216,11 +1216,11 @@ async function downloadReceiptImage(btn) {
 
       const imgData = canvas.toDataURL('image/png', 1.0);
       
-      // ফাইলনেম তৈরিতে 'bmd_দাতার নাম' ফরম্যাট (যেমন: bmd_বিজয় কর্মকার বা bmd_tanvir)
+      // ফাইলনেম তৈরিতে 'bmf_দাতার নাম' ফরম্যাট (যেমন: bmf_বিজয় কর্মকার বা bmf_tanvir)
       const cleanDonorName = (currentReceiptDonor || 'donor')
         .replace(/[\/\\?%*:|"<>]/g, '') // স্পেশাল ক্যারেক্টার রিমুভ
         .replace(/\s+/g, '_'); // স্পেসের বদলে আন্ডারস্কোর
-      const fileName = `bmd_${cleanDonorName}.png`;
+      const fileName = `bmf_${cleanDonorName}.png`;
 
       const link = document.createElement('a');
       link.download = fileName;
@@ -1343,7 +1343,7 @@ function printReceiptDirectly() {
 async function shareAnywhere(btn) {
   if (!currentReceiptId) return;
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
-  const shareTitle = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')})`;
+  const shareTitle = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMF-${String(currentReceiptId).padStart(4, '0')})`;
   const shareText = `বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের অনলাইন অনুদান রশিদ দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
 
   // ১. ডিভাইস যদি Web Share API সাপোর্ট করে (সব অ্যান্ড্রয়েড ও আইফোনে)
@@ -1396,7 +1396,7 @@ function shareCurrentReceipt(btn) {
 function shareToWhatsApp() {
   if (!currentReceiptId) return;
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
-  const text = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
+  const text = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMF-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
 }
 
