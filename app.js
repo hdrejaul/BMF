@@ -101,6 +101,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupEvents();
   updateAdminUI();
 
+  // সিক্রেট এডমিন ট্রিগার ও ইউআরএল চেক অবিলম্বে চালানো
+  checkSecretAdminTrigger();
+  setupSecretLogoTrigger();
+
   const today = new Date().toISOString().split('T')[0];
   const expDateInp = document.getElementById('inpExpenseDate');
   if (expDateInp) expDateInp.value = today;
@@ -115,10 +119,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
   checkUrlReceipt();
-
-  // সিক্রেট এডমিন ট্রিগার: সিক্রেট ইউআরএল ও লোগোতে গোপন ৩-ট্যাপ
-  checkSecretAdminTrigger();
-  setupSecretLogoTrigger();
 });
 
 // গ্লোবাল ডাটা লোড ফাংশন
@@ -1528,19 +1528,22 @@ function checkUrlReceipt() {
 function checkSecretAdminTrigger() {
   const fullHref = window.location.href.toLowerCase();
   const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
   
   const hasAdminInUrl = fullHref.includes('/admin') || 
                         fullHref.includes('#admin') || 
+                        hash === '#admin' ||
                         path.endsWith('/admin') || 
                         path.includes('/admin/') || 
                         urlParams.has('admin');
 
   if (hasAdminInUrl) {
     if (!isAdmin) {
+      openModal('loginModal');
       setTimeout(() => {
         openModal('loginModal');
-      }, 150);
+      }, 300);
     }
   }
 
