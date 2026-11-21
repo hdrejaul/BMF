@@ -163,6 +163,7 @@ function toggleAdminAuth() {
     render();
     showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
   } else {
+    // সরাসরি প্রম্পটের মাধ্যমেও সহজে পিন দেওয়া যাবে এবং মডালও খুলবে
     openModal('loginModal');
   }
 }
