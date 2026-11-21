@@ -788,15 +788,25 @@ function updateAdminUI() {
 
 // সব রেন্ডার করা
 function render() {
+  const isDist = currentData.isDistribution || (currentData.tabName && currentData.tabName.includes('বন্টন'));
   const totalDep = currentData.deposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
   const totalExp = currentData.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
   const balance = totalDep - totalExp;
 
-  document.getElementById('statTotalDeposit').innerText = formatTaka(totalDep);
-  document.getElementById('statTotalExpense').innerText = formatTaka(totalExp);
-  document.getElementById('statCurrentBalance').innerText = formatTaka(balance);
-  document.getElementById('statDonorCount').innerText = `${currentData.deposits.length} জন শুভাকাঙ্ক্ষী`;
-  document.getElementById('statExpenseCount').innerText = `${currentData.expenses.length} টি খরচ`;
+  if (isDist) {
+    const pkgCount = (currentData.summary && currentData.summary.totalDeposit) || currentData.deposits.length;
+    document.getElementById('statTotalDeposit').innerText = `${pkgCount} টি প্যাকেজ`;
+    document.getElementById('statTotalExpense').innerText = 'বন্টন সম্পন্ন';
+    document.getElementById('statCurrentBalance').innerText = `${currentData.deposits.length} পরিবার`;
+    document.getElementById('statDonorCount').innerText = `মোট বন্টনকৃত সহায়তা`;
+    document.getElementById('statExpenseCount').innerText = `তালিকাভুক্ত পরিবার`;
+  } else {
+    document.getElementById('statTotalDeposit').innerText = formatTaka(totalDep);
+    document.getElementById('statTotalExpense').innerText = formatTaka(totalExp);
+    document.getElementById('statCurrentBalance').innerText = formatTaka(balance);
+    document.getElementById('statDonorCount').innerText = `${currentData.deposits.length} জন শুভাকাঙ্ক্ষী`;
+    document.getElementById('statExpenseCount').innerText = `${currentData.expenses.length} টি খরচ`;
+  }
   document.getElementById('rightTotalExpenseText').innerText = formatTaka(totalExp);
 
   // ১. জমার তালিকা রেন্ডার
