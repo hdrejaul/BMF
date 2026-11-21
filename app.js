@@ -1019,20 +1019,11 @@ function renderInitiativeSelector() {
     }
   }
 
-  // পাবলিক হেডারের ড্রপডাউন (যদি একের অধিক ট্যাব থাকে)
-  if (headerWrapper && headerSelect) {
-    if (tabs.length > 1) {
-      headerWrapper.classList.remove('hidden');
-      headerWrapper.classList.add('flex');
-
-      headerSelect.innerHTML = tabs.map(t => {
-        const isSelected = (t === currentTab) ? 'selected' : '';
-        return `<option value="${t}" ${isSelected}>${t}</option>`;
-      }).join('');
-    } else {
-      headerWrapper.classList.add('hidden');
-      headerWrapper.classList.remove('flex');
-    }
+  // পাবলিক হেডার থেকে সাধারণ ইউজারদের জন্য ট্যাব সিলেক্টর সম্পূর্ণ হাইড থাকবে
+  // শুধুমাত্র এডমিন প্যানেলে (adminTabSelect) ট্যাব পরিবর্তন অপশন থাকবে
+  if (headerWrapper) {
+    headerWrapper.classList.add('hidden');
+    headerWrapper.classList.remove('flex');
   }
 }
 
