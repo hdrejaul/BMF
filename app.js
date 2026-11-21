@@ -39,7 +39,7 @@ const CONFIG = {
 
 // স্টেট
 let currentData = { ...DEFAULT_DATA };
-let isAdmin = sessionStorage.getItem('bm_is_admin') === 'true';
+let isAdmin = (localStorage.getItem('bm_is_admin') === 'true') || (sessionStorage.getItem('bm_is_admin') === 'true');
 
 // লোকাল স্টোরেজ কী
 const STORAGE_KEY_URL = 'bm_sheet_url';
@@ -180,6 +180,7 @@ function setupEvents() {
     if (isAdmin) {
       isAdmin = false;
       sessionStorage.removeItem('bm_is_admin');
+      localStorage.removeItem('bm_is_admin');
       updateAdminUI();
       render();
       showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
@@ -628,8 +629,10 @@ function doLogin() {
     // ডিভাইসে পিন মনে রাখা / সংরক্ষণ করা
     if (rememberCheckbox && rememberCheckbox.checked) {
       localStorage.setItem(STORAGE_KEY_SAVED_PIN, pin);
+      localStorage.setItem('bm_is_admin', 'true'); // রিফ্রেশ দিলেও এডমিন মোড অন থাকবে
     } else {
       localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+      localStorage.removeItem('bm_is_admin');
     }
 
     closeModal('loginModal');
