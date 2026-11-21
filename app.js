@@ -1004,11 +1004,22 @@ function render() {
 // উদ্যোগ / শিট ট্যাব সিলেক্টর রেন্ডার (হেডার এবং এডমিন বারে লাইভ সিঙ্ক)
 function renderInitiativeSelector() {
   const headerWrapper = document.getElementById('initiativeSelectorWrapper');
-  const headerSelect = document.getElementById('initiativeSelect');
   const adminSelect = document.getElementById('adminTabSelect');
+  const titleEl = document.getElementById('activeInitiativeTitle');
+  const yearBadge = document.getElementById('activeTabYearBadge');
+  const quickPills = document.getElementById('initiativeQuickPills');
 
   const tabs = currentData.availableTabs || [];
-  const currentTab = currentData.tabName || getActiveTab() || "";
+  const currentTab = currentData.tabName || getActiveTab() || "Ramadan 2027";
+
+  // প্রিমিয়াম উদ্যোগ হেডার ও টাইটেল আপডেট
+  if (titleEl) {
+    titleEl.innerHTML = `<span>${currentTab}</span>`;
+  }
+  if (yearBadge) {
+    const matchYear = currentTab.match(/\d{4}/);
+    yearBadge.innerText = matchYear ? matchYear[0] : 'চলতি উদ্যোগ';
+  }
 
   // এডমিন বারের ড্রপডাউন পপুলেট করা
   if (adminSelect) {
@@ -1022,11 +1033,41 @@ function renderInitiativeSelector() {
     }
   }
 
-  // পাবলিক হেডার থেকে সাধারণ ইউজারদের জন্য ট্যাব সিলেক্টর সম্পূর্ণ হাইড থাকবে
-  // শুধুমাত্র এডমিন প্যানেলে (adminTabSelect) ট্যাব পরিবর্তন অপশন থাকবে
+  // এডমিন প্যানেলে কুইক পিলস (বাটনের মতো ট্যাব সুইচিং)
+  if (quickPills) {
+    if (isAdmin && tabs.length > 0) {
+      quickPills.classList.remove('hidden');
+      quickPills.innerHTML = tabs.slice(0, 7).map(t => {
+        const isActive = (t === currentTab);
+        return `
+          <button onclick="handleTabChangeGlobal('${t}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+            isActive 
+              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 font-bold' 
+              : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80'
+          }">
+            ${t}
+          </button>
+        `;
+      }).join('');
+    } else {
+      quickPills.classList.add('hidden');
+    }
+  }
+
   if (headerWrapper) {
     headerWrapper.classList.add('hidden');
     headerWrapper.classList.remove('flex');
+  }
+}
+
+// গ্লোবাল ট্যাব পরিবর্তন হ্যান্ডলার
+function handleTabChangeGlobal(selectedTab) {
+  localStorage.setItem('bm_sheet_tab', selectedTab);
+  const apiUrl = getActiveApiUrl();
+  if (apiUrl) {
+    const fullFetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(selectedTab)}`;
+    fetchData(fullFetchUrl);
+    showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
   }
 }
 

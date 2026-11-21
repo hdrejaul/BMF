@@ -290,13 +290,27 @@ function doGet(e) {
       }
     }
     
+    // যদি কোনো ট্যাবে সামারি রো ২ (Row 2)-এ সরাসরি মোট জমা/খরচ/অবশিষ্ট লেখা থাকে, সেটিও চেক করা:
+    var row2 = (data.length > 1) ? data[1] : [];
+    var sheetTotalDep = 0;
+    var sheetTotalExp = 0;
+    var sheetBalance = 0;
+    for (var c = 0; c < row2.length; c++) {
+      var val = cleanNumber(row2[c]);
+      if (val > 0) {
+        if (!sheetTotalDep) sheetTotalDep = val;
+        else if (!sheetTotalExp && c > 5) sheetTotalExp = val;
+        else if (!sheetBalance && c > 10) sheetBalance = val;
+      }
+    }
+
     // সামারি ক্যালকুলেশন
     var totalDepositCalc = result.deposits.reduce(function(acc, item) { return acc + item.amount; }, 0);
     var totalExpenseCalc = result.expenses.reduce(function(acc, item) { return acc + item.amount; }, 0);
     
-    result.summary.totalDeposit = totalDepositCalc;
-    result.summary.totalExpense = totalExpenseCalc;
-    result.summary.currentBalance = totalDepositCalc - totalExpenseCalc;
+    result.summary.totalDeposit = totalDepositCalc || sheetTotalDep;
+    result.summary.totalExpense = totalExpenseCalc || sheetTotalExp;
+    result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
