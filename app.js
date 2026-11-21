@@ -107,9 +107,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 // গ্লোবাল ডাটা লোড ফাংশন
 async function loadGlobalData() {
   const apiUrl = getActiveApiUrl();
+  const tabName = localStorage.getItem('bm_sheet_tab') || "";
   
   if (apiUrl) {
-    const success = await fetchData(apiUrl);
+    const fullFetchUrl = tabName ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}` : apiUrl;
+    const success = await fetchData(fullFetchUrl);
     if (success) return;
   }
 
@@ -231,16 +233,25 @@ function setupEvents() {
   editPerKg?.addEventListener('input', autoCalcEditAmount);
   editKgBox?.addEventListener('input', autoCalcEditAmount);
 
-  // শিট লিংক সেভ
+  // শিট লিংক ও উদ্যোগ সেভ
   document.getElementById('saveSheetUrlBtn')?.addEventListener('click', () => {
     const url = document.getElementById('inpSheetUrl')?.value.trim();
+    const tabName = document.getElementById('inpSheetTabName')?.value.trim();
     if (!url) {
       showToast('সঠিক URL দিন', true);
       return;
     }
     localStorage.setItem(STORAGE_KEY_URL, url);
+    if (tabName) {
+      localStorage.setItem('bm_sheet_tab', tabName);
+    } else {
+      localStorage.removeItem('bm_sheet_tab');
+    }
     closeModal('sheetModal');
-    fetchData(url);
+    
+    // নির্দিষ্ট ট্যাব প্যারামিটারসহ ডাটা ফেচ
+    const fullFetchUrl = tabName ? `${url}${url.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}` : url;
+    fetchData(fullFetchUrl);
   });
 
   // জমা যোগ ফর্ম সাবমিট

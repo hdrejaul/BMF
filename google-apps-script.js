@@ -21,11 +21,20 @@ var ADMIN_PIN = "1234";
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0];
+    
+    // উদ্যোগ / শিট ট্যাব নির্বাচন:
+    // প্যারামিটারে tab=শিট_নাম দিলে সেই শিট পড়বে, না দিলে বর্তমান অ্যাক্টিভ অথবা প্রথম শিট পড়বে
+    var targetTabName = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : "";
+    var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
+    if (!sheet) {
+      sheet = ss.getActiveSheet() || ss.getSheets()[0];
+    }
+    
     var data = sheet.getDataRange().getValues();
     
     var result = {
       status: "success",
+      tabName: sheet.getName(),
       lastUpdated: new Date().toISOString(),
       summary: {
         totalDeposit: 0,
@@ -182,7 +191,11 @@ function doPost(e) {
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0];
+    var targetTabName = (body.tab) ? String(body.tab).trim() : "";
+    var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
+    if (!sheet) {
+      sheet = ss.getActiveSheet() || ss.getSheets()[0];
+    }
     var data = sheet.getDataRange().getValues();
 
     // ক) নতুন অনুদান যোগ করা
