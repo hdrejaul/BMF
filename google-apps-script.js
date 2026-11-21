@@ -117,21 +117,36 @@ function doGet(e) {
       if (nVis !== "") result.notice.visible = (String(nVis).toLowerCase() !== "false");
     }
     
-    // Deposits এক্সট্রাক্ট করা:
-    // আপনার গুগল শিটের আসল লেআউট:
-    // কলাম A (0): SL
-    // কলাম B (1): Date
-    // কলাম C (2): Donator Person (দাতার নাম)
-    // কলাম D (3): Payment Method (পেমেন্ট মাধ্যম - Bkash/Nagad/Cash)
-    // কলাম E (4): Receiver Person (সংগ্রহক)
-    // কলাম F (5): Amount ৳ (টাকা)
+    // রো ৩ (Header row) পরীক্ষা করে কলাম শনাক্ত করা:
+    var headerRow = (data.length > 2) ? data[2] : [];
+    var hasMethodCol = false;
+    for (var c = 0; c < headerRow.length; c++) {
+      var hText = String(headerRow[c] || "").toLowerCase();
+      if (hText.indexOf("method") !== -1 || hText.indexOf("payment") !== -1 || hText.indexOf("মাধ্যম") !== -1) {
+        hasMethodCol = true;
+        break;
+      }
+    }
+
+    // ১. Deposits এক্সট্রাক্ট করা:
+    // নতুন লেআউট (যেমন Ramadan 2027): A=SL, B=Date, C=Donor, D=Method, E=Receiver, F=Amount
+    // পুরানো লেআউট (যেমন ডোনেশন ২০২৫): A=SL, B=Date, C=Donor, D=Receiver, E=Amount
     for (var r = 3; r < data.length; r++) {
       var sl = data[r][0];
-      var dateVal = data[r][1];                                      // Column B: Date
-      var donor = data[r][2] ? String(data[r][2]).trim() : "";      // Column C: Donator Person
-      var method = data[r][3] ? String(data[r][3]).trim() : "Bkash"; // Column D: Payment Method
-      var receiver = data[r][4] ? String(data[r][4]).trim() : "";   // Column E: Receiver Person
-      var amount = cleanNumber(data[r][5]);                          // Column F: Amount ৳
+      var dateVal = data[r][1];
+      var donor = data[r][2] ? String(data[r][2]).trim() : "";
+      var method = "Bkash";
+      var receiver = "";
+      var amount = 0;
+
+      if (hasMethodCol) {
+        method = data[r][3] ? String(data[r][3]).trim() : "Bkash";
+        receiver = data[r][4] ? String(data[r][4]).trim() : "";
+        amount = cleanNumber(data[r][5]);
+      } else {
+        receiver = data[r][3] ? String(data[r][3]).trim() : "";
+        amount = cleanNumber(data[r][4]);
+      }
       
       var formattedDate = "";
       if (dateVal instanceof Date) {
@@ -152,22 +167,33 @@ function doGet(e) {
       }
     }
     
-    // Details of total Cost / Expenses এক্সট্রাক্ট করা:
-    // কলাম H (7): SL
-    // কলাম I (8): Date
-    // কলাম J (9): Spender's Name (খরচকারী)
-    // কলাম K (10): Description (বিবরণ)
-    // কলাম L (11): Per kg
-    // কলাম M (12): KG/Box
-    // কলাম N (13): Amount ৳
+    // ২. Details of total Cost / Expenses এক্সট্রাক্ট করা:
     for (var r = 3; r < data.length; r++) {
-      var expSL = data[r][7];                                         // Column H: SL
-      var expDateVal = data[r][8];                                   // Column I: Date
-      var spender = data[r][9] ? String(data[r][9]).trim() : "";     // Column J: Spender's Name
-      var description = data[r][10] ? String(data[r][10]).trim() : ""; // Column K: Description
-      var perKg = cleanNumber(data[r][11]);                          // Column L: Per kg
-      var kgBox = cleanNumber(data[r][12]);                          // Column M: KG/Box
-      var costAmount = cleanNumber(data[r][13]);                     // Column N: Amount
+      var expSL = 0;
+      var expDateVal = "";
+      var spender = "";
+      var description = "";
+      var perKg = 0;
+      var kgBox = 0;
+      var costAmount = 0;
+
+      if (hasMethodCol) {
+        expSL = data[r][7];
+        expDateVal = data[r][8];
+        spender = data[r][9] ? String(data[r][9]).trim() : "";
+        description = data[r][10] ? String(data[r][10]).trim() : "";
+        perKg = cleanNumber(data[r][11]);
+        kgBox = cleanNumber(data[r][12]);
+        costAmount = cleanNumber(data[r][13]);
+      } else {
+        expSL = data[r][6];
+        expDateVal = data[r][7];
+        spender = data[r][8] ? String(data[r][8]).trim() : "";
+        description = data[r][9] ? String(data[r][9]).trim() : "";
+        perKg = cleanNumber(data[r][10]);
+        kgBox = cleanNumber(data[r][11]);
+        costAmount = cleanNumber(data[r][12]);
+      }
       
       var formattedExpDate = "";
       if (expDateVal instanceof Date) {
@@ -189,21 +215,28 @@ function doGet(e) {
       }
     }
     
-    // Total Donation Receiver এক্সট্রাক্ট করা:
-    // স্ক্রিনশট অনুযায়ী Q কলাম থেকে শুরু:
-    // কলাম R (17): SL (1, 2, 3, 4)
-    // কলাম S (18): Received (Name: Rejaul, Arman, Fayez, Faruk)
-    // কলাম T (19): Received Amount (11250, 2700, 0, 0)
-    // কলাম U (20): Expense (0, 0, 0, 0)
-    // কলাম V (21): Balance (11250, 2700, 0, 0)
+    // ৩. Total Donation Receiver এক্সট্রাক্ট করা:
+    // শিটের হেডার থেকে "Received Person" বা "Person" কলাম খুঁজে বের করে নির্ভুলভাবে পড়া
+    var receiverStartCol = -1;
+    for (var c = 12; c < headerRow.length; c++) {
+      var hTitle = String(headerRow[c] || "").toLowerCase();
+      if (hTitle.indexOf("received person") !== -1 || hTitle.indexOf("person") !== -1) {
+        receiverStartCol = c;
+        break;
+      }
+    }
+    if (receiverStartCol === -1) {
+      receiverStartCol = hasMethodCol ? 18 : 15;
+    }
+
     for (var r = 3; r < data.length; r++) {
-      var rSL = data[r][17];                                         // Column R: SL
-      var rName = data[r][18] ? String(data[r][18]).trim() : "";    // Column S: Received (Name)
-      var rReceived = cleanNumber(data[r][19]);                      // Column T: Received Amount
-      var rExpense = cleanNumber(data[r][20]);                       // Column U: Expense
-      var rBalance = cleanNumber(data[r][21]);                       // Column V: Balance
+      var rName = data[r][receiverStartCol] ? String(data[r][receiverStartCol]).trim() : "";
+      var rReceived = cleanNumber(data[r][receiverStartCol + 1]);
+      var rExpense = cleanNumber(data[r][receiverStartCol + 2]);
+      var rBalance = cleanNumber(data[r][receiverStartCol + 3]);
+      var rSL = data[r][receiverStartCol - 1];
       
-      if (rName && rName !== "Received") {
+      if (rName && rName !== "Received" && rName !== "Received Person") {
         result.receivers.push({
           sl: cleanNumber(rSL) || (result.receivers.length + 1),
           name: rName,
