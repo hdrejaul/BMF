@@ -1305,15 +1305,19 @@ function checkUrlReceipt() {
   }
 }
 
-// সিক্রেট এডমিন ট্রিগার: /admin, ?admin=true বা #admin দিয়ে সরাসরি এডমিন পিন প্রম্পট
+// সিক্রেট এডমিন ট্রিগার: /admin, #admin, ?admin বা কীবোর্ডে টাইপ
 function checkSecretAdminTrigger() {
+  const fullHref = window.location.href.toLowerCase();
   const path = window.location.pathname.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
-  const hasAdminPath = path.endsWith('/admin') || path.endsWith('/admin/') || path.includes('/admin/index.html');
-  const hasAdminQuery = urlParams.get('admin') === 'true' || urlParams.has('admin');
-  const hasAdminHash = window.location.hash.toLowerCase() === '#admin';
+  
+  const hasAdminInUrl = fullHref.includes('/admin') || 
+                        fullHref.includes('#admin') || 
+                        path.endsWith('/admin') || 
+                        path.includes('/admin/') || 
+                        urlParams.has('admin');
 
-  if (hasAdminPath || hasAdminQuery || hasAdminHash) {
+  if (hasAdminInUrl) {
     setTimeout(() => {
       openModal('loginModal');
       const pinInp = document.getElementById('adminPinInput');
@@ -1323,6 +1327,40 @@ function checkSecretAdminTrigger() {
       }
     }, 350);
   }
+
+  // হ্যাশ চেঞ্জ ইভেন্ট (যদি কেউ পেইজে থাকা অবস্থাতেই এড্রেসবারে #admin লেখে)
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.toLowerCase() === '#admin') {
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        pinInp.focus();
+      }
+    }
+  });
+
+  // কীবোর্ড সিক্রেট কোড: পেইজে যেকোনো জায়গায় 'admin' টাইপ করলেই অটো লগইন পপআপ চলে আসবে!
+  let keySequence = '';
+  window.addEventListener('keydown', (e) => {
+    // ইনপুট ফিল্ডে টাইপ করার সময় ইগনোর করবে
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    keySequence += e.key.toLowerCase();
+    if (keySequence.length > 10) {
+      keySequence = keySequence.slice(-10);
+    }
+    if (keySequence.endsWith('admin')) {
+      keySequence = '';
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        setTimeout(() => pinInp.focus(), 150);
+      }
+      showToast('🔒 এডমিন নিরাপত্তা পিন দিন');
+    }
+  });
 }
 
 // সিক্রেট লোগো ট্রিগার: লোগোতে ৩ বার দ্রুত ক্লিক/ট্যাপ করলে এডমিন পপআপ উন্মুক্ত হবে
