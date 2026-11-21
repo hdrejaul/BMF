@@ -175,21 +175,6 @@ function toggleAdminAuth() {
       pinInp.value = '';
       setTimeout(() => pinInp.focus(), 100);
     }
-  } else {
-    // ফলব্যাক: যদি কোনো কারণে মডাল না পায় তবে ব্রাউজার প্রম্পট
-    const pin = prompt('এডমিন নিরাপত্তা পিন প্রদান করুন:');
-    if (pin) {
-      if (isValidAdminPin(pin)) {
-        isAdmin = true;
-        sessionStorage.setItem('bm_is_admin', 'true');
-        localStorage.setItem('bm_is_admin', 'true');
-        updateAdminUI();
-        render();
-        showToast('এডমিন মোড সক্রিয় হয়েছে!');
-      } else {
-        alert('ভুল পিন কোড!');
-      }
-    }
   }
 }
 
