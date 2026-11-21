@@ -1283,15 +1283,30 @@ async function downloadReceiptImage(btn) {
 
   if (typeof html2canvas !== 'undefined') {
     try {
-      const canvas = await html2canvas(el, {
-        scale: 2.5,
+      // ক্লোন এলিমেন্টকে পেজের অদৃশ্য অংশে একদম স্বাভাবিক আনস্কেলড অবস্থায় রেখে ক্যাপচার করা
+      // এতে মডালের overflow-y-auto বা স্ক্রিনের ছোট উচ্চতার কারণে নিচের সিগনেচার অংশ কাটা পড়বে না
+      const clone = el.cloneNode(true);
+      clone.style.width = '600px';
+      clone.style.maxWidth = '600px';
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.zIndex = '-9999';
+      clone.style.margin = '0';
+      clone.style.transform = 'none';
+      clone.style.boxSizing = 'border-box';
+      document.body.appendChild(clone);
+
+      const canvas = await html2canvas(clone, {
+        scale: 3,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         logging: false,
-        scrollX: 0,
-        scrollY: -window.scrollY
+        windowWidth: 650
       });
+
+      document.body.removeChild(clone);
 
       const imgData = canvas.toDataURL('image/png', 1.0);
       
