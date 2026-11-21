@@ -15,51 +15,83 @@
  * ১১. যে "Web app URL" পাবেন, সেটি ওয়েবসাইটের শিট সেটিংসে দিয়ে দিন।
  */
 
-var DEFAULT_ADMIN_PIN = "1234";
+var DEFAULT_CONFIG = {
+  ADMIN_PIN: "1234",
+  ACTIVE_TAB: "Ramadan 2027",
+  NOTICE_TEXT: "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+  NOTICE_VISIBLE: "true",
+  BKASH_NUMBER: "01517-824188",
+  NAGAD_NUMBER: "01517-824188",
+  BANK_ACCOUNT: "1051260048732",
+  BANK_NAME: "Eastern Bank PLC.",
+  BANK_ACCOUNT_NAME: "Rejaul Karim",
+  BANK_BRANCH: "Sonargaon Road",
+  INITIATIVE_TARGET: "50000"
+};
 
-// সেন্ট্রাল কনফিগারেশন বা সেটিংস শিট থেকে পিন পড়া
-function getStoredPin(ss) {
+// সেন্ট্রাল কনফিগারেশন বা সেটিংস শিট থেকে সমস্ত কনফিগ পড়া
+function getAllConfigs(ss) {
+  var configs = {};
+  for (var key in DEFAULT_CONFIG) {
+    configs[key] = DEFAULT_CONFIG[key];
+  }
   try {
     var configSheet = ss.getSheetByName("Config");
     if (!configSheet) {
       configSheet = ss.insertSheet("Config");
-      configSheet.appendRow(["Key", "Value"]);
-      configSheet.appendRow(["ADMIN_PIN", DEFAULT_ADMIN_PIN]);
-      configSheet.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#e0f2fe");
-      return DEFAULT_ADMIN_PIN;
+      configSheet.appendRow(["Key", "Value", "Description (বিবরণ)"]);
+      configSheet.appendRow(["ADMIN_PIN", DEFAULT_CONFIG.ADMIN_PIN, "এডমিন লগইন পিন"]);
+      configSheet.appendRow(["ACTIVE_TAB", DEFAULT_CONFIG.ACTIVE_TAB, "সাধারণ ভিজিটরদের জন্য ডিফল্ট সক্রিয় উদ্যোগ"]);
+      configSheet.appendRow(["NOTICE_TEXT", DEFAULT_CONFIG.NOTICE_TEXT, "শীর্ষ ঘোষণার লেখা"]);
+      configSheet.appendRow(["NOTICE_VISIBLE", DEFAULT_CONFIG.NOTICE_VISIBLE, "ঘোষণা অন (true) বা অফ (false)"]);
+      configSheet.appendRow(["BKASH_NUMBER", DEFAULT_CONFIG.BKASH_NUMBER, "অফিসিয়াল বিকাশ নম্বর"]);
+      configSheet.appendRow(["NAGAD_NUMBER", DEFAULT_CONFIG.NAGAD_NUMBER, "অফিসিয়াল নগদ নম্বর"]);
+      configSheet.appendRow(["BANK_ACCOUNT", DEFAULT_CONFIG.BANK_ACCOUNT, "ব্যাংক হিসাব নম্বর"]);
+      configSheet.appendRow(["BANK_NAME", DEFAULT_CONFIG.BANK_NAME, "ব্যাংকের নাম"]);
+      configSheet.appendRow(["BANK_ACCOUNT_NAME", DEFAULT_CONFIG.BANK_ACCOUNT_NAME, "একাউন্ট হোল্ডারের নাম"]);
+      configSheet.appendRow(["BANK_BRANCH", DEFAULT_CONFIG.BANK_BRANCH, "ব্যাংক শাখা"]);
+      configSheet.appendRow(["INITIATIVE_TARGET", DEFAULT_CONFIG.INITIATIVE_TARGET, "চলতি উদ্যোগের তহবিল লক্ষ্যমাত্রা (টাকা)"]);
+      configSheet.getRange(1, 1, 1, 3).setFontWeight("bold").setBackground("#e0f2fe");
+      return configs;
     }
+
     var data = configSheet.getDataRange().getValues();
-    for (var i = 0; i < data.length; i++) {
-      if (String(data[i][0]).trim() === "ADMIN_PIN" && data[i][1]) {
-        return String(data[i][1]).trim();
+    for (var i = 1; i < data.length; i++) {
+      var k = String(data[i][0]).trim();
+      var v = data[i][1];
+      if (k) {
+        configs[k] = (v !== null && v !== undefined) ? String(v).trim() : "";
       }
     }
-    // যদি কী না পাওয়া যায় তবে যোগ করে দেওয়া
-    configSheet.appendRow(["ADMIN_PIN", DEFAULT_ADMIN_PIN]);
-    return DEFAULT_ADMIN_PIN;
+
+    // অনুপস্থিত ডিফল্ট ফিল্ডগুলো অটো যুক্ত করা
+    for (var dKey in DEFAULT_CONFIG) {
+      if (configs[dKey] === undefined) {
+        configSheet.appendRow([dKey, DEFAULT_CONFIG[dKey], ""]);
+        configs[dKey] = DEFAULT_CONFIG[dKey];
+      }
+    }
+    return configs;
   } catch (e) {
-    return DEFAULT_ADMIN_PIN;
+    return configs;
   }
 }
 
-// সেন্ট্রাল কনফিগারেশন শিটে নতুন পিন সংরক্ষণ
-function setStoredPin(ss, newPin) {
+// সেন্ট্রাল কনফিগারেশন শিটে যেকোনো ফিল্ড আপডেট করা
+function setStoredConfig(ss, key, val) {
   var configSheet = ss.getSheetByName("Config");
   if (!configSheet) {
-    configSheet = ss.insertSheet("Config");
-    configSheet.appendRow(["Key", "Value"]);
-    configSheet.appendRow(["ADMIN_PIN", String(newPin).trim()]);
-    configSheet.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#e0f2fe");
-    return true;
+    getAllConfigs(ss);
+    configSheet = ss.getSheetByName("Config");
   }
   var data = configSheet.getDataRange().getValues();
-  for (var i = 0; i < data.length; i++) {
-    if (String(data[i][0]).trim() === "ADMIN_PIN") {
-      configSheet.getRange(i + 1, 2).setValue(String(newPin).trim());
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]).trim() === key) {
+      configSheet.getRange(i + 1, 2).setValue(String(val).trim());
       return true;
     }
   }
-  configSheet.appendRow(["ADMIN_PIN", String(newPin).trim()]);
+  configSheet.appendRow([key, String(val).trim(), ""]);
   return true;
 }
 
@@ -67,10 +99,11 @@ function setStoredPin(ss, newPin) {
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var configs = getAllConfigs(ss);
     
     // উদ্যোগ / শিট ট্যাব নির্বাচন:
-    // প্যারামিটারে tab=শিট_নাম দিলে সেই শিট পড়বে, না দিলে বর্তমান অ্যাক্টিভ অথবা প্রথম শিট পড়বে
-    var targetTabName = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : "";
+    // প্যারামিটারে tab=শিট_নাম দিলে সেই শিট পড়বে, না দিলে Config-এ থাকা ACTIVE_TAB পড়বে, তাও না থাকলে অ্যাক্টিভ শিট
+    var targetTabName = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : (configs.ACTIVE_TAB || "");
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {
       sheet = ss.getActiveSheet() || ss.getSheets()[0];
@@ -91,7 +124,8 @@ function doGet(e) {
       status: "success",
       tabName: sheet.getName(),
       availableTabs: availableTabs,
-      adminPin: getStoredPin(ss),
+      adminPin: configs.ADMIN_PIN || "1234",
+      config: configs,
       lastUpdated: new Date().toISOString(),
       summary: {
         totalDeposit: 0,
@@ -99,23 +133,14 @@ function doGet(e) {
         currentBalance: 0
       },
       notice: {
-        text: "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
-        visible: true
+        text: configs.NOTICE_TEXT || "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+        visible: (configs.NOTICE_VISIBLE !== "false")
       },
       deposits: [],
       expenses: [],
       receivers: [],
       transfers: []
     };
-
-    // Notice শিট থেকে নোটিশ পড়া (যদি থাকে)
-    var noticeSheet = ss.getSheetByName("Notice");
-    if (noticeSheet && noticeSheet.getLastRow() >= 1) {
-      var nText = noticeSheet.getRange(1, 1).getValue();
-      var nVis = noticeSheet.getRange(1, 2).getValue();
-      if (nText) result.notice.text = String(nText);
-      if (nVis !== "") result.notice.visible = (String(nVis).toLowerCase() !== "false");
-    }
     
     // রো ৩ (Header row) পরীক্ষা করে কলাম শনাক্ত করা:
     var headerRow = (data.length > 2) ? data[2] : [];
@@ -296,7 +321,8 @@ function doPost(e) {
     }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var currentPin = getStoredPin(ss);
+    var configs = getAllConfigs(ss);
+    var currentPin = configs.ADMIN_PIN || "1234";
 
     // পিন পরিবর্তন করার বিশেষ অ্যাকশন
     if (body.action === "updatePin") {
@@ -313,12 +339,31 @@ function doPost(e) {
           message: "নতুন পিন কমপক্ষে ৪ সংখ্যার হতে হবে!"
         })).setMimeType(ContentService.MimeType.JSON);
       }
-      setStoredPin(ss, newPin);
+      setStoredConfig(ss, "ADMIN_PIN", newPin);
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
         newPin: newPin,
         message: "সেন্ট্রাল এডমিন পিন সফলভাবে গুগল শিটে আপডেট হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // সক্রিয় উদ্যোগ / ডিফল্ট ট্যাব পরিবর্তন করার অ্যাকশন
+    if (body.action === "setActiveTab") {
+      if (String(body.pin).trim() !== currentPin) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "অননুমোদিত এক্সেস! ভুল পিন।"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var tabToSet = String(body.activeTab || "").trim();
+      if (tabToSet) {
+        setStoredConfig(ss, "ACTIVE_TAB", tabToSet);
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          activeTab: tabToSet,
+          message: "সক্রিয় উদ্যোগ '" + tabToSet + "' সফলভাবে সেন্ট্রালি সেট হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
     }
 
     // অন্যান্য এডমিন অ্যাকশনের জন্য পিন ভেরিফিকেশন
