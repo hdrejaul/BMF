@@ -6,13 +6,13 @@
  * ২. মেনু থেকে Extensions -> Apps Script এ ক্লিক করুন।
  * ৩. কোড এডিটরে থাকা আগের সব কোড মুছে দিয়ে নিচের পুরো কোডটি পেস্ট করুন।
  * ৪. উপরে 'Save' (💾) আইকনে ক্লিক করুন।
- * ৫. ডানদিকের উপরে 'Deploy' -> 'New deployment' এ ক্লিক করুন।
+ * ৫. ডানদিকের উপরে 'Deploy' -> 'New deployment' (বা Manage deployments -> Edit -> New version) এ ক্লিক করুন।
  * ৬. Select type (গিয়ার আইকন) থেকে 'Web app' সিলেক্ট করুন।
- * ৭. 'Description' এ লিখুন: "Bashgari Manobotar Dewal API"
+ * ৭. 'Description' এ লিখুন: "Bashgari Manobotar Feriwala API"
  * ৮. 'Execute as' রাখুন: "Me"
  * ৯. 'Who has access' অবশ্যই রাখুন: "Anyone"
  * ১০. 'Deploy' বাটনে চাপ দিন এবং প্রয়োজনে অনুমতি (Authorize access) দিন।
- * ১১. যে "Web app URL" পাবেন, সেটি ওয়েবসাইটের শিট সেটিংসে দিয়ে দিন।
+ * ১১. যে "Web app URL" পাবেন, সেটি ড্যাশবোর্ডে সেট করে দিন।
  */
 
 var DEFAULT_CONFIG = {
@@ -102,7 +102,7 @@ function doGet(e) {
     var configs = getAllConfigs(ss);
     
     // উদ্যোগ / শিট ট্যাব নির্বাচন:
-    // প্যারামিটারে tab=শিট_নাম দিলে সেই শিট পড়বে, না দিলে Config-এ থাকা ACTIVE_TAB পড়বে, তাও না থাকলে অ্যাক্টিভ শিট
+    // প্যারামিটারে tab দিলে সেটি পড়বে, না দিলে Config-এ থাকা ACTIVE_TAB পড়বে, তাও না থাকলে অ্যাক্টিভ শিট
     var targetTabName = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : (configs.ACTIVE_TAB || "");
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {
@@ -142,36 +142,21 @@ function doGet(e) {
       transfers: []
     };
     
-    // রো ৩ (Header row) পরীক্ষা করে কলাম শনাক্ত করা:
-    var headerRow = (data.length > 2) ? data[2] : [];
-    var hasMethodCol = false;
-    for (var c = 0; c < headerRow.length; c++) {
-      var hText = String(headerRow[c] || "").toLowerCase();
-      if (hText.indexOf("method") !== -1 || hText.indexOf("payment") !== -1 || hText.indexOf("মাধ্যম") !== -1) {
-        hasMethodCol = true;
-        break;
-      }
-    }
+    // ==========================================
+    // আদর্শ কাঠামো অনুযায়ী ডাটা রিড করা:
+    // Row 3 (Index 2): হেডার
+    // Row 4 (Index 3) থেকে ডাটা শুরু
+    // ==========================================
 
-    // ১. Deposits এক্সট্রাক্ট করা:
-    // নতুন লেআউট (যেমন Ramadan 2027): A=SL, B=Date, C=Donor, D=Method, E=Receiver, F=Amount
-    // পুরানো লেআউট (যেমন ডোনেশন ২০২৫): A=SL, B=Date, C=Donor, D=Receiver, E=Amount
+    // ১. জমার তালিকা (Donations)
+    // কলাম: Col A=SL, Col B=Date, Col C=Donator Name, Col D=Payment Method, Col E=Receiver, Col F=Amount
     for (var r = 3; r < data.length; r++) {
       var sl = data[r][0];
       var dateVal = data[r][1];
       var donor = data[r][2] ? String(data[r][2]).trim() : "";
-      var method = "Bkash";
-      var receiver = "";
-      var amount = 0;
-
-      if (hasMethodCol) {
-        method = data[r][3] ? String(data[r][3]).trim() : "Bkash";
-        receiver = data[r][4] ? String(data[r][4]).trim() : "";
-        amount = cleanNumber(data[r][5]);
-      } else {
-        receiver = data[r][3] ? String(data[r][3]).trim() : "";
-        amount = cleanNumber(data[r][4]);
-      }
+      var method = data[r][3] ? String(data[r][3]).trim() : "Bkash";
+      var receiver = data[r][4] ? String(data[r][4]).trim() : "";
+      var amount = cleanNumber(data[r][5]);
       
       var formattedDate = "";
       if (dateVal instanceof Date) {
@@ -180,11 +165,12 @@ function doGet(e) {
         formattedDate = String(dateVal).trim();
       }
 
-      if (donor || receiver || amount > 0) {
+      // যদি দাতার নাম থাকে এবং টাকা থাকে তবেই জমা হিসেবে গ্রহণ
+      if (donor && donor !== "Total" && donor !== "মোট" && donor !== "মোটঃ" && amount > 0) {
         result.deposits.push({
           id: cleanNumber(sl) || (result.deposits.length + 1),
           date: formattedDate,
-          donor: donor || "অজ্ঞাত",
+          donor: donor,
           method: method || "Bkash",
           receiver: receiver || "Rejaul",
           amount: amount
@@ -192,34 +178,17 @@ function doGet(e) {
       }
     }
     
-    // ২. Details of total Cost / Expenses এক্সট্রাক্ট করা:
+    // ২. খরচের তালিকা (Details of total Cost)
+    // কলাম: Col H=SL, Col I=Date, Col J=Spender, Col K=Description, Col L=Per kg, Col M=KG/Box, Col N=Amount
     for (var r = 3; r < data.length; r++) {
-      var expSL = 0;
-      var expDateVal = "";
-      var spender = "";
-      var description = "";
-      var perKg = 0;
-      var kgBox = 0;
-      var costAmount = 0;
+      var expSL = data[r][7];
+      var expDateVal = data[r][8];
+      var spender = data[r][9] ? String(data[r][9]).trim() : "";
+      var description = data[r][10] ? String(data[r][10]).trim() : "";
+      var perKg = cleanNumber(data[r][11]);
+      var kgBox = cleanNumber(data[r][12]);
+      var costAmount = cleanNumber(data[r][13]);
 
-      if (hasMethodCol) {
-        expSL = data[r][7];
-        expDateVal = data[r][8];
-        spender = data[r][9] ? String(data[r][9]).trim() : "";
-        description = data[r][10] ? String(data[r][10]).trim() : "";
-        perKg = cleanNumber(data[r][11]);
-        kgBox = cleanNumber(data[r][12]);
-        costAmount = cleanNumber(data[r][13]);
-      } else {
-        expSL = data[r][6];
-        expDateVal = data[r][7];
-        spender = data[r][8] ? String(data[r][8]).trim() : "";
-        description = data[r][9] ? String(data[r][9]).trim() : "";
-        perKg = cleanNumber(data[r][10]);
-        kgBox = cleanNumber(data[r][11]);
-        costAmount = cleanNumber(data[r][12]);
-      }
-      
       var formattedExpDate = "";
       if (expDateVal instanceof Date) {
         formattedExpDate = Utilities.formatDate(expDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
@@ -227,12 +196,13 @@ function doGet(e) {
         formattedExpDate = String(expDateVal).trim();
       }
       
-      if (spender || description || costAmount > 0) {
+      // যদি খরচের বিবরণ থাকে এবং টাকা ০ এর বেশি হয়
+      if ((description || spender) && costAmount > 0) {
         result.expenses.push({
           id: cleanNumber(expSL) || (result.expenses.length + 1),
           date: formattedExpDate,
           spender: spender || "Rejaul",
-          description: description || "খরচের বিবরণ নেই",
+          description: description || "খরচের বিবরণ",
           perKg: perKg,
           kgBox: kgBox,
           amount: costAmount
@@ -240,28 +210,16 @@ function doGet(e) {
       }
     }
     
-    // ৩. Total Donation Receiver এক্সট্রাক্ট করা:
-    // শিটের হেডার থেকে "Received Person" বা "Person" কলাম খুঁজে বের করে নির্ভুলভাবে পড়া
-    var receiverStartCol = -1;
-    for (var c = 12; c < headerRow.length; c++) {
-      var hTitle = String(headerRow[c] || "").toLowerCase();
-      if (hTitle.indexOf("received person") !== -1 || hTitle.indexOf("person") !== -1) {
-        receiverStartCol = c;
-        break;
-      }
-    }
-    if (receiverStartCol === -1) {
-      receiverStartCol = hasMethodCol ? 18 : 15;
-    }
-
+    // ৩. দায়িত্বশীলদের তহবিল হিসাব (Total Donation Receiver)
+    // কলাম: Col R=SL (17), Col S=Received Person (18), Col T=Received (19), Col U=Expense (20), Col V=Balance (21)
     for (var r = 3; r < data.length; r++) {
-      var rName = data[r][receiverStartCol] ? String(data[r][receiverStartCol]).trim() : "";
-      var rReceived = cleanNumber(data[r][receiverStartCol + 1]);
-      var rExpense = cleanNumber(data[r][receiverStartCol + 2]);
-      var rBalance = cleanNumber(data[r][receiverStartCol + 3]);
-      var rSL = data[r][receiverStartCol - 1];
+      var rSL = data[r][17];
+      var rName = data[r][18] ? String(data[r][18]).trim() : "";
+      var rReceived = cleanNumber(data[r][19]);
+      var rExpense = cleanNumber(data[r][20]);
+      var rBalance = cleanNumber(data[r][21]);
       
-      if (rName && rName !== "Received" && rName !== "Received Person") {
+      if (rName && rName !== "Received Person" && rName !== "Person" && isNaN(Number(rName))) {
         result.receivers.push({
           sl: cleanNumber(rSL) || (result.receivers.length + 1),
           name: rName,
@@ -272,7 +230,7 @@ function doGet(e) {
       }
     }
 
-    // Transfers শিট থেকে স্থানান্তরের ইতিহাস এক্সট্রাক্ট করা (যদি থাকে)
+    // ৪. Transfers শিট থেকে স্থানান্তরের ইতিহাস এক্সট্রাক্ট করা (যদি থাকে)
     var transferSheet = ss.getSheetByName("Transfers");
     if (transferSheet && transferSheet.getLastRow() > 1) {
       var tData = transferSheet.getDataRange().getValues();
@@ -290,26 +248,17 @@ function doGet(e) {
       }
     }
     
-    // যদি কোনো ট্যাবে সামারি রো ২ (Row 2)-এ সরাসরি মোট জমা/খরচ/অবশিষ্ট লেখা থাকে, সেটিও চেক করা:
-    var row2 = (data.length > 1) ? data[1] : [];
-    var sheetTotalDep = 0;
-    var sheetTotalExp = 0;
-    var sheetBalance = 0;
-    for (var c = 0; c < row2.length; c++) {
-      var val = cleanNumber(row2[c]);
-      if (val > 0) {
-        if (!sheetTotalDep) sheetTotalDep = val;
-        else if (!sheetTotalExp && c > 5) sheetTotalExp = val;
-        else if (!sheetBalance && c > 10) sheetBalance = val;
-      }
-    }
-
-    // সামারি ক্যালকুলেশন
+    // ৫. সামারি ক্যালকুলেশন (সরাসরি সংগৃহীত ডাটা থেকে নির্ভুল হিসাব)
     var totalDepositCalc = result.deposits.reduce(function(acc, item) { return acc + item.amount; }, 0);
     var totalExpenseCalc = result.expenses.reduce(function(acc, item) { return acc + item.amount; }, 0);
     
-    result.summary.totalDeposit = totalDepositCalc || sheetTotalDep;
-    result.summary.totalExpense = totalExpenseCalc || sheetTotalExp;
+    // যদি Row 2-এ শিটের ফর্মুলা ভ্যালু থাকে: Col F=মোট জমা (5), Col N=মোট খরচ (13)
+    var sheetRow2 = (data.length > 1) ? data[1] : [];
+    var sheetDepRow2 = cleanNumber(sheetRow2[5]);
+    var sheetExpRow2 = cleanNumber(sheetRow2[13]);
+
+    result.summary.totalDeposit = totalDepositCalc || sheetDepRow2;
+    result.summary.totalExpense = totalExpenseCalc || sheetExpRow2;
     result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
     return ContentService.createTextOutput(JSON.stringify(result))
@@ -387,18 +336,21 @@ function doPost(e) {
         message: "ভুল এডমিন পিন কোড! অ্যাক্সেস প্রত্যাখ্যাত।"
       })).setMimeType(ContentService.MimeType.JSON);
     }
-    var targetTabName = (body.tab) ? String(body.tab).trim() : "";
+    
+    var targetTabName = (body.tab) ? String(body.tab).trim() : (configs.ACTIVE_TAB || "");
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {
       sheet = ss.getActiveSheet() || ss.getSheets()[0];
     }
     var data = sheet.getDataRange().getValues();
 
-    // ক) নতুন অনুদান যোগ করা
+    // ক) নতুন অনুদান যোগ করা (Col A: SL, Col B: Date, Col C: Donor, Col D: Method, Col E: Receiver, Col F: Amount)
     if (body.action === "addDeposit") {
       var targetRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][2] && !data[r][5]) {
+        var donor = data[r][2] ? String(data[r][2]).trim() : "";
+        var amt = cleanNumber(data[r][5]);
+        if (!donor && amt === 0) {
           targetRow = r + 1;
           break;
         }
@@ -421,11 +373,14 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // খ) নতুন খরচ যোগ করা
+    // খ) নতুন খরচ যোগ করা (Col H: SL, Col I: Date, Col J: Spender, Col K: Desc, Col L: Per kg, Col M: KG/Box, Col N: Amount)
     if (body.action === "addExpense") {
       var targetExpRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][9] && !data[r][10] && !data[r][13]) {
+        var spender = data[r][9] ? String(data[r][9]).trim() : "";
+        var desc = data[r][10] ? String(data[r][10]).trim() : "";
+        var amt = cleanNumber(data[r][13]);
+        if (!spender && !desc && amt === 0) {
           targetExpRow = r + 1;
           break;
         }
