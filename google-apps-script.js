@@ -142,120 +142,36 @@ function doGet(e) {
       transfers: []
     };
     
-    // ==========================================
-    // ১. সম্পূর্ণ ডায়নামিক হেডার ভিত্তিক কলাম ডিটেকশন
-    // ==========================================
-    var isDistributionTab = (sheet.getName().indexOf("বন্টন") !== -1 || sheet.getName().indexOf("বিতরণ") !== -1);
-    
-    // রো ১ বা রো ২-এ যদি "মোটঃ" থাকে, তা থেকে মোট বন্টন সংখ্যা পড়া
-    var totalPackageCount = 0;
-    for (var r = 0; r < Math.min(3, data.length); r++) {
-      for (var c = 0; c < data[r].length; c++) {
-        var str = String(data[r][c] || "").trim();
-        if (str.indexOf("মোট") !== -1 && data[r][c + 1]) {
-          totalPackageCount = cleanNumber(data[r][c + 1]);
-          break;
-        }
-      }
-      if (totalPackageCount > 0) break;
-    }
-
-    var headerRowIndex = -1;
-    for (var r = 0; r < Math.min(5, data.length); r++) {
-      for (var c = 0; c < data[r].length; c++) {
-        var str = String(data[r][c] || "").toLowerCase();
-        if (str.indexOf("donat") !== -1 || str.indexOf("dontor") !== -1 || str.indexOf("দাতার") !== -1 || str.indexOf("ব্যক্তির নাম") !== -1 || str.indexOf("পণ্যের নাম") !== -1 || (isDistributionTab && str.indexOf("নাম") !== -1)) {
-          headerRowIndex = r;
-          break;
-        }
-      }
-      if (headerRowIndex !== -1) break;
-    }
-    if (headerRowIndex === -1) headerRowIndex = 2; // ডিফল্ট রো ৩
-
-    var headerRow = data[headerRowIndex] || [];
-    var startRow = headerRowIndex + 1;
-
-    // কলাম ইনডেক্স নির্ধারণ
-    var colDate = -1;
-    var colDonor = -1;
-    var colMethod = -1;
-    var colReceiver = -1;
-    var colAmount = -1;
-
-    var colExpSL = -1;
-    var colExpDate = -1;
-    var colSpender = -1;
-    var colDesc = -1;
-    var colPerKg = -1;
-    var colKgBox = -1;
-    var colExpAmount = -1;
-
-    var colRecvPerson = -1;
-
+    // রো ৩ (Header row) পরীক্ষা করে কলাম শনাক্ত করা:
+    var headerRow = (data.length > 2) ? data[2] : [];
+    var hasMethodCol = false;
     for (var c = 0; c < headerRow.length; c++) {
-      var h = String(headerRow[c] || "").trim().toLowerCase();
-      if (!h) continue;
-
-      // জমার কলাম অথবা বন্টন তালিকায় ব্যক্তির নাম
-      if (colDonor === -1 && (h.indexOf("donat") !== -1 || h.indexOf("dontor") !== -1 || h.indexOf("দাতার") !== -1 || h.indexOf("ব্যক্তির নাম") !== -1 || (isDistributionTab && h === "নাম"))) {
-        colDonor = c;
-      } else if (colMethod === -1 && (h.indexOf("বাড়ির নাম") !== -1 || h.indexOf("বাড়ীর নাম") !== -1)) {
-        colMethod = c; // বন্টন তালিকায় এটি বাড়ি বা ঠিকানা
-      } else if (colMethod === -1 && (h.indexOf("method") !== -1 || h.indexOf("payment") !== -1 || h.indexOf("মাধ্যম") !== -1)) {
-        colMethod = c;
-      } else if (colReceiver === -1 && (h.indexOf("receiver person") !== -1 || h.indexOf("receiver") !== -1) && c < 8) {
-        colReceiver = c;
-      } else if (colAmount === -1 && isDistributionTab && (h.indexOf("প্যাকেজ") !== -1 || h.indexOf("নগদ") !== -1 || h.indexOf("কম্বল") !== -1 || c === colDonor + 2)) {
-        colAmount = c;
-      } else if (colDate === -1 && (h.indexOf("date") !== -1 || h.indexOf("তারিখ") !== -1) && c < 5) {
-        colDate = c;
-      }
-
-      // খরচের কলাম
-      if (colSpender === -1 && (h.indexOf("spender") !== -1 || h.indexOf("expense person") !== -1 || h.indexOf("খরচকারী") !== -1)) {
-        colSpender = c;
-      } else if (colDesc === -1 && (h.indexOf("description") !== -1 || h.indexOf("item list") !== -1 || h.indexOf("উপকরণ") !== -1 || h.indexOf("পণ্যের নাম") !== -1)) {
-        colDesc = c;
-      } else if (colPerKg === -1 && (h.indexOf("per kg") !== -1 || h.indexOf("দর/দাম") !== -1)) {
-        colPerKg = c;
-      } else if (colKgBox === -1 && (h.indexOf("kg/box") !== -1 || h.indexOf("সংখ্যা") !== -1)) {
-        colKgBox = c;
-      }
-
-      // দায়িত্বশীল কলাম (ডানদিকের টেবিল)
-      if (colRecvPerson === -1 && (h.indexOf("received person") !== -1 || h === "person") && c >= 10) {
-        colRecvPerson = c;
+      var hText = String(headerRow[c] || "").toLowerCase();
+      if (hText.indexOf("method") !== -1 || hText.indexOf("payment") !== -1 || hText.indexOf("মাধ্যম") !== -1) {
+        hasMethodCol = true;
+        break;
       }
     }
 
-    // বন্টন তালিকার ক্ষেত্রে অটো অ্যাডাপ্টেশন
-    if (isDistributionTab) {
-      if (colDonor === -1) colDonor = 2;
-      if (colMethod === -1) colMethod = colDonor + 1; // বাড়ির নাম
-    } else {
-      if (colDonor === -1) colDonor = 2;
-      if (colDate === -1) colDate = 1;
-      if (colReceiver === -1) colReceiver = (colMethod !== -1) ? (colMethod + 1) : 3;
-      if (colAmount === -1) colAmount = (colReceiver !== -1) ? (colReceiver + 1) : 4;
-    }
+    // ১. Deposits এক্সট্রাক্ট করা:
+    // নতুন লেআউট (যেমন Ramadan 2027): A=SL, B=Date, C=Donor, D=Method, E=Receiver, F=Amount
+    // পুরানো লেআউট (যেমন ডোনেশন ২০২৫): A=SL, B=Date, C=Donor, D=Receiver, E=Amount
+    for (var r = 3; r < data.length; r++) {
+      var sl = data[r][0];
+      var dateVal = data[r][1];
+      var donor = data[r][2] ? String(data[r][2]).trim() : "";
+      var method = "Bkash";
+      var receiver = "";
+      var amount = 0;
 
-    if (colSpender === -1 && !isDistributionTab) colSpender = (colAmount !== -1) ? (colAmount + 3) : 8;
-    if (colDesc === -1 && !isDistributionTab) colDesc = colSpender + 1;
-    if (colExpAmount === -1 && !isDistributionTab) {
-      colExpAmount = (colKgBox !== -1) ? (colKgBox + 1) : (colDesc + 3);
-    }
-    if (colRecvPerson === -1 && !isDistributionTab) {
-      colRecvPerson = (colExpAmount !== -1) ? (colExpAmount + 5) : 18;
-    }
-
-    // ১. Deposits অথবা বন্টন তালিকা এক্সট্রাক্ট করা:
-    for (var r = startRow; r < data.length; r++) {
-      var donor = (colDonor !== -1 && data[r][colDonor]) ? String(data[r][colDonor]).trim() : "";
-      var receiver = (colReceiver !== -1 && data[r][colReceiver]) ? String(data[r][colReceiver]).trim() : "";
-      var method = (colMethod !== -1 && data[r][colMethod]) ? String(data[r][colMethod]).trim() : "";
-      var amount = (colAmount !== -1) ? cleanNumber(data[r][colAmount]) : 0;
-      var dateVal = (colDate !== -1) ? data[r][colDate] : "";
+      if (hasMethodCol) {
+        method = data[r][3] ? String(data[r][3]).trim() : "Bkash";
+        receiver = data[r][4] ? String(data[r][4]).trim() : "";
+        amount = cleanNumber(data[r][5]);
+      } else {
+        receiver = data[r][3] ? String(data[r][3]).trim() : "";
+        amount = cleanNumber(data[r][4]);
+      }
       
       var formattedDate = "";
       if (dateVal instanceof Date) {
@@ -264,84 +180,59 @@ function doGet(e) {
         formattedDate = String(dateVal).trim();
       }
 
-      // বন্টন তালিকায় কম্বল/চাদর/টুপি/গেঞ্জি অথবা প্যাকেজ/নগদ টাকার স্বয়ংক্রিয় স্ক্যানিং
-      if (isDistributionTab) {
-        if (!receiver && method) receiver = method; // বাড়ির নাম
-        
-        var itemsSummary = [];
-        for (var c = colMethod + 1; c < data[r].length; c++) {
-          var colTitle = String(headerRow[c] || "").trim();
-          var cellVal = data[r][c];
-          
-          if (!colTitle) continue;
-          
-          // যদি চেকবক্স (TRUE/FALSE) হয়
-          if (cellVal === true || String(cellVal).toUpperCase() === "TRUE") {
-            itemsSummary.push(colTitle);
-          } else if (typeof cellVal === "number" && cellVal > 0) {
-            if (colTitle.indexOf("টাকা") !== -1 || cellVal >= 100) {
-              itemsSummary.push("৳" + cellVal);
-            } else {
-              itemsSummary.push(colTitle + " " + cellVal);
-            }
-          } else if (typeof cellVal === "string" && cellVal.trim() && cellVal.trim() !== "0" && cellVal.trim() !== "-") {
-            if (colTitle.indexOf("টাকা") !== -1 || cleanNumber(cellVal) >= 100) {
-              itemsSummary.push("৳" + cleanNumber(cellVal));
-            } else {
-              itemsSummary.push(colTitle + " " + cellVal.trim());
-            }
-          }
-        }
-
-        if (itemsSummary.length > 0) {
-          method = itemsSummary.join(", ");
-        } else {
-          method = "১ টি প্যাকেজ";
-        }
-        amount = 1;
-      }
-
-      if (donor && donor !== "Total" && donor !== "মোট" && donor !== "মোটঃ") {
+      if (donor || receiver || amount > 0) {
         result.deposits.push({
-          id: result.deposits.length + 1,
-          date: formattedDate || (isDistributionTab ? "বন্টন" : ""),
-          donor: donor,
+          id: cleanNumber(sl) || (result.deposits.length + 1),
+          date: formattedDate,
+          donor: donor || "অজ্ঞাত",
           method: method || "Bkash",
-          receiver: receiver || "উপকারভোগী",
+          receiver: receiver || "Rejaul",
           amount: amount
         });
       }
     }
     
     // ২. Details of total Cost / Expenses এক্সট্রাক্ট করা:
-    for (var r = startRow; r < data.length; r++) {
-      var spender = (colSpender !== -1 && data[r][colSpender]) ? String(data[r][colSpender]).trim() : "";
-      var description = (colDesc !== -1 && data[r][colDesc]) ? String(data[r][colDesc]).trim() : "";
-      var perKg = (colPerKg !== -1) ? cleanNumber(data[r][colPerKg]) : 0;
-      var kgBox = (colKgBox !== -1) ? cleanNumber(data[r][colKgBox]) : 0;
-      var costAmount = (colExpAmount !== -1) ? cleanNumber(data[r][colExpAmount]) : 0;
+    for (var r = 3; r < data.length; r++) {
+      var expSL = 0;
+      var expDateVal = "";
+      var spender = "";
+      var description = "";
+      var perKg = 0;
+      var kgBox = 0;
+      var costAmount = 0;
 
-      // যদি আলাদা এমাউন্ট কলামে না থাকে তবে perKg বা সরাসরি খরচ পড়া
-      if (costAmount === 0 && perKg > 0) {
-        costAmount = (kgBox > 0) ? (perKg * kgBox) : perKg;
+      if (hasMethodCol) {
+        expSL = data[r][7];
+        expDateVal = data[r][8];
+        spender = data[r][9] ? String(data[r][9]).trim() : "";
+        description = data[r][10] ? String(data[r][10]).trim() : "";
+        perKg = cleanNumber(data[r][11]);
+        kgBox = cleanNumber(data[r][12]);
+        costAmount = cleanNumber(data[r][13]);
+      } else {
+        expSL = data[r][6];
+        expDateVal = data[r][7];
+        spender = data[r][8] ? String(data[r][8]).trim() : "";
+        description = data[r][9] ? String(data[r][9]).trim() : "";
+        perKg = cleanNumber(data[r][10]);
+        kgBox = cleanNumber(data[r][11]);
+        costAmount = cleanNumber(data[r][12]);
       }
       
       var formattedExpDate = "";
-      if (colExpDate !== -1 && data[r][colExpDate]) {
-        var expDateVal = data[r][colExpDate];
-        if (expDateVal instanceof Date) {
-          formattedExpDate = Utilities.formatDate(expDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
-        } else {
-          formattedExpDate = String(expDateVal).trim();
-        }
+      if (expDateVal instanceof Date) {
+        formattedExpDate = Utilities.formatDate(expDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      } else if (expDateVal) {
+        formattedExpDate = String(expDateVal).trim();
       }
       
-      if ((description || spender) && (costAmount > 0 || description.length > 1)) {
+      if (spender || description || costAmount > 0) {
         result.expenses.push({
-          id: result.expenses.length + 1,
+          id: cleanNumber(expSL) || (result.expenses.length + 1),
           date: formattedExpDate,
           spender: spender || "Rejaul",
-          description: description || "খরচের বিবরণ",
+          description: description || "খরচের বিবরণ নেই",
           perKg: perKg,
           kgBox: kgBox,
           amount: costAmount
@@ -350,22 +241,34 @@ function doGet(e) {
     }
     
     // ৩. Total Donation Receiver এক্সট্রাক্ট করা:
-    if (colRecvPerson !== -1) {
-      for (var r = startRow; r < data.length; r++) {
-        var rName = data[r][colRecvPerson] ? String(data[r][colRecvPerson]).trim() : "";
-        var rReceived = cleanNumber(data[r][colRecvPerson + 1]);
-        var rExpense = cleanNumber(data[r][colRecvPerson + 2]);
-        var rBalance = cleanNumber(data[r][colRecvPerson + 3]);
-        
-        if (rName && rName !== "Received" && rName !== "Received Person" && rName !== "Person" && isNaN(Number(rName))) {
-          result.receivers.push({
-            sl: result.receivers.length + 1,
-            name: rName,
-            received: rReceived,
-            expense: rExpense,
-            balance: (rBalance !== 0 || (rReceived === 0 && rExpense === 0)) ? rBalance : (rReceived - rExpense)
-          });
-        }
+    // শিটের হেডার থেকে "Received Person" বা "Person" কলাম খুঁজে বের করে নির্ভুলভাবে পড়া
+    var receiverStartCol = -1;
+    for (var c = 12; c < headerRow.length; c++) {
+      var hTitle = String(headerRow[c] || "").toLowerCase();
+      if (hTitle.indexOf("received person") !== -1 || hTitle.indexOf("person") !== -1) {
+        receiverStartCol = c;
+        break;
+      }
+    }
+    if (receiverStartCol === -1) {
+      receiverStartCol = hasMethodCol ? 18 : 15;
+    }
+
+    for (var r = 3; r < data.length; r++) {
+      var rName = data[r][receiverStartCol] ? String(data[r][receiverStartCol]).trim() : "";
+      var rReceived = cleanNumber(data[r][receiverStartCol + 1]);
+      var rExpense = cleanNumber(data[r][receiverStartCol + 2]);
+      var rBalance = cleanNumber(data[r][receiverStartCol + 3]);
+      var rSL = data[r][receiverStartCol - 1];
+      
+      if (rName && rName !== "Received" && rName !== "Received Person") {
+        result.receivers.push({
+          sl: cleanNumber(rSL) || (result.receivers.length + 1),
+          name: rName,
+          received: rReceived,
+          expense: rExpense,
+          balance: (rBalance !== 0 || (rReceived === 0 && rExpense === 0)) ? rBalance : (rReceived - rExpense)
+        });
       }
     }
 
@@ -405,16 +308,9 @@ function doGet(e) {
     var totalDepositCalc = result.deposits.reduce(function(acc, item) { return acc + item.amount; }, 0);
     var totalExpenseCalc = result.expenses.reduce(function(acc, item) { return acc + item.amount; }, 0);
     
-    if (isDistributionTab) {
-      result.summary.totalDeposit = totalPackageCount || result.deposits.length;
-      result.summary.totalExpense = 0;
-      result.summary.currentBalance = 0;
-      result.isDistribution = true;
-    } else {
-      result.summary.totalDeposit = totalDepositCalc || sheetTotalDep;
-      result.summary.totalExpense = totalExpenseCalc || sheetTotalExp;
-      result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
-    }
+    result.summary.totalDeposit = totalDepositCalc || sheetTotalDep;
+    result.summary.totalExpense = totalExpenseCalc || sheetTotalExp;
+    result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
     return ContentService.createTextOutput(JSON.stringify(result))
       .setMimeType(ContentService.MimeType.JSON);
