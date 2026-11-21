@@ -1305,13 +1305,15 @@ function checkUrlReceipt() {
   }
 }
 
-// সিক্রেট এডমিন ট্রিগার: ইউআরএল প্যারামিটার (?admin=true বা #admin) দিয়ে সরাসরি এডমিন পিন প্রম্পট
+// সিক্রেট এডমিন ট্রিগার: /admin, ?admin=true বা #admin দিয়ে সরাসরি এডমিন পিন প্রম্পট
 function checkSecretAdminTrigger() {
+  const path = window.location.pathname.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
+  const hasAdminPath = path.endsWith('/admin') || path.endsWith('/admin/') || path.includes('/admin/index.html');
   const hasAdminQuery = urlParams.get('admin') === 'true' || urlParams.has('admin');
   const hasAdminHash = window.location.hash.toLowerCase() === '#admin';
 
-  if (hasAdminQuery || hasAdminHash) {
+  if (hasAdminPath || hasAdminQuery || hasAdminHash) {
     setTimeout(() => {
       openModal('loginModal');
       const pinInp = document.getElementById('adminPinInput');
@@ -1319,7 +1321,7 @@ function checkSecretAdminTrigger() {
         pinInp.value = '';
         pinInp.focus();
       }
-    }, 400);
+    }, 350);
   }
 }
 
