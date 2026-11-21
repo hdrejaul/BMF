@@ -218,8 +218,8 @@
                 <th class="py-2.5 px-3">সংগ্রহক</th>
                 <th class="py-2.5 px-2.5">মাধ্যম</th>
                 <th class="py-2.5 px-3 text-right">টাকা</th>
-                <!-- রশিদ কলাম (শুধুমাত্র এডমিন এক্সেস, সাধারণ ইউজার থেকে সম্পূর্ণ হাইড) -->
-                <th class="py-2.5 px-2 text-center w-12 admin-action-col hidden">রশিদ</th>
+                <!-- রশিদ কলাম (সবার জন্য উন্মুক্ত) -->
+                <th class="py-2.5 px-2 text-center w-12">রশিদ</th>
                 <!-- Admin Feature 3: এডিট কলাম -->
                 <th class="py-2.5 px-3 text-center admin-action-col hidden">অ্যাকশন</th>
               </tr>
@@ -442,9 +442,9 @@
 
   <!-- User Feature 2: অনলাইন ডোনেশন মানি রিসিট Modal -->
   <div id="receiptModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-2xl relative flex flex-col my-auto max-h-[96vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-2xl relative flex flex-col my-auto max-h-[96vh]">
       
-      <div class="flex items-center justify-between pb-2.5 sm:pb-3 border-b border-slate-800 no-print">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-800 no-print shrink-0">
         <h3 class="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
           <i data-lucide="receipt" class="w-4 h-4 text-emerald-400"></i>
           <span>অনলাইন অনুদান রশিদ (Money Receipt)</span>
@@ -454,8 +454,10 @@
         </button>
       </div>
 
-      <!-- Digital Receipt Slip Area (Perfect Hybrid: Fully Mobile Responsive) -->
-      <div id="receiptPrintArea" class="bmd-receipt-card text-slate-900 p-3 sm:p-6 my-2.5 sm:my-3 shadow-2xl relative select-none">
+      <!-- Scrollable content area so receipt and actions are always fully reachable -->
+      <div class="overflow-y-auto flex-1 pr-0.5 space-y-3">
+        <!-- Digital Receipt Slip Area (Perfect Hybrid: Fully Mobile Responsive) -->
+        <div id="receiptPrintArea" class="bmd-receipt-card text-slate-900 p-3.5 sm:p-5 my-2 shadow-xl relative select-none">
         
         <!-- Center Watermark Logo with soft glow -->
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
@@ -596,7 +598,7 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="space-y-2 no-print">
+      <div class="pt-2 border-t border-slate-800 space-y-2 no-print shrink-0">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <!-- রশিদ ছবি হিসেবে ডাউনলোড করুন (Ultra-HD PNG) -->
           <button onclick="downloadReceiptImage(this)" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/20">

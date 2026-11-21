@@ -813,7 +813,7 @@ function render() {
   const depTbody = document.getElementById('depositsTbody');
   if (depTbody) {
     if (currentData.deposits.length === 0) {
-      depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
+      depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
     } else {
       depTbody.innerHTML = currentData.deposits.map((item, idx) => {
         const displayName = isAdmin 
@@ -843,14 +843,14 @@ function render() {
               ${methodBadge}
             </td>
             <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
-            <!-- রশিদ কলাম (শুধুমাত্র এডমিন এক্সেস, ইউজার থেকে হাইড) -->
+            <!-- রশিদ কলাম (সবার জন্য দৃশ্যমান ও প্রিভিউযোগ্য) -->
+            <td class="py-2.5 px-2 text-center">
+              <button onclick="viewReceipt(${item.id})" title="অনলাইন রশিদ দেখুন / লিংক কপি করুন" class="p-1.5 rounded-lg text-teal-400 hover:text-white hover:bg-slate-800 transition-colors">
+                <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+            <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (এডমিনদের জন্য) -->
             ${isAdmin ? `
-              <td class="py-2.5 px-2 text-center admin-action-col">
-                <button onclick="viewReceipt(${item.id})" title="অনলাইন রশিদ দেখুন / লিংক কপি করুন" class="p-1.5 rounded-lg text-teal-400 hover:text-white hover:bg-slate-800 transition-colors">
-                  <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
-                </button>
-              </td>
-              <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন -->
               <td class="py-2.5 px-3 text-center admin-action-col">
                 <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
