@@ -233,7 +233,6 @@ function doGet(e) {
     if (isDistributionTab) {
       if (colDonor === -1) colDonor = 2;
       if (colMethod === -1) colMethod = colDonor + 1; // বাড়ির নাম
-      if (colAmount === -1) colAmount = colMethod + 1; // প্যাকেজ সংখ্যা বা টাকা
     } else {
       if (colDonor === -1) colDonor = 2;
       if (colDate === -1) colDate = 1;
@@ -265,11 +264,41 @@ function doGet(e) {
         formattedDate = String(dateVal).trim();
       }
 
+      // বন্টন তালিকায় কম্বল/চাদর/টুপি/গেঞ্জি অথবা প্যাকেজ/নগদ টাকার স্বয়ংক্রিয় স্ক্যানিং
       if (isDistributionTab) {
-        if (!receiver && method) receiver = method; // বাড়ির নাম রিসিভার কলামে দেখানো
-        if (amount === 0 && data[r][colAmount]) {
-          amount = 1; // যেমন ১ টি প্যাকেজ
+        if (!receiver && method) receiver = method; // বাড়ির নাম
+        
+        var itemsSummary = [];
+        for (var c = colMethod + 1; c < data[r].length; c++) {
+          var colTitle = String(headerRow[c] || "").trim();
+          var cellVal = data[r][c];
+          
+          if (!colTitle) continue;
+          
+          // যদি চেকবক্স (TRUE/FALSE) হয়
+          if (cellVal === true || String(cellVal).toUpperCase() === "TRUE") {
+            itemsSummary.push(colTitle);
+          } else if (typeof cellVal === "number" && cellVal > 0) {
+            if (colTitle.indexOf("টাকা") !== -1 || cellVal >= 100) {
+              itemsSummary.push("৳" + cellVal);
+            } else {
+              itemsSummary.push(colTitle + " " + cellVal);
+            }
+          } else if (typeof cellVal === "string" && cellVal.trim() && cellVal.trim() !== "0" && cellVal.trim() !== "-") {
+            if (colTitle.indexOf("টাকা") !== -1 || cleanNumber(cellVal) >= 100) {
+              itemsSummary.push("৳" + cleanNumber(cellVal));
+            } else {
+              itemsSummary.push(colTitle + " " + cellVal.trim());
+            }
+          }
         }
+
+        if (itemsSummary.length > 0) {
+          method = itemsSummary.join(", ");
+        } else {
+          method = "১ টি প্যাকেজ";
+        }
+        amount = 1;
       }
 
       if (donor && donor !== "Total" && donor !== "মোট" && donor !== "মোটঃ") {
@@ -277,7 +306,7 @@ function doGet(e) {
           id: result.deposits.length + 1,
           date: formattedDate || (isDistributionTab ? "বন্টন" : ""),
           donor: donor,
-          method: isDistributionTab ? "প্যাকেজ" : (method || "Bkash"),
+          method: method || "Bkash",
           receiver: receiver || "উপকারভোগী",
           amount: amount
         });
