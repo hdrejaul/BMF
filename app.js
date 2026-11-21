@@ -1309,8 +1309,6 @@ async function downloadReceiptImage(btn) {
       });
 
       const imgData = canvas.toDataURL('image/png', 1.0);
-
-      const imgData = canvas.toDataURL('image/png', 1.0);
       
       // ফাইলনেম তৈরিতে 'bmf_দাতার নাম' ফরম্যাট (যেমন: bmf_বিজয় কর্মকার বা bmf_tanvir)
       const cleanDonorName = (currentReceiptDonor || 'donor')
