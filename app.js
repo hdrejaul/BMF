@@ -1281,65 +1281,75 @@ async function downloadReceiptImage(btn) {
     }
   }
 
-  if (typeof html2canvas !== 'undefined') {
+  // ১. আধুনিক htmlToImage ইঞ্জিন (ব্রাউজারের আসল ভেক্টর/এসভিজি ইঞ্জিন ব্যবহার করে, বাংলা অক্ষর ১০০% অক্ষত থাকে)
+  if (typeof htmlToImage !== 'undefined') {
     try {
-      // ফন্ট সম্পূর্ণরূপে লোড হওয়া নিশ্চিত করা যাতে টেক্সট ক্যানভাসে ঠিকমতো রেন্ডার হয়
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
 
-      // ক্যানভাস রেন্ডারিংয়ের সময় ফন্ট ফ্যামিলি নিশ্চিত করা
+      const imgData = await htmlToImage.toPng(el, {
+        pixelRatio: 2.5,
+        backgroundColor: '#ffffff',
+        cacheBust: true,
+        style: {
+          transform: 'none',
+          letterSpacing: 'normal'
+        }
+      });
+
+      triggerDownload(imgData);
+      return;
+    } catch (err) {
+      console.warn('htmlToImage failed, trying html2canvas fallback:', err);
+    }
+  }
+
+  // ২. ফলব্যাক: html2canvas
+  if (typeof html2canvas !== 'undefined') {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
       const canvas = await html2canvas(el, {
         scale: 2.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
-        logging: false,
-        onclone: (clonedDoc) => {
-          const target = clonedDoc.getElementById('receiptPrintArea');
-          if (target) {
-            target.style.fontFamily = "'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif";
-            target.style.transform = 'none';
-            target.style.maxHeight = 'none';
-            target.style.overflow = 'visible';
-            target.querySelectorAll('*').forEach(n => {
-              n.style.fontFamily = "'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif";
-              n.style.letterSpacing = 'normal';
-              n.style.wordSpacing = 'normal';
-              n.style.textRendering = 'geometricPrecision';
-            });
-          }
-        }
+        logging: false
       });
 
       const imgData = canvas.toDataURL('image/png', 1.0);
-      
-      // ফাইলনেম তৈরিতে 'bmf_দাতার নাম' ফরম্যাট (যেমন: bmf_বিজয় কর্মকার বা bmf_tanvir)
-      const cleanDonorName = (currentReceiptDonor || 'donor')
-        .replace(/[\/\\?%*:|"<>]/g, '') // স্পেশাল ক্যারেক্টার রিমুভ
-        .replace(/\s+/g, '_'); // স্পেসের বদলে আন্ডারস্কোর
-      const fileName = `bmf_${cleanDonorName}.png`;
-
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = imgData;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      showToast(`রশিদ ছবি (${fileName}) সফলভাবে ডাউনলোড হয়েছে!`);
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
-        lucide.createIcons();
-        setTimeout(() => {
-          btn.innerHTML = origBtnText;
-          lucide.createIcons();
-        }, 2500);
-      }
+      triggerDownload(imgData);
       return;
     } catch (err) {
-      console.warn('html2canvas canvas failed, trying SVG fallback:', err);
+      console.warn('html2canvas canvas failed:', err);
+    }
+  }
+
+  function triggerDownload(imgData) {
+    const cleanDonorName = (currentReceiptDonor || 'donor')
+      .replace(/[\/\\?%*:|"<>]/g, '')
+      .replace(/\s+/g, '_');
+    const fileName = `bmf_${cleanDonorName}.png`;
+
+    const link = document.createElement('a');
+    link.download = fileName;
+    link.href = imgData;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast(`রশিদ ছবি (${fileName}) সফলভাবে ডাউনলোড হয়েছে!`);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-300"></i><span>ডাউনলোড সম্পন্ন!</span>`;
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.innerHTML = origBtnText;
+        lucide.createIcons();
+      }, 2500);
     }
   }
 
