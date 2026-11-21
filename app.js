@@ -50,6 +50,11 @@ function getActiveApiUrl() {
   return CONFIG.SHEET_API_URL || localStorage.getItem(STORAGE_KEY_URL) || "";
 }
 
+// কার্যকর উদ্যোগ / শিট ট্যাব পাওয়া
+function getActiveTab() {
+  return localStorage.getItem('bm_sheet_tab') || "";
+}
+
 // ডাইনামিক এডমিন পিন (ডিফল্ট: 1234)
 function getAdminPin() {
   return localStorage.getItem(STORAGE_KEY_PIN) || "1234";
@@ -142,6 +147,18 @@ function setupEvents() {
   document.getElementById('refreshBtn')?.addEventListener('click', () => {
     loadGlobalData();
     showToast('সর্বশেষ তথ্য সিঙ্ক করা হচ্ছে...');
+  });
+
+  // উদ্যোগ / শিট ট্যাব পরিবর্তন ইভেন্ট
+  document.getElementById('initiativeSelect')?.addEventListener('change', (e) => {
+    const selectedTab = e.target.value;
+    localStorage.setItem('bm_sheet_tab', selectedTab);
+    const apiUrl = getActiveApiUrl();
+    if (apiUrl) {
+      const fullFetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(selectedTab)}`;
+      fetchData(fullFetchUrl);
+      showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
+    }
   });
 
   // User Feature 1: অনুদান পাঠান মডাল
@@ -896,7 +913,32 @@ function render() {
   }
 
   updateAdminUI();
+  renderInitiativeSelector();
   lucide.createIcons();
+}
+
+// উদ্যোগ / শিট ট্যাব সিলেক্টর রেন্ডার
+function renderInitiativeSelector() {
+  const wrapper = document.getElementById('initiativeSelectorWrapper');
+  const select = document.getElementById('initiativeSelect');
+  if (!wrapper || !select) return;
+
+  const tabs = currentData.availableTabs || [];
+  const currentTab = currentData.tabName || getActiveTab() || "";
+
+  // যদি একের অধিক ট্যাব থাকে তবে ড্রপডাউনটি হেডারে দৃশ্যমান হবে
+  if (tabs.length > 1) {
+    wrapper.classList.remove('hidden');
+    wrapper.classList.add('flex');
+
+    select.innerHTML = tabs.map(t => {
+      const isSelected = (t === currentTab) ? 'selected' : '';
+      return `<option value="${t}" ${isSelected}>${t}</option>`;
+    }).join('');
+  } else {
+    wrapper.classList.add('hidden');
+    wrapper.classList.remove('flex');
+  }
 }
 
 // সংখ্যা থেকে বাংলায় কথায় রূপান্তর (Bangladeshi Numbering System)

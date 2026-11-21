@@ -32,9 +32,19 @@ function doGet(e) {
     
     var data = sheet.getDataRange().getValues();
     
+    var allSheets = ss.getSheets();
+    var availableTabs = [];
+    for (var i = 0; i < allSheets.length; i++) {
+      var sName = allSheets[i].getName();
+      if (sName !== "Notice" && sName !== "Transfers") {
+        availableTabs.push(sName);
+      }
+    }
+
     var result = {
       status: "success",
       tabName: sheet.getName(),
+      availableTabs: availableTabs,
       lastUpdated: new Date().toISOString(),
       summary: {
         totalDeposit: 0,
