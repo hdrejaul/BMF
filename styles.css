@@ -118,12 +118,14 @@ body {
   background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
   position: relative;
   overflow: hidden;
-  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif !important;
   letter-spacing: normal !important;
+  line-height: 1.6 !important;
 }
 
 .bmd-receipt-card * {
   letter-spacing: normal !important;
+  line-height: inherit;
 }
 
 .bmd-receipt-card::before {

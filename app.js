@@ -1288,38 +1288,27 @@ async function downloadReceiptImage(btn) {
         await document.fonts.ready;
       }
 
-      // ক্লোন এলিমেন্টকে পেজের অদৃশ্য অংশে একদম স্বাভাবিক অবস্থায় রেখে ক্যাপচার করা
-      const clone = el.cloneNode(true);
-      clone.style.width = '640px';
-      clone.style.maxWidth = '640px';
-      clone.style.position = 'fixed';
-      clone.style.left = '-9999px';
-      clone.style.top = '0';
-      clone.style.zIndex = '-9999';
-      clone.style.margin = '0';
-      clone.style.transform = 'none';
-      clone.style.boxSizing = 'border-box';
-      clone.style.letterSpacing = 'normal';
-      clone.style.lineHeight = 'normal';
-      
-      // বাংলা ফন্ট যাতে html2canvas এ কোনোভাবে কেটে না যায় তার জন্য রেন্ডারিং স্টাইল নিশ্চিত করা
-      clone.querySelectorAll('*').forEach(node => {
-        node.style.letterSpacing = 'normal';
-        node.style.fontVariantLigatures = 'none';
-      });
-
-      document.body.appendChild(clone);
-
-      const canvas = await html2canvas(clone, {
-        scale: 2.5,
+      const canvas = await html2canvas(el, {
+        scale: 2,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         logging: false,
-        windowWidth: 700
+        onclone: (clonedDoc) => {
+          const target = clonedDoc.getElementById('receiptPrintArea');
+          if (target) {
+            target.style.transform = 'none';
+            target.style.maxHeight = 'none';
+            target.style.overflow = 'visible';
+            target.querySelectorAll('*').forEach(n => {
+              n.style.letterSpacing = 'normal';
+              n.style.wordSpacing = 'normal';
+            });
+          }
+        }
       });
 
-      document.body.removeChild(clone);
+      const imgData = canvas.toDataURL('image/png', 1.0);
 
       const imgData = canvas.toDataURL('image/png', 1.0);
       
