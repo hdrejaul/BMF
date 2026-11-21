@@ -788,9 +788,12 @@ function updateAdminUI() {
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
+  const headerQuickBtn = document.getElementById('headerAdminQuickBtn');
+
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
   if (isAdmin) {
+    if (headerQuickBtn) headerQuickBtn.classList.add('hidden');
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) {
       adminBar.style.display = 'block';
@@ -802,6 +805,7 @@ function updateAdminUI() {
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
   } else {
+    if (headerQuickBtn) headerQuickBtn.classList.remove('hidden');
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) {
       adminBar.style.display = 'none';
@@ -1623,7 +1627,7 @@ function checkSecretAdminTrigger() {
   });
 }
 
-// সিক্রেট লোগো ট্রিগার: লোগোতে ৩ বার দ্রুত ক্লিক/ট্যাপ করলে এডমিন পপআপ উন্মুক্ত হবে
+// সিক্রেট লোগো ট্রিগার: লোগোতে ডাবল ক্লিক বা দ্রুত ৩ বার ক্লিক/ট্যাপ করলে এডমিন পপআপ উন্মুক্ত হবে
 let logoClickCount = 0;
 let logoClickTimer = null;
 
@@ -1631,11 +1635,17 @@ function setupSecretLogoTrigger() {
   const logoEl = document.getElementById('siteSecretLogo');
   if (!logoEl) return;
 
+  // ডাবল ক্লিক করলেই সরাসরি ওপেন
+  logoEl.addEventListener('dblclick', () => {
+    openModal('loginModal');
+    showToast('🔒 এডমিন নিরাপত্তা পিন দিন');
+  });
+
   logoEl.addEventListener('click', () => {
     logoClickCount++;
     clearTimeout(logoClickTimer);
 
-    if (logoClickCount === 3) {
+    if (logoClickCount >= 2) {
       logoClickCount = 0;
       openModal('loginModal');
       const pinInp = document.getElementById('adminPinInput');
@@ -1647,7 +1657,7 @@ function setupSecretLogoTrigger() {
     } else {
       logoClickTimer = setTimeout(() => {
         logoClickCount = 0;
-      }, 700);
+      }, 600);
     }
   });
 }
