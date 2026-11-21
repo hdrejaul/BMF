@@ -1526,9 +1526,6 @@ function checkUrlReceipt() {
 
 // সিক্রেট এডমিন ট্রিগার: /admin, #admin, ?admin বা কীবোর্ডে টাইপ
 function checkSecretAdminTrigger() {
-  // যদি এডমিন ইতোমধ্যে লগইন থাকে তবে নতুন করে লগইন মডাল ওপেন হবে না
-  if (isAdmin) return;
-
   const fullHref = window.location.href.toLowerCase();
   const path = window.location.pathname.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
@@ -1540,11 +1537,11 @@ function checkSecretAdminTrigger() {
                         urlParams.has('admin');
 
   if (hasAdminInUrl) {
-    setTimeout(() => {
-      if (!isAdmin) {
+    if (!isAdmin) {
+      setTimeout(() => {
         openModal('loginModal');
-      }
-    }, 350);
+      }, 150);
+    }
   }
 
   // হ্যাশ চেঞ্জ ইভেন্ট (যদি কেউ পেইজে থাকা অবস্থাতেই এড্রেসবারে #admin লেখে)
