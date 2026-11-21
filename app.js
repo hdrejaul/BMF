@@ -1541,9 +1541,6 @@ function checkSecretAdminTrigger() {
   if (hasAdminInUrl) {
     if (!isAdmin) {
       openModal('loginModal');
-      setTimeout(() => {
-        openModal('loginModal');
-      }, 300);
     }
   }
 
