@@ -117,12 +117,21 @@ function doGet(e) {
       if (nVis !== "") result.notice.visible = (String(nVis).toLowerCase() !== "false");
     }
     
-    // Deposits এক্সট্রাক্ট করা (কলাম A থেকে E)
+    // Deposits এক্সট্রাক্ট করা:
+    // আপনার গুগল শিটের আসল লেআউট:
+    // কলাম A (0): SL
+    // কলাম B (1): Date
+    // কলাম C (2): Donator Person (দাতার নাম)
+    // কলাম D (3): Payment Method (পেমেন্ট মাধ্যম - Bkash/Nagad/Cash)
+    // কলাম E (4): Receiver Person (সংগ্রহক)
+    // কলাম F (5): Amount ৳ (টাকা)
     for (var r = 3; r < data.length; r++) {
-      var donor = data[r][1] ? String(data[r][1]).trim() : "";      // Column B: Donor Person
-      var receiver = data[r][3] ? String(data[r][3]).trim() : "";   // Column D: Receiver Person
-      var amount = cleanNumber(data[r][4]);                          // Column E: Amount
-      var dateVal = data[r][0];                                      // Column A বা ডেট
+      var sl = data[r][0];
+      var dateVal = data[r][1];                                      // Column B: Date
+      var donor = data[r][2] ? String(data[r][2]).trim() : "";      // Column C: Donator Person
+      var method = data[r][3] ? String(data[r][3]).trim() : "Bkash"; // Column D: Payment Method
+      var receiver = data[r][4] ? String(data[r][4]).trim() : "";   // Column E: Receiver Person
+      var amount = cleanNumber(data[r][5]);                          // Column F: Amount ৳
       
       var formattedDate = "";
       if (dateVal instanceof Date) {
@@ -133,24 +142,32 @@ function doGet(e) {
 
       if (donor || receiver || amount > 0) {
         result.deposits.push({
-          id: result.deposits.length + 1,
+          id: cleanNumber(sl) || (result.deposits.length + 1),
           date: formattedDate,
           donor: donor || "অজ্ঞাত",
+          method: method || "Bkash",
           receiver: receiver || "Rejaul",
           amount: amount
         });
       }
     }
     
-    // Details of total Cost / Expenses এক্সট্রাক্ট করা (কলাম G থেকে M)
+    // Details of total Cost / Expenses এক্সট্রাক্ট করা:
+    // কলাম H (7): SL
+    // কলাম I (8): Date
+    // কলাম J (9): Spender's Name (খরচকারী)
+    // কলাম K (10): Description (বিবরণ)
+    // কলাম L (11): Per kg
+    // কলাম M (12): KG/Box
+    // কলাম N (13): Amount ৳
     for (var r = 3; r < data.length; r++) {
-      var sl = data[r][6];                                           // Column G: SL
-      var expDateVal = data[r][7];                                   // Column H: Date
-      var spender = data[r][8] ? String(data[r][8]).trim() : "";     // Column I: Spender's Name
-      var description = data[r][9] ? String(data[r][9]).trim() : ""; // Column J: Description
-      var perKg = cleanNumber(data[r][10]);                          // Column K: Per kg
-      var kgBox = cleanNumber(data[r][11]);                          // Column L: KG/Box
-      var costAmount = cleanNumber(data[r][12]);                     // Column M: Amount
+      var expSL = data[r][7];                                         // Column H: SL
+      var expDateVal = data[r][8];                                   // Column I: Date
+      var spender = data[r][9] ? String(data[r][9]).trim() : "";     // Column J: Spender's Name
+      var description = data[r][10] ? String(data[r][10]).trim() : ""; // Column K: Description
+      var perKg = cleanNumber(data[r][11]);                          // Column L: Per kg
+      var kgBox = cleanNumber(data[r][12]);                          // Column M: KG/Box
+      var costAmount = cleanNumber(data[r][13]);                     // Column N: Amount
       
       var formattedExpDate = "";
       if (expDateVal instanceof Date) {
@@ -161,7 +178,7 @@ function doGet(e) {
       
       if (spender || description || costAmount > 0) {
         result.expenses.push({
-          id: sl || (result.expenses.length + 1),
+          id: cleanNumber(expSL) || (result.expenses.length + 1),
           date: formattedExpDate,
           spender: spender || "Rejaul",
           description: description || "খরচের বিবরণ নেই",
@@ -172,17 +189,23 @@ function doGet(e) {
       }
     }
     
-    // Total Donation Receiver এক্সট্রাক্ট করা (কলাম Q থেকে U)
+    // Total Donation Receiver এক্সট্রাক্ট করা:
+    // স্ক্রিনশট অনুযায়ী Q কলাম থেকে শুরু:
+    // কলাম R (17): SL (1, 2, 3, 4)
+    // কলাম S (18): Received (Name: Rejaul, Arman, Fayez, Faruk)
+    // কলাম T (19): Received Amount (11250, 2700, 0, 0)
+    // কলাম U (20): Expense (0, 0, 0, 0)
+    // কলাম V (21): Balance (11250, 2700, 0, 0)
     for (var r = 3; r < data.length; r++) {
-      var rSL = data[r][16];                                         // Column Q: SL
-      var rName = data[r][17] ? String(data[r][17]).trim() : "";    // Column R: Received (Name)
-      var rReceived = cleanNumber(data[r][18]);                      // Column S: Received Amount
-      var rExpense = cleanNumber(data[r][19]);                       // Column T: Expense
-      var rBalance = cleanNumber(data[r][20]);                       // Column U: Balance
+      var rSL = data[r][17];                                         // Column R: SL
+      var rName = data[r][18] ? String(data[r][18]).trim() : "";    // Column S: Received (Name)
+      var rReceived = cleanNumber(data[r][19]);                      // Column T: Received Amount
+      var rExpense = cleanNumber(data[r][20]);                       // Column U: Expense
+      var rBalance = cleanNumber(data[r][21]);                       // Column V: Balance
       
-      if (rName) {
+      if (rName && rName !== "Received") {
         result.receivers.push({
-          sl: rSL || (result.receivers.length + 1),
+          sl: cleanNumber(rSL) || (result.receivers.length + 1),
           name: rName,
           received: rReceived,
           expense: rExpense,
@@ -283,7 +306,7 @@ function doPost(e) {
     if (body.action === "addDeposit") {
       var targetRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][1] && !data[r][4]) {
+        if (!data[r][2] && !data[r][5]) {
           targetRow = r + 1;
           break;
         }
@@ -292,9 +315,13 @@ function doPost(e) {
         targetRow = data.length + 1;
       }
 
-      sheet.getRange(targetRow, 2).setValue(body.donor || "অজ্ঞাত");
-      sheet.getRange(targetRow, 4).setValue(body.receiver || "Rejaul");
-      sheet.getRange(targetRow, 5).setValue(cleanNumber(body.amount));
+      var nextSL = targetRow - 3;
+      sheet.getRange(targetRow, 1).setValue(nextSL);
+      sheet.getRange(targetRow, 2).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+      sheet.getRange(targetRow, 3).setValue(body.donor || "অজ্ঞাত");
+      sheet.getRange(targetRow, 4).setValue(body.method || "Bkash");
+      sheet.getRange(targetRow, 5).setValue(body.receiver || "Rejaul");
+      sheet.getRange(targetRow, 6).setValue(cleanNumber(body.amount));
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
@@ -306,7 +333,7 @@ function doPost(e) {
     if (body.action === "addExpense") {
       var targetExpRow = -1;
       for (var r = 3; r < data.length; r++) {
-        if (!data[r][8] && !data[r][9] && !data[r][12]) {
+        if (!data[r][9] && !data[r][10] && !data[r][13]) {
           targetExpRow = r + 1;
           break;
         }
@@ -315,13 +342,14 @@ function doPost(e) {
         targetExpRow = data.length + 1;
       }
 
-      sheet.getRange(targetExpRow, 7).setValue(targetExpRow - 3);
-      sheet.getRange(targetExpRow, 8).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
-      sheet.getRange(targetExpRow, 9).setValue(body.spender || "Rejaul");
-      sheet.getRange(targetExpRow, 10).setValue(body.description || "খরচ");
-      sheet.getRange(targetExpRow, 11).setValue(cleanNumber(body.perKg));
-      sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.kgBox));
-      sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.amount));
+      var nextExpSL = targetExpRow - 3;
+      sheet.getRange(targetExpRow, 8).setValue(nextExpSL);
+      sheet.getRange(targetExpRow, 9).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
+      sheet.getRange(targetExpRow, 10).setValue(body.spender || "Rejaul");
+      sheet.getRange(targetExpRow, 11).setValue(body.description || "খরচ");
+      sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.perKg));
+      sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.kgBox));
+      sheet.getRange(targetExpRow, 14).setValue(cleanNumber(body.amount));
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
