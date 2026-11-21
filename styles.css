@@ -1,9 +1,9 @@
 /* Custom Styles for বাঁশগাড়ি মানবতার ফেরিওয়ালা */
 
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
   background-color: #0b1120;
   color: #f1f5f9;
 }
@@ -118,6 +118,12 @@ body {
   background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
   position: relative;
   overflow: hidden;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+  letter-spacing: normal !important;
+}
+
+.bmd-receipt-card * {
+  letter-spacing: normal !important;
 }
 
 .bmd-receipt-card::before {

@@ -1283,11 +1283,15 @@ async function downloadReceiptImage(btn) {
 
   if (typeof html2canvas !== 'undefined') {
     try {
-      // ক্লোন এলিমেন্টকে পেজের অদৃশ্য অংশে একদম স্বাভাবিক আনস্কেলড অবস্থায় রেখে ক্যাপচার করা
-      // এতে মডালের overflow-y-auto বা স্ক্রিনের ছোট উচ্চতার কারণে নিচের সিগনেচার অংশ কাটা পড়বে না
+      // ফন্ট সম্পূর্ণরূপে লোড হওয়া নিশ্চিত করা যাতে টেক্সট ক্যানভাসে ঠিকমতো রেন্ডার হয়
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      // ক্লোন এলিমেন্টকে পেজের অদৃশ্য অংশে একদম স্বাভাবিক অবস্থায় রেখে ক্যাপচার করা
       const clone = el.cloneNode(true);
-      clone.style.width = '600px';
-      clone.style.maxWidth = '600px';
+      clone.style.width = '640px';
+      clone.style.maxWidth = '640px';
       clone.style.position = 'fixed';
       clone.style.left = '-9999px';
       clone.style.top = '0';
@@ -1295,15 +1299,24 @@ async function downloadReceiptImage(btn) {
       clone.style.margin = '0';
       clone.style.transform = 'none';
       clone.style.boxSizing = 'border-box';
+      clone.style.letterSpacing = 'normal';
+      clone.style.lineHeight = 'normal';
+      
+      // বাংলা ফন্ট যাতে html2canvas এ কোনোভাবে কেটে না যায় তার জন্য রেন্ডারিং স্টাইল নিশ্চিত করা
+      clone.querySelectorAll('*').forEach(node => {
+        node.style.letterSpacing = 'normal';
+        node.style.fontVariantLigatures = 'none';
+      });
+
       document.body.appendChild(clone);
 
       const canvas = await html2canvas(clone, {
-        scale: 3,
+        scale: 2.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         logging: false,
-        windowWidth: 650
+        windowWidth: 700
       });
 
       document.body.removeChild(clone);
