@@ -757,8 +757,9 @@ function updateAdminUI() {
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
+  if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
+
   if (isAdmin) {
-    if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) adminBar.classList.remove('hidden');
     if (quickBtn) quickBtn.classList.remove('hidden');
@@ -767,8 +768,6 @@ function updateAdminUI() {
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
   } else {
-    // সাধারণ ইউজারদের জন্য এডমিন বাটন সম্পূর্ণ লুকানো থাকবে
-    if (adminAuthBtn) adminAuthBtn.classList.add('hidden');
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) adminBar.classList.add('hidden');
     if (quickBtn) quickBtn.classList.add('hidden');
