@@ -1134,6 +1134,79 @@
 
   <!-- Script -->
   <script src="logo_base64.js"></script>
-  <script src="app.js"></script>
+    <!-- Global Direct Admin & Modal Handlers (Fail-Safe & Instant Response) -->
+  <script>
+    function toggleAdminAuth() {
+      var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
+      if (isCurrentlyAdmin) {
+        localStorage.removeItem("bm_is_admin");
+        sessionStorage.removeItem("bm_is_admin");
+        alert("এডমিন লগআউট সম্পন্ন হয়েছে");
+        location.reload();
+        return;
+      }
+      var modal = document.getElementById("loginModal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        var pinInp = document.getElementById("adminPinInput");
+        if (pinInp) {
+          pinInp.value = "";
+          setTimeout(function() { pinInp.focus(); }, 100);
+        }
+      } else {
+        var pin = prompt("এডমিন পিন প্রবেশ করুন (1234 বা 9999):");
+        if (pin === "1234" || pin === "9999") {
+          localStorage.setItem("bm_is_admin", "true");
+          sessionStorage.setItem("bm_is_admin", "true");
+          location.reload();
+        } else if (pin) {
+          alert("ভুল পিন কোড!");
+        }
+      }
+    }
+    function doLogin() {
+      var pinInp = document.getElementById("adminPinInput");
+      var pin = pinInp ? pinInp.value.trim() : "";
+      if (!pin) {
+        alert("অনুগ্রহ করে পিন প্রদান করুন");
+        return;
+      }
+      if (pin === "1234" || pin === "9999") {
+        localStorage.setItem("bm_is_admin", "true");
+        sessionStorage.setItem("bm_is_admin", "true");
+        var modal = document.getElementById("loginModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+        location.reload();
+      } else {
+        alert("ভুল পিন কোড!");
+      }
+    }
+    function openModal(id) {
+      var m = document.getElementById(id);
+      if (m) {
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+    }
+    function closeModal(id) {
+      var m = document.getElementById(id);
+      if (m) {
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+    }
+    window.addEventListener("DOMContentLoaded", function() {
+      var hash = window.location.hash.toLowerCase();
+      var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
+      if (hash === "#admin" && !isCurrentlyAdmin) {
+        toggleAdminAuth();
+      }
+    });
+  </script>
+  <script src="app.js?v=3.0"></script>
 </body>
 </html>

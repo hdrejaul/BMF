@@ -1840,3 +1840,20 @@ function showToast(msg, isError = false) {
   t.classList.remove('hidden');
   setTimeout(() => t.classList.add('hidden'), 3000);
 }
+
+// Global window exports for inline HTML handlers
+window.toggleAdminAuth = toggleAdminAuth;
+window.doLogin = doLogin;
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.viewReceipt = viewReceipt;
+window.openEditDeposit = openEditDeposit;
+window.openEditExpense = openEditExpense;
+window.selectPaymentMethod = selectPaymentMethod;
+window.downloadReceiptImage = downloadReceiptImage;
+window.printReceiptDirectly = printReceiptDirectly;
+window.shareAnywhere = shareAnywhere;
+window.shareCurrentReceipt = shareCurrentReceipt;
+window.shareToWhatsApp = shareToWhatsApp;
+window.downloadDataJson = downloadDataJson;
+window.copyToClipboard = copyToClipboard;
