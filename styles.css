@@ -180,18 +180,16 @@ body {
   border-color: #059669;
 }
 
-
-    visibility: visible;
-  }
-  body.printing-receipt #receiptPrintArea {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 24px;
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: 2px dashed #059669 !important;
-  }
+/* Modal and Admin Bar Display Assurances */
+#loginModal:not(.hidden) {
+  display: flex !important;
+}
+#loginModal.hidden {
+  display: none !important;
+}
+#adminBar:not(.hidden) {
+  display: block !important;
+}
+#adminBar.hidden {
+  display: none !important;
 }

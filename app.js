@@ -97,7 +97,7 @@ function formatDateDisplay(dateStr, includeYear = false) {
 }
 
 // অ্যাপ রান
-document.addEventListener('DOMContentLoaded', async () => {
+async function startApp() {
   setupEvents();
   updateAdminUI();
 
@@ -119,6 +119,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
   checkUrlReceipt();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
+
+window.addEventListener('load', () => {
+  checkSecretAdminTrigger();
 });
 
 // গ্লোবাল ডাটা লোড ফাংশন
@@ -782,7 +792,10 @@ function updateAdminUI() {
 
   if (isAdmin) {
     if (btnText) btnText.innerText = "লগআউট";
-    if (adminBar) adminBar.classList.remove('hidden');
+    if (adminBar) {
+      adminBar.style.display = 'block';
+      adminBar.classList.remove('hidden');
+    }
     if (quickBtn) quickBtn.classList.remove('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
@@ -790,7 +803,10 @@ function updateAdminUI() {
     }
   } else {
     if (btnText) btnText.innerText = "এডমিন";
-    if (adminBar) adminBar.classList.add('hidden');
+    if (adminBar) {
+      adminBar.style.display = 'none';
+      adminBar.classList.add('hidden');
+    }
     if (quickBtn) quickBtn.classList.add('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
@@ -799,8 +815,13 @@ function updateAdminUI() {
   }
 
   document.querySelectorAll('.admin-action-col').forEach(el => {
-    if (isAdmin) el.classList.remove('hidden');
-    else el.classList.add('hidden');
+    if (isAdmin) {
+      el.style.display = '';
+      el.classList.remove('hidden');
+    } else {
+      el.style.display = 'none';
+      el.classList.add('hidden');
+    }
   });
 
   lucide.createIcons();
@@ -1822,6 +1843,7 @@ function openModal(id) {
   }
   const m = document.getElementById(id);
   if (m) {
+    m.style.display = 'flex';
     m.classList.remove('hidden');
     m.classList.add('flex');
     if (id === 'loginModal') {
@@ -1836,6 +1858,7 @@ function openModal(id) {
 function closeModal(id) {
   const m = document.getElementById(id);
   if (m) {
+    m.style.display = 'none';
     m.classList.add('hidden');
     m.classList.remove('flex');
   }

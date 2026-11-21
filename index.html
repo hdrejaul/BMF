@@ -306,7 +306,10 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-900 bg-slate-950 py-4 text-center text-xs text-slate-500">
-    <p>বাঁশগাড়ি মানবতার ফেরিওয়ালা &copy; ২০২৬ । ১০০% স্বচ্ছ হিসাব</p>
+    <div class="flex items-center justify-center gap-1.5">
+      <span>বাঁশগাড়ি মানবতার ফেরিওয়ালা &copy; ২০২৬ । ১০০% স্বচ্ছ হিসাব</span>
+      <a href="#admin" onclick="openModal('loginModal')" title="এডমিন প্রবেশ" class="text-slate-700 hover:text-amber-400 p-1 transition-colors select-none text-xs">🔒</a>
+    </div>
   </footer>
 
   <!-- ============================================== -->
@@ -1145,25 +1148,7 @@
         location.reload();
         return;
       }
-      var modal = document.getElementById("loginModal");
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        var pinInp = document.getElementById("adminPinInput");
-        if (pinInp) {
-          pinInp.value = "";
-          setTimeout(function() { pinInp.focus(); }, 100);
-        }
-      } else {
-        var pin = prompt("এডমিন পিন প্রবেশ করুন (1234 বা 9999):");
-        if (pin === "1234" || pin === "9999") {
-          localStorage.setItem("bm_is_admin", "true");
-          sessionStorage.setItem("bm_is_admin", "true");
-          location.reload();
-        } else if (pin) {
-          alert("ভুল পিন কোড!");
-        }
-      }
+      openModal("loginModal");
     }
     function doLogin() {
       var pinInp = document.getElementById("adminPinInput");
@@ -1175,11 +1160,7 @@
       if (pin === "1234" || pin === "9999") {
         localStorage.setItem("bm_is_admin", "true");
         sessionStorage.setItem("bm_is_admin", "true");
-        var modal = document.getElementById("loginModal");
-        if (modal) {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-        }
+        closeModal("loginModal");
         location.reload();
       } else {
         alert("ভুল পিন কোড!");
@@ -1188,32 +1169,47 @@
     function openModal(id) {
       var m = document.getElementById(id);
       if (m) {
+        m.style.display = "flex";
         m.classList.remove("hidden");
         m.classList.add("flex");
+        if (id === "loginModal") {
+          var pinInp = document.getElementById("adminPinInput");
+          if (pinInp) {
+            pinInp.value = "";
+            setTimeout(function() { pinInp.focus(); }, 120);
+          }
+        }
       }
     }
     function closeModal(id) {
       var m = document.getElementById(id);
       if (m) {
+        m.style.display = "none";
         m.classList.add("hidden");
         m.classList.remove("flex");
       }
     }
-    window.addEventListener("DOMContentLoaded", function() {
+
+    // এডমিন হ্যাশ (#admin) ও ইউআরএল চেক - অবিলম্বে কার্যকর হবে
+    function checkAdminHashImmediate() {
       var hash = window.location.hash.toLowerCase();
       var href = window.location.href.toLowerCase();
       var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
-      if ((hash === "#admin" || href.indexOf("?admin") !== -1 || href.indexOf("&admin") !== -1) && !isCurrentlyAdmin) {
+      if (!isCurrentlyAdmin && (hash === "#admin" || href.indexOf("#admin") !== -1 || href.indexOf("?admin") !== -1 || href.indexOf("&admin") !== -1)) {
         openModal("loginModal");
       }
-    });
-    window.addEventListener("hashchange", function() {
-      var hash = window.location.hash.toLowerCase();
-      var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
-      if (hash === "#admin" && !isCurrentlyAdmin) {
-        openModal("loginModal");
-      }
-    });
+    }
+
+    // অবিলম্বে চালান এবং যেকোনো লোড স্টেজেই সক্রিয় রাখুন
+    checkAdminHashImmediate();
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", checkAdminHashImmediate);
+    }
+    window.addEventListener("load", checkAdminHashImmediate);
+    window.addEventListener("hashchange", checkAdminHashImmediate);
+    window.addEventListener("popstate", checkAdminHashImmediate);
+    setTimeout(checkAdminHashImmediate, 100);
+    setTimeout(checkAdminHashImmediate, 350);
   </script>
   <script src="app.js"></script>
 </body>
