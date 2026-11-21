@@ -162,9 +162,34 @@ function toggleAdminAuth() {
     updateAdminUI();
     render();
     showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
+    return;
+  }
+
+  // সরাসরি ডায়ালগ ওপেন
+  const modal = document.getElementById('loginModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    const pinInp = document.getElementById('adminPinInput');
+    if (pinInp) {
+      pinInp.value = '';
+      setTimeout(() => pinInp.focus(), 100);
+    }
   } else {
-    // সরাসরি প্রম্পটের মাধ্যমেও সহজে পিন দেওয়া যাবে এবং মডালও খুলবে
-    openModal('loginModal');
+    // ফলব্যাক: যদি কোনো কারণে মডাল না পায় তবে ব্রাউজার প্রম্পট
+    const pin = prompt('এডমিন নিরাপত্তা পিন প্রদান করুন:');
+    if (pin) {
+      if (isValidAdminPin(pin)) {
+        isAdmin = true;
+        sessionStorage.setItem('bm_is_admin', 'true');
+        localStorage.setItem('bm_is_admin', 'true');
+        updateAdminUI();
+        render();
+        showToast('এডমিন মোড সক্রিয় হয়েছে!');
+      } else {
+        alert('ভুল পিন কোড!');
+      }
+    }
   }
 }
 
