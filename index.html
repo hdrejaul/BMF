@@ -739,6 +739,25 @@
     </div>
   </div>
 
+  <script>
+    // Synchronous immediate trigger for #admin URL (Parses instantly during load)
+    (function() {
+      var isAdm = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
+      var h = (window.location.hash || "").toLowerCase();
+      var href = (window.location.href || "").toLowerCase();
+      if (!isAdm && (h === "#admin" || href.indexOf("#admin") !== -1 || href.indexOf("?admin") !== -1)) {
+        var m = document.getElementById("loginModal");
+        if (m) {
+          m.style.display = "flex";
+          m.classList.remove("hidden");
+          m.classList.add("flex");
+          var pinInp = document.getElementById("adminPinInput");
+          if (pinInp) setTimeout(function() { pinInp.focus(); }, 120);
+        }
+      }
+    })();
+  </script>
+
   <!-- Admin Feature 2: পিন পরিবর্তন Modal -->
   <div id="changePinModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-2xl p-5 shadow-2xl">

@@ -1,20 +1,210 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=index.html#admin">
-  <title>এডমিন প্রবেশ - বাঁশগাড়ি মানবতার ফেরিওয়ালা</title>
-  <script>
-    // সরাসরি মূল পোর্টালে এডমিন লগইন ডায়ালগে নিয়ে যাওয়া
-    window.location.replace('index.html#admin');
-  </script>
+  <title>এডমিন লগইন - বাঁশগাড়ি মানবতার ফেরিওয়ালা</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#020617;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;font-family:'Segoe UI',sans-serif;text-align:center;padding:20px;">
-  <div style="background:#0f172a;border:1px solid #334155;border-radius:20px;padding:30px 40px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);">
-    <h2 style="margin:0 0 10px;font-size:20px;color:#f59e0b;">এডমিন লগইনে নিয়ে যাওয়া হচ্ছে...</h2>
-    <p style="margin:0 0 15px;color:#94a3b8;font-size:14px;">স্বয়ংক্রিয়ভাবে প্রবেশ না হলে নিচের বাটনে চাপ দিন:</p>
-    <a href="index.html#admin" style="display:inline-block;background:#f59e0b;color:#0f172a;padding:10px 24px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:14px;">এডমিন লগইন খুলুন</a>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-3 sm:p-4 font-['Hind_Siliguri',sans-serif] antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Background Decorative Ambient Glows -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
   </div>
+
+  <!-- Dedicated Admin Login Card -->
+  <div class="w-full max-w-md bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-950 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden my-auto">
+    
+    <!-- Top Decorative Amber Glow -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-1.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
+
+    <!-- Header Section with Organization Identity -->
+    <div class="text-center pb-5 border-b border-slate-800/80">
+      <div class="relative inline-block mb-3">
+        <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা" class="w-16 h-16 rounded-full object-contain bg-white p-1 ring-2 ring-amber-500/40 shadow-lg mx-auto">
+        <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-900" title="অনলাইন"></span>
+      </div>
+      <h1 class="font-bold text-white text-lg sm:text-xl tracking-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h1>
+      <p class="text-xs text-slate-400 mt-0.5">স্বচ্ছ আয় ও ব্যয়ের হিসাব বিবরণী</p>
+      
+      <div class="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold mt-2.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>এডমিন কন্ট্রোল প্যানেল (লগইন)</span>
+      </div>
+    </div>
+
+    <!-- Quick Highlights -->
+    <div class="py-4 grid grid-cols-2 gap-2 text-xs">
+      <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        </div>
+        <div>
+          <span class="text-slate-200 font-bold block text-[11px]">দাতার আসল নাম</span>
+          <span class="text-[10px] text-slate-500">অনাবৃত দৃশ্যমান</span>
+        </div>
+      </div>
+
+      <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 border border-cyan-500/20">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+        </div>
+        <div>
+          <span class="text-slate-200 font-bold block text-[11px]">জমা ও খরচ</span>
+          <span class="text-[10px] text-slate-500">এন্ট্রি ও সংশোধন</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="adminLoginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+      <div>
+        <label for="adminPinInput" class="block text-xs font-semibold text-slate-300 mb-2 text-center">নিরাপত্তা পিন প্রদান করুন</label>
+        <div class="relative">
+          <input type="password" id="adminPinInput" maxlength="8" placeholder="••••" autofocus required class="w-full bg-slate-950/90 border-2 border-slate-700 hover:border-slate-600 focus:border-amber-500 rounded-2xl py-3.5 px-12 text-center text-white tracking-[0.5em] text-2xl font-mono transition-all shadow-inner focus:outline-none focus:ring-4 focus:ring-amber-500/15">
+          <button type="button" onclick="togglePinVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-1" title="পিন দেখুন / লুকান">
+            <i id="pinEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember PIN checkbox -->
+      <div class="flex items-center justify-between text-xs px-1 select-none">
+        <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white transition-colors">
+          <input type="checkbox" id="rememberPinCheckbox" class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500/20 cursor-pointer accent-amber-500">
+          <span class="text-[11px] sm:text-xs">এই ডিভাইসে পিন মনে রাখুন</span>
+        </label>
+        <button type="button" id="clearSavedPinBtn" onclick="clearSavedPin()" class="hidden text-[10px] text-rose-400 hover:text-rose-300 underline font-medium">
+          মুছুন
+        </button>
+      </div>
+
+      <!-- Error Message Box -->
+      <div id="loginErrorMsg" class="hidden text-xs text-rose-300 bg-rose-950/50 border border-rose-500/40 p-3 rounded-xl text-center font-semibold"></div>
+
+      <!-- Default Pin Hint -->
+      <div class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/80 py-2.5 px-3.5 rounded-xl border border-slate-800/80">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+          <span>ডিফল্ট এডমিন পিন:</span>
+        </div>
+        <strong class="text-amber-400 font-mono tracking-wider text-xs">1234 বা 9999</strong>
+      </div>
+
+      <!-- Submit Action Button -->
+      <button type="submit" id="submitLoginBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm tracking-wide transition-all shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
+        <i data-lucide="lock-keyhole-open" class="w-4 h-4"></i>
+        <span>এডমিন প্যানেলে প্রবেশ করুন</span>
+      </button>
+    </form>
+
+    <!-- Back to Public Site Link -->
+    <div class="mt-5 pt-4 border-t border-slate-800/80 text-center">
+      <a href="index.html" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>সাধারণ ওয়েবসাইটে ফিরে যান (Public Site)</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY_SAVED_PIN = 'bm_saved_admin_pin';
+    const STORAGE_KEY_PIN = 'bm_admin_pin';
+
+    // যদি ব্যবহারকারী ইতিমধ্যে এডমিন হিসেবে লগইন করা থাকেন, সরাসরি মূল ড্যাশবোর্ডে রিডাইরেক্ট হবে
+    if (localStorage.getItem('bm_is_admin') === 'true' || sessionStorage.getItem('bm_is_admin') === 'true') {
+      window.location.replace('index.html');
+    }
+
+    // সংরক্ষিত পিন লোড করা
+    const pinInput = document.getElementById('adminPinInput');
+    const rememberCheckbox = document.getElementById('rememberPinCheckbox');
+    const clearBtn = document.getElementById('clearSavedPinBtn');
+    const savedPin = localStorage.getItem(STORAGE_KEY_SAVED_PIN);
+
+    if (savedPin) {
+      pinInput.value = savedPin;
+      rememberCheckbox.checked = true;
+      if (clearBtn) clearBtn.classList.remove('hidden');
+    }
+
+    function clearSavedPin() {
+      localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+      pinInput.value = '';
+      rememberCheckbox.checked = false;
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function togglePinVisibility() {
+      const type = pinInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      pinInput.setAttribute('type', type);
+      const icon = document.getElementById('pinEyeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', type === 'password' ? 'eye' : 'eye-off');
+        lucide.createIcons();
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const pin = pinInput.value.trim();
+      const errorEl = document.getElementById('loginErrorMsg');
+      const submitBtn = document.getElementById('submitLoginBtn');
+
+      if (!pin) {
+        showError('অনুগ্রহ করে পিন প্রদান করুন');
+        return;
+      }
+
+      // ভ্যালিড পিন কোডসমূহ
+      const customPin = localStorage.getItem(STORAGE_KEY_PIN) || '1234';
+      const isValid = (pin === '1234' || pin === '9999' || pin === customPin);
+
+      if (isValid) {
+        // এডমিন সেশন সক্রিয় করা
+        localStorage.setItem('bm_is_admin', 'true');
+        sessionStorage.setItem('bm_is_admin', 'true');
+
+        if (rememberCheckbox.checked) {
+          localStorage.setItem(STORAGE_KEY_SAVED_PIN, pin);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_SAVED_PIN);
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⏳</span> প্রবেশ করা হচ্ছে...';
+        
+        // সরাসরি মূল ড্যাশবোর্ডে নিয়ে যাওয়া
+        window.location.replace('index.html');
+      } else {
+        showError('ভুল পিন কোড! সঠিক পিন প্রদান করুন (ডিফল্ট: 1234 বা 9999)');
+        pinInput.focus();
+        pinInput.select();
+      }
+    }
+
+    function showError(msg) {
+      const errorEl = document.getElementById('loginErrorMsg');
+      if (errorEl) {
+        errorEl.innerText = msg;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    // আইকন সক্রিয় করা
+    lucide.createIcons();
+  </script>
 </body>
 </html>
