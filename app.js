@@ -98,6 +98,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
   checkUrlReceipt();
+
+  // সিক্রেট এডমিন ট্রিগার: সিক্রেট ইউআরএল ও লোগোতে গোপন ৩-ট্যাপ
+  checkSecretAdminTrigger();
+  setupSecretLogoTrigger();
 });
 
 // গ্লোবাল ডাটা লোড ফাংশন
@@ -635,12 +639,14 @@ function renderTransferHistory() {
 
 // এডমিন UI অবস্থা আপডেট
 function updateAdminUI() {
+  const adminAuthBtn = document.getElementById('adminAuthBtn');
   const btnText = document.getElementById('adminAuthBtnText');
   const adminBar = document.getElementById('adminBar');
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
   if (isAdmin) {
+    if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) adminBar.classList.remove('hidden');
     if (quickBtn) quickBtn.classList.remove('hidden');
@@ -649,6 +655,8 @@ function updateAdminUI() {
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
   } else {
+    // সাধারণ ইউজারদের জন্য এডমিন বাটন সম্পূর্ণ লুকানো থাকবে
+    if (adminAuthBtn) adminAuthBtn.classList.add('hidden');
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) adminBar.classList.add('hidden');
     if (quickBtn) quickBtn.classList.add('hidden');
@@ -1295,6 +1303,53 @@ function checkUrlReceipt() {
       }, 350);
     }
   }
+}
+
+// সিক্রেট এডমিন ট্রিগার: ইউআরএল প্যারামিটার (?admin=true বা #admin) দিয়ে সরাসরি এডমিন পিন প্রম্পট
+function checkSecretAdminTrigger() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const hasAdminQuery = urlParams.get('admin') === 'true' || urlParams.has('admin');
+  const hasAdminHash = window.location.hash.toLowerCase() === '#admin';
+
+  if (hasAdminQuery || hasAdminHash) {
+    setTimeout(() => {
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        pinInp.focus();
+      }
+    }, 400);
+  }
+}
+
+// সিক্রেট লোগো ট্রিগার: লোগোতে ৩ বার দ্রুত ক্লিক/ট্যাপ করলে এডমিন পপআপ উন্মুক্ত হবে
+let logoClickCount = 0;
+let logoClickTimer = null;
+
+function setupSecretLogoTrigger() {
+  const logoEl = document.getElementById('siteSecretLogo');
+  if (!logoEl) return;
+
+  logoEl.addEventListener('click', () => {
+    logoClickCount++;
+    clearTimeout(logoClickTimer);
+
+    if (logoClickCount === 3) {
+      logoClickCount = 0;
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        setTimeout(() => pinInp.focus(), 150);
+      }
+      showToast('🔒 এডমিন নিরাপত্তা পিন দিন');
+    } else {
+      logoClickTimer = setTimeout(() => {
+        logoClickCount = 0;
+      }, 700);
+    }
+  });
 }
 
 // User Feature 1: কপি টু ক্লিপবোর্ড হেল্পার
