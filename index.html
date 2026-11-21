@@ -56,10 +56,10 @@
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         
-        <!-- User Feature 1: অনুদান পাঠান বাটন -->
-        <button id="donateInfoBtn" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all">
-          <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-300"></i>
-          <span>অনুদান দিন</span>
+        <!-- User Feature 1: অনুদান পাঠান / আমাদের সাথে শরিক হোন বাটন -->
+        <button id="donateInfoBtn" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all group border border-emerald-500/30">
+          <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-rose-300 group-hover:scale-110 transition-transform"></i>
+          <span>আমাদের সাথে শরিক হোন</span>
         </button>
 
         <button id="refreshBtn" title="রিফ্রেশ করুন" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors text-xs flex items-center gap-1">
@@ -289,16 +289,16 @@
   <!-- MODALS (All User & Admin Features)             -->
   <!-- ============================================== -->
 
-  <!-- User Feature 1: "অনুদান পাঠান" Modal -->
+  <!-- User Feature 1: "অনুদান পাঠান / শরিক হোন" Modal -->
   <div id="donateModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl relative">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center border border-rose-500/20">
             <i data-lucide="heart-handshake" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="font-bold text-white text-sm sm:text-base">অনুদান পাঠানোর মাধ্যম</h3>
+            <h3 class="font-bold text-white text-sm sm:text-base">আমাদের সাথে শরিক হোন</h3>
             <p class="text-[11px] text-slate-400">বাঁশগাড়ি মানবতার দেওয়াল কল্যাণ তহবিল</p>
           </div>
         </div>
@@ -309,9 +309,12 @@
 
       <div class="py-4 space-y-3">
         
-        <p class="text-xs text-slate-300 font-medium leading-relaxed">
-          নিচের দায়িত্বশীলদের নম্বরে (Send Money) বা সরাসরি ব্যাংক একাউন্টে আপনি অনুদান পাঠাতে পারেন:
-        </p>
+        <div class="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-slate-950 border border-emerald-500/30 text-xs text-emerald-300 leading-relaxed flex items-start gap-2.5">
+          <span class="text-base leading-none">🤝</span>
+          <p>
+            <strong>নতুন উদ্যোগে আমাদের সাথে শরিক হতে:</strong> অসহায় ও সুবিধাবঞ্চিত মানুষের পাশে দাঁড়াতে নিচের দায়িত্বশীলদের নম্বরে সরাসরি অনুদান পাঠিয়ে আপনিও শরিক হতে পারেন।
+          </p>
+        </div>
 
         <!-- Rejaul -->
         <div class="p-3 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-2.5">
