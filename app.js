@@ -928,7 +928,35 @@ function render() {
       'faruk': { avatar: 'from-indigo-500 to-violet-500', ring: 'ring-indigo-500/50', glow: 'border-indigo-500/20 bg-slate-900/60' }
     };
 
-    const sortedReceivers = [...currentData.receivers].sort((a, b) => {
+    const baseMembers = [
+      { name: "Rejaul", received: 0, expense: 0, balance: 0 },
+      { name: "Arman", received: 0, expense: 0, balance: 0 },
+      { name: "Fayez", received: 0, expense: 0, balance: 0 },
+      { name: "Faruk", received: 0, expense: 0, balance: 0 }
+    ];
+
+    // শিট থেকে পাওয়া ডাটা দিয়ে বেস মেম্বারদের ভ্যালু আপডেট করা
+    const receiversList = baseMembers.map(bm => {
+      const found = (currentData.receivers || []).find(r => (r.name || '').toLowerCase() === bm.name.toLowerCase());
+      if (found) {
+        return {
+          ...bm,
+          received: Number(found.received) || 0,
+          expense: Number(found.expense) || 0,
+          balance: Number(found.balance) || ((Number(found.received) || 0) - (Number(found.expense) || 0))
+        };
+      }
+      return bm;
+    });
+
+    // এছাড়া যদি শিটে অন্য কোনো অতিরিক্ত ব্যক্তি থাকে তাদেরও যুক্ত করা
+    (currentData.receivers || []).forEach(r => {
+      if (r && r.name && !nameOrder.includes(r.name.toLowerCase())) {
+        receiversList.push(r);
+      }
+    });
+
+    const sortedReceivers = receiversList.sort((a, b) => {
       const iA = nameOrder.indexOf((a.name || '').toLowerCase());
       const iB = nameOrder.indexOf((b.name || '').toLowerCase());
       return (iA === -1 ? 99 : iA) - (iB === -1 ? 99 : iB);
