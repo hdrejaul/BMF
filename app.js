@@ -153,6 +153,20 @@ async function loadGlobalData() {
   initNotice();
 }
 
+// গ্লোবাল এডমিন টগল ফাংশন (অনক্লিক ও ইভেন্ট লিসেনার উভয়ের জন্য)
+function toggleAdminAuth() {
+  if (isAdmin) {
+    isAdmin = false;
+    sessionStorage.removeItem('bm_is_admin');
+    localStorage.removeItem('bm_is_admin');
+    updateAdminUI();
+    render();
+    showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
+  } else {
+    openModal('loginModal');
+  }
+}
+
 // ইভেন্ট সেটআপ
 function setupEvents() {
   // রিফ্রেশ বাটন
@@ -184,18 +198,7 @@ function setupEvents() {
   document.getElementById('closeReceiptModal')?.addEventListener('click', () => closeModal('receiptModal'));
 
   // এডমিন বাটন (লগইন / লগআউট)
-  document.getElementById('adminAuthBtn')?.addEventListener('click', () => {
-    if (isAdmin) {
-      isAdmin = false;
-      sessionStorage.removeItem('bm_is_admin');
-      localStorage.removeItem('bm_is_admin');
-      updateAdminUI();
-      render();
-      showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
-    } else {
-      openModal('loginModal');
-    }
-  });
+  document.getElementById('adminAuthBtn')?.addEventListener('click', toggleAdminAuth);
 
   // এডমিন লগইন সাবমিট
   document.getElementById('submitLoginBtn')?.addEventListener('click', doLogin);
