@@ -155,19 +155,31 @@ async function loadGlobalData() {
 
 // গ্লোবাল এডমিন টগল ফাংশন (অনক্লিক ও ইভেন্ট লিসেনার উভয়ের জন্য)
 function toggleAdminAuth(e) {
+  if (e && e.preventDefault) e.preventDefault();
   if (isAdmin) {
-    if (e && e.preventDefault) e.preventDefault();
     isAdmin = false;
     sessionStorage.removeItem('bm_is_admin');
     localStorage.removeItem('bm_is_admin');
+    if (window.location.hash.toLowerCase() === '#admin') {
+      try {
+        history.replaceState(null, null, window.location.pathname + window.location.search);
+      } catch (err) {
+        window.location.hash = '';
+      }
+    }
     updateAdminUI();
     render();
     showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
     return;
   }
 
-  // সরাসরি পূর্ণাঙ্গ এডমিন পেজে নিয়ে যাওয়া
-  window.location.href = 'admin.html';
+  // এডমিন লগইন ডায়ালগ ওপেন
+  openModal('loginModal');
+  const pinInp = document.getElementById('adminPinInput');
+  if (pinInp) {
+    pinInp.value = '';
+    setTimeout(() => pinInp.focus(), 100);
+  }
 }
 
 // ইভেন্ট সেটআপ
@@ -1537,24 +1549,33 @@ function checkSecretAdminTrigger() {
   const hash = window.location.hash.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
   
-  const hasAdminInUrl = fullHref.includes('/admin') || 
-                        fullHref.includes('#admin') || 
+  const hasAdminInUrl = fullHref.includes('#admin') || 
                         hash === '#admin' ||
+                        fullHref.includes('/admin') || 
                         path.endsWith('/admin') || 
                         path.includes('/admin/') || 
                         urlParams.has('admin');
 
   if (hasAdminInUrl) {
     if (!isAdmin) {
-      window.location.href = 'admin.html';
-      return;
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        setTimeout(() => pinInp.focus(), 150);
+      }
     }
   }
 
   // হ্যাশ চেঞ্জ ইভেন্ট (যদি কেউ পেইজে থাকা অবস্থাতেই এড্রেসবারে #admin লেখে)
   window.addEventListener('hashchange', () => {
-    if (window.location.hash.toLowerCase() === '#admin') {
-      window.location.href = 'admin.html';
+    if (window.location.hash.toLowerCase() === '#admin' && !isAdmin) {
+      openModal('loginModal');
+      const pinInp = document.getElementById('adminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        setTimeout(() => pinInp.focus(), 150);
+      }
     }
   });
 
@@ -1817,6 +1838,11 @@ function closeModal(id) {
   if (m) {
     m.classList.add('hidden');
     m.classList.remove('flex');
+  }
+  if (id === 'loginModal' && !isAdmin && window.location.hash.toLowerCase() === '#admin') {
+    try {
+      history.replaceState(null, null, window.location.pathname + window.location.search);
+    } catch(e) {}
   }
 }
 
