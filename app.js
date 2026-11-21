@@ -788,12 +788,9 @@ function updateAdminUI() {
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
-  const headerQuickBtn = document.getElementById('headerAdminQuickBtn');
-
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
   if (isAdmin) {
-    if (headerQuickBtn) headerQuickBtn.classList.add('hidden');
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) {
       adminBar.style.display = 'block';
@@ -805,7 +802,6 @@ function updateAdminUI() {
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
   } else {
-    if (headerQuickBtn) headerQuickBtn.classList.remove('hidden');
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) {
       adminBar.style.display = 'none';
