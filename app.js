@@ -1449,6 +1449,9 @@ function checkUrlReceipt() {
 
 // সিক্রেট এডমিন ট্রিগার: /admin, #admin, ?admin বা কীবোর্ডে টাইপ
 function checkSecretAdminTrigger() {
+  // যদি এডমিন ইতোমধ্যে লগইন থাকে তবে নতুন করে লগইন মডাল ওপেন হবে না
+  if (isAdmin) return;
+
   const fullHref = window.location.href.toLowerCase();
   const path = window.location.pathname.toLowerCase();
   const urlParams = new URLSearchParams(window.location.search);
@@ -1461,24 +1464,16 @@ function checkSecretAdminTrigger() {
 
   if (hasAdminInUrl) {
     setTimeout(() => {
-      openModal('loginModal');
-      const pinInp = document.getElementById('adminPinInput');
-      if (pinInp) {
-        pinInp.value = '';
-        pinInp.focus();
+      if (!isAdmin) {
+        openModal('loginModal');
       }
     }, 350);
   }
 
   // হ্যাশ চেঞ্জ ইভেন্ট (যদি কেউ পেইজে থাকা অবস্থাতেই এড্রেসবারে #admin লেখে)
   window.addEventListener('hashchange', () => {
-    if (window.location.hash.toLowerCase() === '#admin') {
+    if (window.location.hash.toLowerCase() === '#admin' && !isAdmin) {
       openModal('loginModal');
-      const pinInp = document.getElementById('adminPinInput');
-      if (pinInp) {
-        pinInp.value = '';
-        pinInp.focus();
-      }
     }
   });
 
