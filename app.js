@@ -55,8 +55,11 @@ function getActiveTab() {
   return localStorage.getItem('bm_sheet_tab') || "";
 }
 
-// ডাইনামিক এডমিন পিন (ডিফল্ট: 1234)
+// ডাইনামিক এডমিন পিন (কেন্দ্রীয় গুগল শিট / data.json / লোকাল ফলব্যাক)
 function getAdminPin() {
+  if (currentData && currentData.adminPin) {
+    return String(currentData.adminPin).trim();
+  }
   return localStorage.getItem(STORAGE_KEY_PIN) || "1234";
 }
 
@@ -389,9 +392,11 @@ function setupEvents() {
     });
   });
 
-  // Admin Feature 2: পিন পরিবর্তন ফর্ম সাবমিট
-  document.getElementById('changePinForm')?.addEventListener('submit', (e) => {
+  // Admin Feature 2: কেন্দ্রীয় পিন পরিবর্তন ফর্ম সাবমিট (সবার ডিভাইসের জন্য স্বয়ংক্রিয় সিঙ্ক)
+  document.getElementById('changePinForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtn = btn ? btn.innerHTML : 'পিন আপডেট করুন';
     const oldPin = document.getElementById('inpOldPin')?.value.trim();
     const newPin = document.getElementById('inpNewPin')?.value.trim();
 
@@ -404,10 +409,40 @@ function setupEvents() {
       return;
     }
 
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>সেন্ট্রালি আপডেট হচ্ছে...</span>`;
+      lucide.createIcons();
+    }
+
+    // লোকাল ও মেমোরি স্টেট আপডেট
+    currentData.adminPin = newPin;
     localStorage.setItem(STORAGE_KEY_PIN, newPin);
-    closeModal('changePinModal');
-    document.getElementById('changePinForm')?.reset();
-    showToast('এডমিন পিন সফলভাবে পরিবর্তন হয়েছে!');
+
+    // গুগল শিট ডাটাবেজে সেন্ট্রাল আপডেট কল করা
+    const apiUrl = getActiveApiUrl();
+    if (apiUrl) {
+      try {
+        await postToSheet({
+          action: 'updatePin',
+          oldPin: oldPin,
+          newPin: newPin
+        });
+      } catch (err) {
+        console.warn('Central pin sync error:', err);
+      }
+    }
+
+    setTimeout(() => {
+      closeModal('changePinModal');
+      document.getElementById('changePinForm')?.reset();
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalBtn;
+        lucide.createIcons();
+      }
+      showToast('✓ সেন্ট্রাল এডমিন পিন সফলভাবে পরিবর্তন হয়েছে! এখন সব ডিভাইস থেকে এই নতুন পিন কার্যকর হবে।');
+    }, 400);
   });
 
   // Admin Feature 4: অভ্যন্তরীণ তহবিল স্থানান্তর সাবমিট

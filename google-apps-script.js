@@ -15,7 +15,53 @@
  * ১১. যে "Web app URL" পাবেন, সেটি ওয়েবসাইটের শিট সেটিংসে দিয়ে দিন।
  */
 
-var ADMIN_PIN = "1234";
+var DEFAULT_ADMIN_PIN = "1234";
+
+// সেন্ট্রাল কনফিগারেশন বা সেটিংস শিট থেকে পিন পড়া
+function getStoredPin(ss) {
+  try {
+    var configSheet = ss.getSheetByName("Config");
+    if (!configSheet) {
+      configSheet = ss.insertSheet("Config");
+      configSheet.appendRow(["Key", "Value"]);
+      configSheet.appendRow(["ADMIN_PIN", DEFAULT_ADMIN_PIN]);
+      configSheet.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#e0f2fe");
+      return DEFAULT_ADMIN_PIN;
+    }
+    var data = configSheet.getDataRange().getValues();
+    for (var i = 0; i < data.length; i++) {
+      if (String(data[i][0]).trim() === "ADMIN_PIN" && data[i][1]) {
+        return String(data[i][1]).trim();
+      }
+    }
+    // যদি কী না পাওয়া যায় তবে যোগ করে দেওয়া
+    configSheet.appendRow(["ADMIN_PIN", DEFAULT_ADMIN_PIN]);
+    return DEFAULT_ADMIN_PIN;
+  } catch (e) {
+    return DEFAULT_ADMIN_PIN;
+  }
+}
+
+// সেন্ট্রাল কনফিগারেশন শিটে নতুন পিন সংরক্ষণ
+function setStoredPin(ss, newPin) {
+  var configSheet = ss.getSheetByName("Config");
+  if (!configSheet) {
+    configSheet = ss.insertSheet("Config");
+    configSheet.appendRow(["Key", "Value"]);
+    configSheet.appendRow(["ADMIN_PIN", String(newPin).trim()]);
+    configSheet.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#e0f2fe");
+    return true;
+  }
+  var data = configSheet.getDataRange().getValues();
+  for (var i = 0; i < data.length; i++) {
+    if (String(data[i][0]).trim() === "ADMIN_PIN") {
+      configSheet.getRange(i + 1, 2).setValue(String(newPin).trim());
+      return true;
+    }
+  }
+  configSheet.appendRow(["ADMIN_PIN", String(newPin).trim()]);
+  return true;
+}
 
 // ১. ডাটা পড়ার ফাংশন (Read-Only API)
 function doGet(e) {
@@ -36,7 +82,7 @@ function doGet(e) {
     var availableTabs = [];
     for (var i = 0; i < allSheets.length; i++) {
       var sName = allSheets[i].getName();
-      if (sName !== "Notice" && sName !== "Transfers") {
+      if (sName !== "Notice" && sName !== "Transfers" && sName !== "Config") {
         availableTabs.push(sName);
       }
     }
@@ -45,6 +91,7 @@ function doGet(e) {
       status: "success",
       tabName: sheet.getName(),
       availableTabs: availableTabs,
+      adminPin: getStoredPin(ss),
       lastUpdated: new Date().toISOString(),
       summary: {
         totalDeposit: 0,
@@ -192,15 +239,39 @@ function doPost(e) {
       body = e.parameter;
     }
 
-    // পিন ভেরিফিকেশন
-    if (body.pin !== ADMIN_PIN) {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var currentPin = getStoredPin(ss);
+
+    // পিন পরিবর্তন করার বিশেষ অ্যাকশন
+    if (body.action === "updatePin") {
+      if (String(body.oldPin).trim() !== currentPin) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "পুরাতন পিন সঠিক নয়! পিন পরিবর্তন ব্যর্থ হয়েছে।"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var newPin = String(body.newPin).trim();
+      if (!newPin || newPin.length < 4) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "নতুন পিন কমপক্ষে ৪ সংখ্যার হতে হবে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      setStoredPin(ss, newPin);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        newPin: newPin,
+        message: "সেন্ট্রাল এডমিন পিন সফলভাবে গুগল শিটে আপডেট হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // অন্যান্য এডমিন অ্যাকশনের জন্য পিন ভেরিফিকেশন
+    if (String(body.pin).trim() !== currentPin) {
       return ContentService.createTextOutput(JSON.stringify({
         status: "error",
         message: "ভুল এডমিন পিন কোড! অ্যাক্সেস প্রত্যাখ্যাত।"
       })).setMimeType(ContentService.MimeType.JSON);
     }
-
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
     var targetTabName = (body.tab) ? String(body.tab).trim() : "";
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {

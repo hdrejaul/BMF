@@ -1,5 +1,6 @@
 {
   "status": "success",
+  "adminPin": "1234",
   "summary": {
     "totalDeposit": 13950,
     "totalExpense": 0,
