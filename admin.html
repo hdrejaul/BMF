@@ -1,14 +1,1306 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="dark">
 <head>
   <meta charset="UTF-8">
-  <title>এডমিন প্রবেশ...</title>
-  <script>
-    // সরাসরি মূল index.html ফাইলে এডমিন মোডে রিডাইরেক্ট
-    window.location.replace('index.html?admin=true');
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>এডমিন প্যানেল - বাঁশগাড়ি মানবতার ফেরিওয়ালা</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body style="background:#0b1120;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;">
-  <p>এডমিন প্যানেলে নিয়ে যাওয়া হচ্ছে...</p>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased font-['Hind_Siliguri',sans-serif]">
+
+  <!-- ======================================================== -->
+  <!-- 1. DEDICATED ADMIN LOGIN VIEW (Shown when NOT logged in)  -->
+  <!-- ======================================================== -->
+  <div id="adminLoginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div class="w-full max-w-md bg-gradient-to-b from-slate-900/95 via-slate-900 to-slate-950 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      
+      <!-- Top Decorative Amber Glow -->
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-1.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent"></div>
+      
+      <!-- Header with Logo and Brand Name -->
+      <div class="text-center pb-5 border-b border-slate-800">
+        <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা" class="w-16 h-16 rounded-full object-contain bg-white p-1 ring-2 ring-amber-500/40 shadow-lg mx-auto mb-3">
+        <h1 class="font-bold text-white text-lg tracking-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h1>
+        <div class="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold mt-1 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>এডমিন কন্ট্রোল প্যানেল (লগইন)</span>
+        </div>
+      </div>
+
+      <!-- Feature Badges -->
+      <div class="py-4 grid grid-cols-2 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <span class="text-slate-200 font-bold block text-[11px]">দাতার আসল নাম</span>
+            <span class="text-[10px] text-slate-500">অনাবৃত দৃশ্যমান</span>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0 border border-cyan-500/20">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <span class="text-slate-200 font-bold block text-[11px]">জমা ও খরচ</span>
+            <span class="text-[10px] text-slate-500">এন্ট্রি ও সংশোধন</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2 text-center">নিরাপত্তা পিন কোড প্রবেশ করুন</label>
+          <input type="password" id="pageAdminPinInput" maxlength="8" placeholder="••••" autofocus required class="w-full bg-slate-950/90 border-2 border-slate-700 hover:border-slate-600 focus:border-amber-500 rounded-2xl py-3 px-4 text-center text-white tracking-[0.5em] text-2xl font-mono transition-all shadow-inner focus:outline-none focus:ring-4 focus:ring-amber-500/15">
+        </div>
+
+        <div id="loginErrorMsg" class="hidden text-xs text-rose-400 bg-rose-950/40 border border-rose-500/30 p-2.5 rounded-xl text-center font-medium"></div>
+
+        <!-- Default Pin helper -->
+        <div class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/80 py-2.5 px-3.5 rounded-xl border border-slate-800/80">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+            <span>ডিফল্ট এডমিন পিন:</span>
+          </div>
+          <strong class="text-amber-400 font-mono tracking-wider text-xs">1234 বা 9999</strong>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm tracking-wide transition-all shadow-lg shadow-amber-600/25 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
+          <i data-lucide="lock-keyhole-open" class="w-4 h-4"></i>
+          <span>এডমিন প্যানেলে প্রবেশ করুন</span>
+        </button>
+      </form>
+
+      <!-- Back to Public Site Link -->
+      <div class="mt-5 pt-4 border-t border-slate-800/80 text-center">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>সাধারণ ওয়েবসাইটে ফিরে যান (Public Site)</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- 2. FULL ADMIN DASHBOARD VIEW (Shown when LOGGED IN)       -->
+  <!-- ======================================================== -->
+  <div id="adminDashboardView" class="hidden flex-1 flex-col min-h-screen">
+    
+    <!-- Top Header -->
+    <header class="border-b border-amber-500/20 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+        
+        <div class="flex items-center gap-3">
+          <img src="logo.jpg" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা" class="w-10 h-10 rounded-full object-contain bg-white p-0.5 ring-2 ring-amber-500/50 shadow-md shrink-0">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
+              <span>বাঁশগাড়ি মানবতার ফেরিওয়ালা</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-bold">এডমিন মোড</span>
+            </h1>
+            <p class="text-[11px] text-slate-400">এডমিন কেন্দ্রীয় নিয়ন্ত্রণ প্যানেল</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Link to Public Website -->
+          <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors" title="নতুন ট্যাবে সাধারণ ইউজার ওয়েবসাইট দেখুন">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-teal-400"></i>
+            <span>ওয়েবসাইট দেখুন</span>
+          </a>
+
+          <!-- Refresh Live Data -->
+          <button onclick="loadAdminData()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors" title="গুগল শিট থেকে ডাটা রিফ্রেশ করুন">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>রিফ্রেশ</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>লগআউট</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 flex-1 w-full space-y-6">
+
+      <!-- Initiative / Sheet Tab Selector & Status Bar -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-4 flex-wrap shadow-lg">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center border border-amber-500/20">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400 block">চলতি উদ্যোগ (Active Sheet Tab):</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <select id="adminTabSelect" onchange="onTabSelectChange(this.value)" class="bg-slate-950 border border-amber-500/40 text-amber-300 font-bold text-xs sm:text-sm rounded-xl px-3 py-1 focus:outline-none focus:border-amber-400 cursor-pointer">
+                <option value="Ramadan 2027">Ramadan 2027</option>
+              </select>
+              <span id="tabSyncBadge" class="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">সংযুক্ত</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Admin Action Buttons -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openModal('addDepositModal')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition-all cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>জমা যোগ</span>
+          </button>
+
+          <button onclick="openModal('addExpenseModal')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/20 transition-all cursor-pointer">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+            <span>খরচ যোগ</span>
+          </button>
+
+          <button onclick="openModal('transferModal')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-indigo-600/20 transition-all cursor-pointer" title="একজনের হাত থেকে অন্যজনের কাছে তহবিল স্থানান্তর">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            <span>তহবিল স্থানান্তর</span>
+          </button>
+
+          <button onclick="openModal('noticeModal')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="ওয়েবসাইটের নোটিশ এডিট করুন">
+            <i data-lucide="megaphone" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>নোটিশ</span>
+          </button>
+
+          <button onclick="openModal('changePinModal')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="এডমিন পিন পরিবর্তন করুন">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>পিন পরিবর্তন</span>
+          </button>
+
+          <button onclick="exportExcelCSV()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="এক্সেল CSV ডাউনলোড করুন">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>এক্সেল</span>
+          </button>
+
+          <button onclick="openModal('sheetModal')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1 transition-colors" title="গুগল শিট API সেটিংস">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Key Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Total Deposit -->
+        <div class="rounded-2xl p-4 sm:p-5 bg-slate-900/90 border border-slate-800 shadow-md">
+          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
+            <span>মোট সংগৃহীত অনুদান (Total Deposit)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          </div>
+          <div id="statTotalDeposit" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-2">৳ 0</div>
+          <div id="statDonorCount" class="text-xs text-slate-500 mt-1">০ জন শুভাকাঙ্ক্ষী</div>
+        </div>
+
+        <!-- Total Expense -->
+        <div class="rounded-2xl p-4 sm:p-5 bg-slate-900/90 border border-slate-800 shadow-md">
+          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
+            <span>মোট ব্যয় / খরচ (Total Expense)</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+          </div>
+          <div id="statTotalExpense" class="text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono mt-2">৳ 0</div>
+          <div id="statExpenseCount" class="text-xs text-slate-500 mt-1">০ টি এন্ট্রি</div>
+        </div>
+
+        <!-- Current Balance -->
+        <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/30 shadow-md">
+          <div class="text-xs text-emerald-400 font-medium flex items-center justify-between">
+            <span>বর্তমান অবশিষ্ট তহবিল (Current Balance)</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="statCurrentBalance" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-2">৳ 0</div>
+          <div class="text-xs text-slate-400 mt-1">৪ জন দায়িত্বশীলের হাতে সংরক্ষিত</div>
+        </div>
+      </div>
+
+      <!-- Custodians Balance Cards (৪ জনের কাছে সংরক্ষিত তহবিল) -->
+      <div class="rounded-2xl p-4 bg-slate-900/70 border border-slate-800">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <h3 class="font-bold text-white text-xs sm:text-sm">দায়িত্বশীলদের তহবিলের অবস্থা (In-Hand Balances)</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">কার কাছে কত টাকা আছে</span>
+        </div>
+        <div id="custodiansGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Side-by-Side Tables: Deposits & Expenses -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT: জমার তালিকা (Donations) -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-xl">
+          <div class="p-3 sm:p-4 border-b border-slate-800 bg-slate-900 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <h2 class="font-bold text-white text-sm sm:text-base">জমার খতিয়ান (Donations List)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold flex items-center gap-1">
+                <i data-lucide="eye" class="w-3 h-3"></i> দাতার আসল নাম উন্মুক্ত
+              </span>
+              <button onclick="openModal('addDepositModal')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1 transition-colors">
+                <i data-lucide="plus" class="w-3 h-3"></i> জমা যোগ
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto flex-1 max-h-[550px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 z-10 text-slate-400 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-3 w-8">নং</th>
+                  <th class="py-2.5 px-3">তারিখ</th>
+                  <th class="py-2.5 px-3 text-white">দাতার নাম (Donator)</th>
+                  <th class="py-2.5 px-3">সংগ্রহকারী</th>
+                  <th class="py-2.5 px-2.5">মাধ্যম</th>
+                  <th class="py-2.5 px-3 text-right">টাকা (৳)</th>
+                  <th class="py-2.5 px-2 text-center w-12">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adminDepositsTbody" class="divide-y divide-slate-800/60 text-slate-200">
+                <!-- JS populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT: খরচের হিসাব (Expenses) -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-xl">
+          <div class="p-3 sm:p-4 border-b border-slate-800 bg-slate-900 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <h2 class="font-bold text-white text-sm sm:text-base">খরচের বিবরণী (Expenses List)</h2>
+            </div>
+            <button onclick="openModal('addExpenseModal')" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs flex items-center gap-1 transition-colors">
+              <i data-lucide="plus" class="w-3 h-3"></i> খরচ যোগ
+            </button>
+          </div>
+
+          <div class="overflow-x-auto flex-1 max-h-[550px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 z-10 text-slate-400 font-semibold">
+                <tr>
+                  <th class="py-2.5 px-2.5 w-8">নং</th>
+                  <th class="py-2.5 px-2.5">তারিখ</th>
+                  <th class="py-2.5 px-3">খরচের বিবরণ</th>
+                  <th class="py-2.5 px-2.5">খরচকারী</th>
+                  <th class="py-2.5 px-2 text-center">দর/পরিমাণ</th>
+                  <th class="py-2.5 px-2.5 text-right">টাকা (৳)</th>
+                  <th class="py-2.5 px-2 text-center w-12">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adminExpensesTbody" class="divide-y divide-slate-800/60 text-slate-200">
+                <!-- JS populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+      <p>বাঁشগাড়ি মানবতার ফেরিওয়ালা &copy; ২০২৬ | এডমিন কন্ট্রোল সেন্টার</p>
+    </footer>
+
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- 3. ALL ADMIN MODALS (Add, Edit, Transfer, Settings)      -->
+  <!-- ======================================================== -->
+
+  <!-- MODAL: নতুন জমা যোগ (Add Deposit) -->
+  <div id="addDepositModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">নতুন অনুদান (জমা) যোগ করুন</h3>
+            <p class="text-[11px] text-slate-400">সরাসরি গুগল শিট ও ওয়েবসাইটে যুক্ত হবে</p>
+          </div>
+        </div>
+        <button onclick="closeModal('addDepositModal')" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="addDepositForm" onsubmit="submitAddDeposit(event)" class="py-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">তারিখ *</label>
+            <input type="date" id="inpDepDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">পেমেন্ট মাধ্যম</label>
+            <select id="inpDepMethod" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="Bkash">বিকাশ (Bkash)</option>
+              <option value="Nagad">নগদ (Nagad)</option>
+              <option value="Rocket">রকেট (Rocket)</option>
+              <option value="Bank">ব্যাংক (Bank)</option>
+              <option value="Cash">ক্যাশ / নগদ হাতে (Cash)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">সম্মানিত দাতার নাম *</label>
+          <input type="text" id="inpDepDonor" required placeholder="দাতার পুরো নাম" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">সংগ্রহকারী (কার হাতে) *</label>
+            <select id="inpDepReceiver" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <option value="Rejaul">Rejaul (রেজাউল)</option>
+              <option value="Arman">Arman (আরমান)</option>
+              <option value="Fayez">Fayez (ফায়েজ)</option>
+              <option value="Faruk">Faruk (ফারুক)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">টাকার পরিমাণ (৳) *</label>
+            <input type="number" id="inpDepAmount" required min="1" placeholder="যেমন: 5000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 font-mono">
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('addDepositModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" id="btnSaveDeposit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/20">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>জমা নিশ্চিত করুন</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: নতুন খরচ যোগ (Add Expense) -->
+  <div id="addExpenseModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
+            <i data-lucide="minus-circle" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm sm:text-base">নতুন খরচের হিসাব যোগ করুন</h3>
+            <p class="text-[11px] text-slate-400">সরাসরি গুগল শিট ও ওয়েবসাইটে যুক্ত হবে</p>
+          </div>
+        </div>
+        <button onclick="closeModal('addExpenseModal')" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="addExpenseForm" onsubmit="submitAddExpense(event)" class="py-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">তারিখ *</label>
+            <input type="date" id="inpExpDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">খরচকারী *</label>
+            <select id="inpExpSpender" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500">
+              <option value="Rejaul">Rejaul (রেজাউল)</option>
+              <option value="Arman">Arman (আরমান)</option>
+              <option value="Fayez">Fayez (ফায়েজ)</option>
+              <option value="Faruk">Faruk (ফারুক)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">খরচের বিবরণ *</label>
+          <input type="text" id="inpExpDesc" required placeholder="যেমন: খাদ্য সামগ্রী ক্রয় / পরিবহন খরচ" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">দর (টাকা)</label>
+            <input type="number" id="inpExpPerKg" placeholder="দর" oninput="calcExpTotal()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">পরিমাণ</label>
+            <input type="number" id="inpExpQty" placeholder="পরিমাণ" oninput="calcExpTotal()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">মোট টাকা *</label>
+            <input type="number" id="inpExpAmount" required min="1" placeholder="টাকা" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-rose-400 font-bold focus:outline-none focus:border-rose-500 font-mono">
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('addExpenseModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" id="btnSaveExpense" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/20">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>খরচ নিশ্চিত করুন</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: জমা এডিট / সংশোধন (Edit Deposit) -->
+  <div id="editDepositModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 text-cyan-400">
+          <i data-lucide="edit" class="w-4 h-4"></i>
+          <span>জমা এন্ট্রি সংশোধন</span>
+        </h3>
+        <button onclick="closeModal('editDepositModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editDepositForm" onsubmit="submitEditDeposit(event)" class="py-3.5 space-y-3">
+        <input type="hidden" id="editDepId">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">তারিখ</label>
+          <input type="date" id="editDepDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">দাতার নাম</label>
+          <input type="text" id="editDepDonor" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">সংগ্রহকারী</label>
+            <select id="editDepReceiver" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Rejaul">Rejaul</option>
+              <option value="Arman">Arman</option>
+              <option value="Fayez">Fayez</option>
+              <option value="Faruk">Faruk</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">মাধ্যম</label>
+            <select id="editDepMethod" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Bkash">Bkash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Rocket">Rocket</option>
+              <option value="Bank">Bank</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">টাকার পরিমাণ (৳)</label>
+          <input type="number" id="editDepAmount" required min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-bold font-mono">
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('editDepositModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs">আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: খরচ এডিট / সংশোধন (Edit Expense) -->
+  <div id="editExpenseModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 text-rose-400">
+          <i data-lucide="edit" class="w-4 h-4"></i>
+          <span>খরচ এন্ট্রি সংশোধন</span>
+        </h3>
+        <button onclick="closeModal('editExpenseModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="editExpenseForm" onsubmit="submitEditExpense(event)" class="py-3.5 space-y-3">
+        <input type="hidden" id="editExpId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">তারিখ</label>
+            <input type="date" id="editExpDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">খরচকারী</label>
+            <select id="editExpSpender" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Rejaul">Rejaul</option>
+              <option value="Arman">Arman</option>
+              <option value="Fayez">Fayez</option>
+              <option value="Faruk">Faruk</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">বিবরণ</label>
+          <input type="text" id="editExpDesc" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">দর</label>
+            <input type="number" id="editExpPerKg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">পরিমাণ</label>
+            <input type="number" id="editExpQty" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">মোট টাকা</label>
+            <input type="number" id="editExpAmount" required min="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-rose-400 font-bold font-mono">
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('editExpenseModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: তহবিল স্থানান্তর (Transfer Modal) -->
+  <div id="transferModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 text-indigo-400">
+          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+          <span>অভ্যন্তরীণ তহবিল স্থানান্তর</span>
+        </h3>
+        <button onclick="closeModal('transferModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="transferForm" onsubmit="submitTransfer(event)" class="py-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">কার হাত থেকে *</label>
+            <select id="transferFrom" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Rejaul">Rejaul</option>
+              <option value="Arman">Arman</option>
+              <option value="Fayez">Fayez</option>
+              <option value="Faruk">Faruk</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">কার হাতে যাবে *</label>
+            <select id="transferTo" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Arman">Arman</option>
+              <option value="Rejaul">Rejaul</option>
+              <option value="Fayez">Fayez</option>
+              <option value="Faruk">Faruk</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">টাকার পরিমাণ (৳) *</label>
+          <input type="number" id="transferAmount" required min="1" placeholder="যেমন: 2000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-indigo-400 font-bold font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">মন্তব্য (ঐচ্ছিক)</label>
+          <input type="text" id="transferNote" placeholder="যেমন: ব্যয়ের সুবিধার্থে স্থানান্তর" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('transferModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">স্থানান্তর করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: নোটিশ আপডেট (Notice Modal) -->
+  <div id="noticeModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 text-amber-400">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          <span>সাইটের নোটিশ আপডেট</span>
+        </h3>
+        <button onclick="closeModal('noticeModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="noticeForm" onsubmit="submitNotice(event)" class="py-3.5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">নোটিশের লেখা</label>
+          <textarea id="noticeTextInput" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="noticeVisibleInput" checked class="w-4 h-4 rounded text-amber-500">
+          <label for="noticeVisibleInput" class="text-xs text-slate-300">ওয়েবসাইটে নোটিশ প্রদর্শন করুন</label>
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('noticeModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: পিন পরিবর্তন (Change PIN Modal) -->
+  <div id="changePinModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl p-5 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm flex items-center gap-2 text-amber-400">
+          <i data-lucide="key" class="w-4 h-4"></i>
+          <span>এডমিন পিন পরিবর্তন</span>
+        </h3>
+        <button onclick="closeModal('changePinModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="changePinForm" onsubmit="submitChangePin(event)" class="py-3.5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">বর্তমান পিন</label>
+          <input type="password" id="curPinInp" required placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-center font-mono tracking-widest">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">নতুন পিন</label>
+          <input type="password" id="newPinInp" required minlength="4" maxlength="8" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-center font-mono tracking-widest">
+        </div>
+        <div class="pt-2 border-t border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('changePinModal')" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs">পরিবর্তন করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: গুগল শিট API সেটিংস (Sheet Settings Modal) -->
+  <div id="sheetModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 text-cyan-400">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>গুগল শিট Web App সংযোগ সেটিংস</span>
+        </h3>
+        <button onclick="closeModal('sheetModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="py-3.5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="sheetApiUrlInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+        </div>
+        <div class="flex gap-2">
+          <button onclick="saveSheetSettings()" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">সংরক্ষণ করুন</button>
+          <button onclick="downloadDataJson()" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>data.json ডাউনলোড</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all"></div>
+
+
+  <!-- ======================================================== -->
+  <!-- 4. CORE ADMIN JAVASCRIPT ENGINE (Completely Independent) -->
+  <!-- ======================================================== -->
+  <script>
+    // Configuration
+    const API_STORAGE_KEY = 'bm_sheet_url';
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbzi4s44MUEXh1B7-C63roeQWfXoBmziU3KAbi-oUUWqM6bQ2Ej-KwTwQxejTKi8oyk/exec";
+    const DEFAULT_PINS = ["1234", "9999"];
+
+    let adminState = {
+      isLoggedIn: false,
+      tabName: "Ramadan 2027",
+      availableTabs: ["Ramadan 2027"],
+      adminPin: "1234",
+      summary: { totalDeposit: 13950, totalExpense: 0, currentBalance: 13950 },
+      deposits: [],
+      expenses: [],
+      receivers: [
+        { name: "Rejaul", received: 11250, expense: 0, balance: 11250 },
+        { name: "Arman", received: 2700, expense: 0, balance: 2700 },
+        { name: "Fayez", received: 0, expense: 0, balance: 0 },
+        { name: "Faruk", received: 0, expense: 0, balance: 0 }
+      ],
+      transfers: [],
+      notice: { text: "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা", visible: true }
+    };
+
+    function getApiUrl() {
+      return localStorage.getItem(API_STORAGE_KEY) || DEFAULT_API_URL;
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    // Toast
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.innerText = msg;
+      t.className = `fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all ${
+        isErr ? 'bg-rose-950 border-rose-500/50 text-rose-200' : 'bg-emerald-950 border-emerald-500/50 text-emerald-200'
+      }`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    // Format Taka
+    function formatTaka(n) {
+      return '৳ ' + Number(n || 0).toLocaleString('bn-BD');
+    }
+
+    // Init Page State
+    document.addEventListener('DOMContentLoaded', () => {
+      const checkAdmin = (localStorage.getItem('bm_is_admin') === 'true') || (sessionStorage.getItem('bm_is_admin') === 'true');
+      if (checkAdmin) {
+        adminState.isLoggedIn = true;
+        showDashboardView();
+        loadAdminData();
+      } else {
+        showLoginView();
+      }
+
+      // Default Date setup
+      const today = new Date().toISOString().split('T')[0];
+      const depDate = document.getElementById('inpDepDate');
+      if (depDate) depDate.value = today;
+      const expDate = document.getElementById('inpExpDate');
+      if (expDate) expDate.value = today;
+      const sheetInp = document.getElementById('sheetApiUrlInput');
+      if (sheetInp) sheetInp.value = getApiUrl();
+    });
+
+    function showLoginView() {
+      document.getElementById('adminLoginView').classList.remove('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+      const pinInp = document.getElementById('pageAdminPinInput');
+      if (pinInp) {
+        pinInp.value = '';
+        setTimeout(() => pinInp.focus(), 150);
+      }
+      lucide.createIcons();
+    }
+
+    function showDashboardView() {
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Login Handler
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pageAdminPinInput').value.trim();
+      const errMsg = document.getElementById('loginErrorMsg');
+
+      const isMatch = DEFAULT_PINS.includes(pin) || (adminState.adminPin && pin === String(adminState.adminPin).trim());
+      if (isMatch) {
+        adminState.isLoggedIn = true;
+        localStorage.setItem('bm_is_admin', 'true');
+        sessionStorage.setItem('bm_is_admin', 'true');
+        errMsg.classList.add('hidden');
+        showDashboardView();
+        loadAdminData();
+        showToast('এডমিন লগইন সফল হয়েছে!');
+      } else {
+        errMsg.innerText = 'ভুল পিন কোড! অনুগ্রহ করে সঠিক পিন দিন (ডিফল্ট: 1234 বা 9999)।';
+        errMsg.classList.remove('hidden');
+      }
+    }
+
+    // Logout Handler
+    function handleAdminLogout() {
+      adminState.isLoggedIn = false;
+      localStorage.removeItem('bm_is_admin');
+      sessionStorage.removeItem('bm_is_admin');
+      showLoginView();
+      showToast('এডমিন লগআউট সম্পন্ন হয়েছে');
+    }
+
+    // Fetch and Load Live Data
+    async function loadAdminData() {
+      showToast('গুগল শিট থেকে তথ্য লোড হচ্ছে...');
+      const apiUrl = getApiUrl();
+      const currentTab = localStorage.getItem('bm_sheet_tab') || adminState.tabName || "Ramadan 2027";
+      const fetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(currentTab)}`;
+
+      try {
+        const res = await fetch(fetchUrl);
+        const data = await res.json();
+        if (data && data.status === 'success') {
+          adminState = { ...adminState, ...data };
+          if (data.adminPin) DEFAULT_PINS.push(String(data.adminPin));
+          renderAdminDashboard();
+          showToast('সর্বশেষ তথ্য সফলভাবে সিঙ্ক হয়েছে!');
+          return;
+        }
+      } catch (err) {
+        console.warn('API error, falling back to data.json:', err);
+      }
+
+      // Fallback to data.json
+      try {
+        const res = await fetch('data.json');
+        const data = await res.json();
+        if (data) {
+          adminState = { ...adminState, ...data };
+          renderAdminDashboard();
+          showToast('ব্যাকআপ ডাটা লোড হয়েছে');
+        }
+      } catch (err2) {
+        console.warn('data.json error:', err2);
+        renderAdminDashboard();
+      }
+    }
+
+    // Render All Dashboard Components
+    function renderAdminDashboard() {
+      // 1. Tab Selector
+      const tabSelect = document.getElementById('adminTabSelect');
+      const tabs = adminState.availableTabs || [adminState.tabName || "Ramadan 2027"];
+      const currentTab = adminState.tabName || localStorage.getItem('bm_sheet_tab') || "Ramadan 2027";
+      if (tabSelect) {
+        tabSelect.innerHTML = tabs.map(t => `<option value="${t}" ${t === currentTab ? 'selected' : ''}>${t}</option>`).join('');
+      }
+
+      // 2. Summary Stats
+      document.getElementById('statTotalDeposit').innerText = formatTaka(adminState.summary.totalDeposit);
+      document.getElementById('statTotalExpense').innerText = formatTaka(adminState.summary.totalExpense);
+      document.getElementById('statCurrentBalance').innerText = formatTaka(adminState.summary.currentBalance);
+      document.getElementById('statDonorCount').innerText = `${adminState.deposits.length} জন শুভাকাঙ্ক্ষী`;
+      document.getElementById('statExpenseCount').innerText = `${adminState.expenses.length} টি এন্ট্রি`;
+
+      // 3. Custodians
+      const custGrid = document.getElementById('custodiansGrid');
+      const baseCustodians = [
+        { name: "Rejaul", bangla: "রেজাউল", role: "তহবিল রক্ষক" },
+        { name: "Arman", bangla: "আরমান", role: "তহবিল রক্ষক" },
+        { name: "Fayez", bangla: "ফায়েজ", role: "তহবিল রক্ষক" },
+        { name: "Faruk", bangla: "ফারুক", role: "তহবিল রক্ষক" }
+      ];
+      if (custGrid) {
+        custGrid.innerHTML = baseCustodians.map(c => {
+          const rec = (adminState.receivers || []).find(r => (r.name || '').toLowerCase() === c.name.toLowerCase()) || { received: 0, expense: 0, balance: 0 };
+          return `
+            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-white text-xs sm:text-sm">${c.name} (${c.bangla})</span>
+                <span class="text-[10px] text-slate-500">${c.role}</span>
+              </div>
+              <div class="text-xs space-y-1">
+                <div class="flex justify-between text-slate-400">
+                  <span>প্রাপ্তি:</span>
+                  <span class="text-emerald-400 font-mono">${formatTaka(rec.received)}</span>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                  <span>ব্যয়:</span>
+                  <span class="text-rose-400 font-mono">${formatTaka(rec.expense)}</span>
+                </div>
+                <div class="flex justify-between font-bold pt-1 border-t border-slate-800/80 text-white">
+                  <span>হাতে আছে:</span>
+                  <span class="text-amber-400 font-mono">${formatTaka(rec.balance)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Deposits Table
+      const depTbody = document.getElementById('adminDepositsTbody');
+      if (depTbody) {
+        if (!adminState.deposits || adminState.deposits.length === 0) {
+          depTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">কোনো জমার তথ্য পাওয়া যায়নি</td></tr>`;
+        } else {
+          depTbody.innerHTML = adminState.deposits.map((d, i) => `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-2.5 px-3 font-mono text-slate-400">${i + 1}</td>
+              <td class="py-2.5 px-3 text-slate-300">${d.date || '—'}</td>
+              <td class="py-2.5 px-3 font-bold text-white">${d.donor || 'অজ্ঞাত'}</td>
+              <td class="py-2.5 px-3 text-slate-300">${d.receiver || '—'}</td>
+              <td class="py-2.5 px-2.5">
+                <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[10px] text-teal-300">${d.method || 'Bkash'}</span>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400">${formatTaka(d.amount)}</td>
+              <td class="py-2.5 px-2 text-center">
+                <button onclick="openEditDeposit(${d.id})" class="p-1 rounded-lg text-cyan-400 hover:text-white hover:bg-slate-800" title="সংশোধন">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      // 5. Expenses Table
+      const expTbody = document.getElementById('adminExpensesTbody');
+      if (expTbody) {
+        if (!adminState.expenses || adminState.expenses.length === 0) {
+          expTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">কোনো খরচের তথ্য পাওয়া যায়নি</td></tr>`;
+        } else {
+          expTbody.innerHTML = adminState.expenses.map((e, i) => `
+            <tr class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-2.5 px-2.5 font-mono text-slate-400">${i + 1}</td>
+              <td class="py-2.5 px-2.5 text-slate-300">${e.date || '—'}</td>
+              <td class="py-2.5 px-3 font-medium text-white">${e.description || '—'}</td>
+              <td class="py-2.5 px-2.5 text-slate-300">${e.spender || '—'}</td>
+              <td class="py-2.5 px-2 text-center font-mono text-[11px] text-slate-400">${e.perKg || e.kgBox ? `${e.perKg || 0}×${e.kgBox || 0}` : '—'}</td>
+              <td class="py-2.5 px-2.5 text-right font-mono font-bold text-rose-400">${formatTaka(e.amount)}</td>
+              <td class="py-2.5 px-2 text-center">
+                <button onclick="openEditExpense(${e.id})" class="p-1 rounded-lg text-rose-400 hover:text-white hover:bg-slate-800" title="সংশোধন">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    // Tab Change
+    function onTabSelectChange(selectedTab) {
+      localStorage.setItem('bm_sheet_tab', selectedTab);
+      adminState.tabName = selectedTab;
+      loadAdminData();
+    }
+
+    // Auto-calculate Expense Total
+    function calcExpTotal() {
+      const rate = parseFloat(document.getElementById('inpExpPerKg').value) || 0;
+      const qty = parseFloat(document.getElementById('inpExpQty').value) || 0;
+      if (rate && qty) {
+        document.getElementById('inpExpAmount').value = Math.round(rate * qty);
+      }
+    }
+
+    // Submit Add Deposit
+    async function submitAddDeposit(e) {
+      e.preventDefault();
+      const date = document.getElementById('inpDepDate').value;
+      const method = document.getElementById('inpDepMethod').value;
+      const donor = document.getElementById('inpDepDonor').value.trim();
+      const receiver = document.getElementById('inpDepReceiver').value;
+      const amount = Number(document.getElementById('inpDepAmount').value) || 0;
+
+      const newId = (adminState.deposits.length > 0) ? Math.max(...adminState.deposits.map(d => d.id || 0)) + 1 : 1;
+      const newEntry = { id: newId, date, donor, method, receiver, amount };
+      
+      adminState.deposits.push(newEntry);
+      adminState.summary.totalDeposit += amount;
+      adminState.summary.currentBalance += amount;
+
+      // Update custodian receiver in-hand
+      const rec = adminState.receivers.find(r => r.name.toLowerCase() === receiver.toLowerCase());
+      if (rec) {
+        rec.received = (rec.received || 0) + amount;
+        rec.balance = (rec.balance || 0) + amount;
+      }
+
+      renderAdminDashboard();
+      closeModal('addDepositModal');
+      document.getElementById('addDepositForm').reset();
+      showToast('নতুন জমা সফলভাবে যোগ করা হয়েছে!');
+
+      // Send to Google Sheet
+      postToSheet({
+        type: 'deposit',
+        tab: adminState.tabName || "Ramadan 2027",
+        date, donor, method, receiver, amount
+      });
+    }
+
+    // Submit Add Expense
+    async function submitAddExpense(e) {
+      e.preventDefault();
+      const date = document.getElementById('inpExpDate').value;
+      const spender = document.getElementById('inpExpSpender').value;
+      const description = document.getElementById('inpExpDesc').value.trim();
+      const perKg = document.getElementById('inpExpPerKg').value;
+      const kgBox = document.getElementById('inpExpQty').value;
+      const amount = Number(document.getElementById('inpExpAmount').value) || 0;
+
+      const newId = (adminState.expenses.length > 0) ? Math.max(...adminState.expenses.map(ex => ex.id || 0)) + 1 : 1;
+      const newEntry = { id: newId, date, spender, description, perKg, kgBox, amount };
+
+      adminState.expenses.push(newEntry);
+      adminState.summary.totalExpense += amount;
+      adminState.summary.currentBalance -= amount;
+
+      // Update custodian spender
+      const sp = adminState.receivers.find(r => r.name.toLowerCase() === spender.toLowerCase());
+      if (sp) {
+        sp.expense = (sp.expense || 0) + amount;
+        sp.balance = (sp.balance || 0) - amount;
+      }
+
+      renderAdminDashboard();
+      closeModal('addExpenseModal');
+      document.getElementById('addExpenseForm').reset();
+      showToast('নতুন খরচ সফলভাবে যোগ করা হয়েছে!');
+
+      // Send to Google Sheet
+      postToSheet({
+        type: 'expense',
+        tab: adminState.tabName || "Ramadan 2027",
+        date, spender, description, perKg, kgBox, amount
+      });
+    }
+
+    // Edit Deposit Dialog & Submit
+    function openEditDeposit(id) {
+      const item = adminState.deposits.find(d => d.id === id);
+      if (!item) return;
+      document.getElementById('editDepId').value = item.id;
+      document.getElementById('editDepDate').value = item.date || '';
+      document.getElementById('editDepDonor').value = item.donor || '';
+      document.getElementById('editDepReceiver').value = item.receiver || 'Rejaul';
+      document.getElementById('editDepMethod').value = item.method || 'Bkash';
+      document.getElementById('editDepAmount').value = item.amount || '';
+      openModal('editDepositModal');
+    }
+
+    function submitEditDeposit(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('editDepId').value, 10);
+      const item = adminState.deposits.find(d => d.id === id);
+      if (!item) return;
+
+      item.date = document.getElementById('editDepDate').value;
+      item.donor = document.getElementById('editDepDonor').value.trim();
+      item.receiver = document.getElementById('editDepReceiver').value;
+      item.method = document.getElementById('editDepMethod').value;
+      item.amount = Number(document.getElementById('editDepAmount').value) || 0;
+
+      renderAdminDashboard();
+      closeModal('editDepositModal');
+      showToast('জমা এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
+
+      postToSheet({
+        action: 'editDeposit',
+        id: item.id,
+        date: item.date,
+        donor: item.donor,
+        receiver: item.receiver,
+        method: item.method,
+        amount: item.amount,
+        tab: adminState.tabName
+      });
+    }
+
+    // Edit Expense Dialog & Submit
+    function openEditExpense(id) {
+      const item = adminState.expenses.find(ex => ex.id === id);
+      if (!item) return;
+      document.getElementById('editExpId').value = item.id;
+      document.getElementById('editExpDate').value = item.date || '';
+      document.getElementById('editExpSpender').value = item.spender || 'Rejaul';
+      document.getElementById('editExpDesc').value = item.description || '';
+      document.getElementById('editExpPerKg').value = item.perKg || '';
+      document.getElementById('editExpQty').value = item.kgBox || '';
+      document.getElementById('editExpAmount').value = item.amount || '';
+      openModal('editExpenseModal');
+    }
+
+    function submitEditExpense(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('editExpId').value, 10);
+      const item = adminState.expenses.find(ex => ex.id === id);
+      if (!item) return;
+
+      item.date = document.getElementById('editExpDate').value;
+      item.spender = document.getElementById('editExpSpender').value;
+      item.description = document.getElementById('editExpDesc').value.trim();
+      item.perKg = document.getElementById('editExpPerKg').value;
+      item.kgBox = document.getElementById('editExpQty').value;
+      item.amount = Number(document.getElementById('editExpAmount').value) || 0;
+
+      renderAdminDashboard();
+      closeModal('editExpenseModal');
+      showToast('খরচ এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
+
+      postToSheet({
+        action: 'editExpense',
+        id: item.id,
+        date: item.date,
+        spender: item.spender,
+        description: item.description,
+        perKg: item.perKg,
+        kgBox: item.kgBox,
+        amount: item.amount,
+        tab: adminState.tabName
+      });
+    }
+
+    // Transfer Fund
+    function submitTransfer(e) {
+      e.preventDefault();
+      const from = document.getElementById('transferFrom').value;
+      const to = document.getElementById('transferTo').value;
+      const amount = Number(document.getElementById('transferAmount').value) || 0;
+      const note = document.getElementById('transferNote').value.trim() || 'তহবিল স্থানান্তর';
+
+      if (from === to) {
+        alert('উৎস এবং গন্তব্য একই ব্যক্তি হতে পারবে না!');
+        return;
+      }
+
+      const sender = adminState.receivers.find(r => r.name.toLowerCase() === from.toLowerCase());
+      const receiver = adminState.receivers.find(r => r.name.toLowerCase() === to.toLowerCase());
+      if (sender) sender.balance -= amount;
+      if (receiver) receiver.balance += amount;
+
+      renderAdminDashboard();
+      closeModal('transferModal');
+      document.getElementById('transferForm').reset();
+      showToast('তহবিল সফলভাবে স্থানান্তর হয়েছে!');
+
+      postToSheet({
+        type: 'transfer',
+        date: new Date().toISOString().split('T')[0],
+        from, to, amount, note
+      });
+    }
+
+    // Notice Update
+    function submitNotice(e) {
+      e.preventDefault();
+      const text = document.getElementById('noticeTextInput').value.trim();
+      const visible = document.getElementById('noticeVisibleInput').checked;
+      adminState.notice = { text, visible };
+
+      closeModal('noticeModal');
+      showToast('নোটিশ আপডেট হয়েছে!');
+
+      postToSheet({
+        type: 'notice',
+        text, visible
+      });
+    }
+
+    // Change PIN
+    function submitChangePin(e) {
+      e.preventDefault();
+      const cur = document.getElementById('curPinInp').value.trim();
+      const next = document.getElementById('newPinInp').value.trim();
+
+      const isCurValid = DEFAULT_PINS.includes(cur) || (adminState.adminPin && cur === String(adminState.adminPin).trim());
+      if (!isCurValid) {
+        alert('বর্তমান পিন সঠিক নয়!');
+        return;
+      }
+
+      adminState.adminPin = next;
+      DEFAULT_PINS.push(next);
+      closeModal('changePinModal');
+      document.getElementById('changePinForm').reset();
+      showToast('এডমিন পিন সফলভাবে পরিবর্তন হয়েছে!');
+
+      postToSheet({
+        action: 'updatePin',
+        oldPin: cur,
+        newPin: next
+      });
+    }
+
+    // Save Sheet Settings
+    function saveSheetSettings() {
+      const url = document.getElementById('sheetApiUrlInput').value.trim();
+      if (!url) return;
+      localStorage.setItem(API_STORAGE_KEY, url);
+      closeModal('sheetModal');
+      showToast('শিট API URL সংরক্ষণ হয়েছে!');
+      loadAdminData();
+    }
+
+    // Download data.json
+    function downloadDataJson() {
+      const jsonStr = JSON.stringify(adminState, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "data.json";
+      link.click();
+      showToast('data.json ডাউনলোড শুরু হয়েছে');
+    }
+
+    // Export CSV
+    function exportExcelCSV() {
+      let csv = "\uFEFF";
+      csv += "বাঁশগাড়ি মানবতার ফেরিওয়ালা - আয় ও ব্যয়ের পূর্ণাঙ্গ রিপোর্ট\n";
+      csv += `উদ্যোগ: ${adminState.tabName || 'Default'}, তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n\n`;
+      
+      csv += "=== জমার খতিয়ান (Donations) ===\n";
+      csv += "নং,তারিখ,দাতার নাম,সংগ্রহকারী,মাধ্যম,টাকা (৳)\n";
+      (adminState.deposits || []).forEach((d, i) => {
+        csv += `${i + 1},"${d.date || ''}","${d.donor || ''}","${d.receiver || ''}","${d.method || ''}",${d.amount || 0}\n`;
+      });
+
+      csv += "\n=== খরচের বিবরণী (Expenses) ===\n";
+      csv += "নং,তারিখ,খরচের বিবরণ,খরচকারী,দর,পরিমাণ,মোট টাকা (৳)\n";
+      (adminState.expenses || []).forEach((e, i) => {
+        csv += `${i + 1},"${e.date || ''}","${e.description || ''}","${e.spender || ''}",${e.perKg || 0},${e.kgBox || 0},${e.amount || 0}\n`;
+      });
+
+      csv += `\nমোট জমা:,${adminState.summary.totalDeposit}\n`;
+      csv += `মোট খরচ:,${adminState.summary.totalExpense}\n`;
+      csv += `অবশিষ্ট তহবিল:,${adminState.summary.currentBalance}\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Manobota_Admin_Report_${adminState.tabName || 'Sheet'}.csv`;
+      link.click();
+      showToast('এক্সেল CSV রিপোর্ট ডাউনলোড শুরু হয়েছে');
+    }
+
+    // Post to Google Sheet Web App
+    async function postToSheet(payload) {
+      const url = getApiUrl();
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Post error:', err);
+      }
+    }
+  </script>
+
 </body>
 </html>
