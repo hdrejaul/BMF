@@ -1005,21 +1005,9 @@ function render() {
 function renderInitiativeSelector() {
   const headerWrapper = document.getElementById('initiativeSelectorWrapper');
   const adminSelect = document.getElementById('adminTabSelect');
-  const titleEl = document.getElementById('activeInitiativeTitle');
-  const yearBadge = document.getElementById('activeTabYearBadge');
-  const quickPills = document.getElementById('initiativeQuickPills');
 
   const tabs = currentData.availableTabs || [];
   const currentTab = currentData.tabName || getActiveTab() || "Ramadan 2027";
-
-  // প্রিমিয়াম উদ্যোগ হেডার ও টাইটেল আপডেট
-  if (titleEl) {
-    titleEl.innerHTML = `<span>${currentTab}</span>`;
-  }
-  if (yearBadge) {
-    const matchYear = currentTab.match(/\d{4}/);
-    yearBadge.innerText = matchYear ? matchYear[0] : 'চলতি উদ্যোগ';
-  }
 
   // এডমিন বারের ড্রপডাউন পপুলেট করা
   if (adminSelect) {
@@ -1030,27 +1018,6 @@ function renderInitiativeSelector() {
       }).join('');
     } else {
       adminSelect.innerHTML = `<option value="">মূল শিট (${currentTab || 'Default'})</option>`;
-    }
-  }
-
-  // এডমিন প্যানেলে কুইক পিলস (বাটনের মতো ট্যাব সুইচিং)
-  if (quickPills) {
-    if (isAdmin && tabs.length > 0) {
-      quickPills.classList.remove('hidden');
-      quickPills.innerHTML = tabs.slice(0, 7).map(t => {
-        const isActive = (t === currentTab);
-        return `
-          <button onclick="handleTabChangeGlobal('${t}')" class="px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            isActive 
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 font-bold' 
-              : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/80'
-          }">
-            ${t}
-          </button>
-        `;
-      }).join('');
-    } else {
-      quickPills.classList.add('hidden');
     }
   }
 
