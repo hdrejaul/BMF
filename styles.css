@@ -121,11 +121,14 @@ body {
   font-family: 'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif !important;
   letter-spacing: normal !important;
   line-height: 1.6 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .bmd-receipt-card * {
+  font-family: inherit;
   letter-spacing: normal !important;
-  line-height: inherit;
 }
 
 .bmd-receipt-card::before {

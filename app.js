@@ -1288,8 +1288,9 @@ async function downloadReceiptImage(btn) {
         await document.fonts.ready;
       }
 
+      // ক্যানভাস রেন্ডারিংয়ের সময় ফন্ট ফ্যামিলি নিশ্চিত করা
       const canvas = await html2canvas(el, {
-        scale: 2,
+        scale: 2.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
@@ -1297,12 +1298,15 @@ async function downloadReceiptImage(btn) {
         onclone: (clonedDoc) => {
           const target = clonedDoc.getElementById('receiptPrintArea');
           if (target) {
+            target.style.fontFamily = "'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif";
             target.style.transform = 'none';
             target.style.maxHeight = 'none';
             target.style.overflow = 'visible';
             target.querySelectorAll('*').forEach(n => {
+              n.style.fontFamily = "'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif";
               n.style.letterSpacing = 'normal';
               n.style.wordSpacing = 'normal';
+              n.style.textRendering = 'geometricPrecision';
             });
           }
         }
