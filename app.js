@@ -1,5 +1,5 @@
 /**
- * বাঁশগাড়ি মানবতার দেওয়াল - ড্যাশবোর্ড লজিক
+ * বাঁশগাড়ি মানবতার ফেরিওয়ালা - ড্যাশবোর্ড লজিক
  * ইউজার ও এডমিনদের জন্য সকল স্পেশাল ফিচার সংযুক্ত
  */
 
@@ -636,7 +636,7 @@ function initNotice() {
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
   const noticeObj = currentData.notice || {};
-  const text = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  const text = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
   const isVisible = noticeObj.visible !== false;
 
   if (bannerText) bannerText.innerText = text;
@@ -659,7 +659,7 @@ function openNoticeModal() {
   const inpText = document.getElementById('inpNoticeText');
   const inpVis = document.getElementById('inpNoticeVisible');
   const noticeObj = currentData.notice || {};
-  if (inpText) inpText.value = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  if (inpText) inpText.value = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
   if (inpVis) inpVis.checked = noticeObj.visible !== false;
   openModal('noticeModal');
 }
@@ -1113,7 +1113,7 @@ function viewReceipt(depositId) {
   if (rcptAddress) rcptAddress.innerText = 'বাঁশগাড়ি, রায়পুরা, নরসিংদী';
   if (rcptAmountWords) rcptAmountWords.innerText = numberToBengaliWords(item.amount);
   if (rcptPurpose) rcptPurpose.innerText = 'অসহায় ও দুস্থদের সহায়তা তহবিল (অনুদান)';
-  if (rcptReceiver) rcptReceiver.innerText = `${receiverName} (বাঁশগাড়ি মানবতার দেওয়াল)`;
+  if (rcptReceiver) rcptReceiver.innerText = `${receiverName} (বাঁশগাড়ি মানবতার ফেরিওয়ালা)`;
   if (rcptAmount) rcptAmount.innerText = `${formatTaka(item.amount)}/-`;
   if (rcptSignName) rcptSignName.innerText = receiverName;
 
@@ -1275,7 +1275,7 @@ function printReceiptDirectly() {
     <html lang="bn">
     <head>
       <meta charset="UTF-8">
-      <title>রশিদ_${currentReceiptId || '001'} - বাঁশগাড়ি মানবতার দেওয়াল</title>
+      <title>রশিদ_${currentReceiptId || '001'} - বাঁশগাড়ি মানবতার ফেরিওয়ালা</title>
       <script src="https://cdn.tailwindcss.com"></script>
       <link rel="stylesheet" href="styles.css">
       <script src="https://unpkg.com/lucide@latest"></script>
@@ -1343,8 +1343,8 @@ function printReceiptDirectly() {
 async function shareAnywhere(btn) {
   if (!currentReceiptId) return;
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
-  const shareTitle = `বাঁশগাড়ি মানবতার দেওয়াল - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')})`;
-  const shareText = `বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের অনলাইন অনুদান রশিদ দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
+  const shareTitle = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')})`;
+  const shareText = `বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের অনলাইন অনুদান রশিদ দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
 
   // ১. ডিভাইস যদি Web Share API সাপোর্ট করে (সব অ্যান্ড্রয়েড ও আইফোনে)
   if (navigator.share) {
@@ -1396,7 +1396,7 @@ function shareCurrentReceipt(btn) {
 function shareToWhatsApp() {
   if (!currentReceiptId) return;
   const shareUrl = `${window.location.origin}${window.location.pathname}?receipt=${currentReceiptId}`;
-  const text = `বাঁশগাড়ি মানবতার দেওয়াল - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
+  const text = `বাঁশগাড়ি মানবতার ফেরিওয়ালা - অনলাইন অনুদান রশিদ (#BMD-${String(currentReceiptId).padStart(4, '0')}):\nআপনার অনুদানের ডিজিটাল রশিদটি দেখতে নিচের লিংকে ক্লিক করুন:\n${shareUrl}`;
   window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
 }
 
@@ -1517,7 +1517,7 @@ function copyToClipboard(text, btn) {
 // Admin Feature 1: এক্সেল / CSV ডাউনলোড
 function exportToExcelCSV() {
   let csvContent = "\uFEFF"; // UTF-8 BOM for Bengali in Excel
-  csvContent += "বাঁশগাড়ি মানবতার দেওয়াল - পূর্ণাঙ্গ হিসাব রিপোর্ট\n";
+  csvContent += "বাঁশগাড়ি মানবতার ফেরিওয়ালা - পূর্ণাঙ্গ হিসাব রিপোর্ট\n";
   csvContent += `রিপোর্ট তৈরির তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n\n`;
 
   // সামারি

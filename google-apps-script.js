@@ -1,5 +1,5 @@
 /**
- * Google Apps Script for "বাঁশগাড়ি মানবতার দেওয়াল" Sheet to Web Dashboard
+ * Google Apps Script for "বাঁশগাড়ি মানবতার ফেরিওয়ালা" Sheet to Web Dashboard
  * 
  * কিভাবে সেটআপ করবেন:
  * ১. আপনার Google Sheet ওপেন করুন।
@@ -99,7 +99,7 @@ function doGet(e) {
         currentBalance: 0
       },
       notice: {
-        text: "📢 স্বাগতম! বাঁশগাড়ি মানবতার দেওয়াল সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+        text: "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
         visible: true
       },
       deposits: [],
