@@ -273,51 +273,69 @@ function doGet(e) {
       }
     }
 
-    // ফলব্যাক সমন্বয়: যদি শিটের সেলে ফর্মুলা না থাকে তবে ডিপোজিট ও খরচ থেকে সমন্বয়
+    // দায়িত্বশীলদের নিট তহবিল ও স্থানান্তর হিসাব করা
     for (var i = 0; i < result.receivers.length; i++) {
       var rec = result.receivers[i];
-      var recDepSum = 0;
-      var hasAnyDep = false;
+      var rNameLower = rec.name.toLowerCase();
+      var totalIn = 0;
+      var totalTransOut = 0;
+
       for (var d = 0; d < result.deposits.length; d++) {
-        if (result.deposits[d].receiver && result.deposits[d].receiver.toLowerCase() === rec.name.toLowerCase()) {
-          recDepSum += result.deposits[d].amount;
-          hasAnyDep = true;
+        var dep = result.deposits[d];
+        var depRecv = String(dep.receiver || "").trim().toLowerCase();
+        var depDonor = String(dep.donor || "").trim().toLowerCase();
+
+        // এই ব্যক্তি যদি টাকা পেয়ে থাকেন (দান বা ট্রান্সফার গ্রহণ)
+        if (depRecv === rNameLower) {
+          totalIn += dep.amount;
+        }
+
+        // এই ব্যক্তি যদি অন্যকে ট্রান্সফার দিয়ে থাকেন (যেমন: Rejaul (Transfer))
+        if (dep.isTransfer && depDonor.indexOf(rNameLower) !== -1) {
+          totalTransOut += dep.amount;
         }
       }
-      if (rec.received === 0 && hasAnyDep) {
-        rec.received = recDepSum;
-      }
+
+      var netReceived = totalIn - totalTransOut;
+      // যদি শিটের ফর্মুলাতে স্থানান্তর বিয়োগ করা না থাকে, তবে সঠিক নিট রিসিভ সেট করা
+      rec.received = netReceived;
+      rec.transferredOut = totalTransOut;
       rec.balance = rec.received - rec.expense;
     }
 
-    // ৪. Transfers শিট থেকে স্থানান্তরের ইতিহাস এক্সট্রাক্ট করা (যদি থাকে)
-    var transferSheet = ss.getSheetByName("Transfers");
-    if (transferSheet && transferSheet.getLastRow() > 1) {
-      var tData = transferSheet.getDataRange().getValues();
-      for (var t = 1; t < tData.length; t++) {
-        var tDateVal = tData[t][1];
-        var tDateStr = tDateVal instanceof Date ? Utilities.formatDate(tDateVal, Session.getScriptTimeZone(), "yyyy-MM-dd") : String(tDateVal);
+    // ৪. জমার তালিকা থেকেই স্থানান্তরের ইতিহাস প্রস্তুত করা (আলাদা ট্যাবের প্রয়োজন নেই)
+    for (var d = 0; d < result.deposits.length; d++) {
+      var depItem = result.deposits[d];
+      if (depItem.isTransfer) {
+        var fromName = depItem.donor.replace(/\s*\([^)]*\)/g, '').trim();
         result.transfers.push({
-          id: tData[t][0] || t,
-          date: tDateStr,
-          from: tData[t][2],
-          to: tData[t][3],
-          amount: cleanNumber(tData[t][4]),
-          note: tData[t][5] || "তহবিল স্থানান্তর"
+          id: depItem.id,
+          date: depItem.date,
+          from: fromName,
+          to: depItem.receiver,
+          amount: depItem.amount,
+          method: depItem.method,
+          note: "অভ্যন্তরীণ তহবিল হস্তান্তর"
         });
       }
     }
     
-    // ৫. সামারি ক্যালকুলেশন (সরাসরি সংগৃহীত ডাটা থেকে নির্ভুল হিসাব)
-    var totalDepositCalc = result.deposits.reduce(function(acc, item) { return acc + item.amount; }, 0);
-    var totalExpenseCalc = result.expenses.reduce(function(acc, item) { return acc + item.amount; }, 0);
+    // ৫. সামারি ক্যালকুলেশন (ট্রান্সফার ছাড়া প্রকৃত মোট অনুদান হিসাব)
+    var totalDepositCalc = result.deposits.filter(function(item) {
+      return !item.isTransfer;
+    }).reduce(function(acc, item) {
+      return acc + item.amount;
+    }, 0);
+
+    var totalExpenseCalc = result.expenses.reduce(function(acc, item) { 
+      return acc + item.amount; 
+    }, 0);
     
-    // যদি Row 2-এ শিটের ফর্মুলা ভ্যালু থাকে: Col F=মোট জমা (5), Col N=মোট খরচ (13)
+    // যদি Row 2-এ শিটের ফর্মুলা ভ্যালু থাকে: Col N=মোট খরচ (13)
     var sheetRow2 = (data.length > 1) ? data[1] : [];
-    var sheetDepRow2 = cleanNumber(sheetRow2[5]);
     var sheetExpRow2 = cleanNumber(sheetRow2[13]);
 
-    result.summary.totalDeposit = totalDepositCalc || sheetDepRow2;
+    result.summary.totalDeposit = totalDepositCalc;
     result.summary.totalExpense = totalExpenseCalc || sheetExpRow2;
     result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
@@ -531,13 +549,13 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // গ) তহবিল স্থানান্তর রেকর্ড করা (সরাসরি সক্রিয় শিটের Deposit টেবিলে এবং Transfers হিস্ট্রি শিটে)
+    // গ) তহবিল স্থানান্তর রেকর্ড করা (কোনো আলাদা ট্যাব ছাড়াই সরাসরি সক্রিয় উদ্যোগের Deposit টেবিলে এন্ট্রি)
     if (body.action === "transferFund") {
       var from = String(body.from || "").trim();
       var to = String(body.to || "").trim();
       var amt = Math.abs(cleanNumber(body.amount));
       var dateStr = body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
-      var note = body.note ? String(body.note).trim() : "তহবিল হস্তান্তর";
+      var methodVal = normalizeMethod(body.method || "Cash");
 
       if (!from || !to || amt <= 0 || from.toLowerCase() === to.toLowerCase()) {
         return ContentService.createTextOutput(JSON.stringify({
@@ -546,9 +564,13 @@ function doPost(e) {
         })).setMimeType(ContentService.MimeType.JSON);
       }
 
-      // ১. সক্রিয় শিটের জমার তালিকায় (Deposit Table) ২টি এন্ট্রি যোগ করা:
-      // ক) প্রদানকারীর নাম থেকে মাইনাস (Col E: from, Col F: -amt)
-      // খ) গ্রহণকারীর নামের সাথে প্লাস (Col E: to, Col F: +amt)
+      // সক্রিয় শিটের জমার তালিকায় (Deposit Table: Col A-F) ১টি পরিষ্কার এন্ট্রি যোগ করা:
+      // Col A (SL): পরবর্তী ক্রমিক
+      // Col B (Date): তারিখ
+      // Col C (Donator Person): [from] (Transfer) -> যেমন: Rejaul (Transfer)
+      // Col D (Payment Method): Cash / Bkash / Nagad / Bank
+      // Col E (Receiver Person): [to] -> যেমন: Arman
+      // Col F (Amount): amt -> যেমন: 2000
       var targetTabName = (body.tab) ? String(body.tab).trim() : (configs.ACTIVE_TAB || "");
       var targetSheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
       if (!targetSheet) {
@@ -556,79 +578,49 @@ function doPost(e) {
       }
       var tData = targetSheet.getDataRange().getValues();
 
-      // প্রথম খালি রো খোঁজা (প্রদানকারীর জন্য)
-      var rowFrom = -1;
+      // প্রথম খালি রো খোঁজা
+      var targetRow = -1;
       for (var r = 3; r < tData.length; r++) {
         var donorVal = tData[r][2] ? String(tData[r][2]).trim() : "";
         var amtVal = cleanNumber(tData[r][5]);
         if (!donorVal && amtVal === 0) {
-          rowFrom = r + 1;
+          targetRow = r + 1;
           break;
         }
       }
-      if (rowFrom === -1) {
-        rowFrom = tData.length + 1;
+      if (targetRow === -1) {
+        targetRow = tData.length + 1;
       }
-      var slFrom = rowFrom - 3;
+      var nextSL = targetRow - 3;
 
-      // প্রদানকারীর এন্ট্রি লিখা (Negative Amount যাতে ওই ব্যক্তির তহবিল থেকে মাইনাস হয়)
-      targetSheet.getRange(rowFrom, 1).setValue(slFrom);
-      targetSheet.getRange(rowFrom, 2).setValue(dateStr);
-      targetSheet.getRange(rowFrom, 3).setValue("হস্তান্তর: " + to + "-কে প্রদান" + (note && note !== "তহবিল হস্তান্তর" ? " (" + note + ")" : ""));
-      try { 
-        targetSheet.getRange(rowFrom, 4).setValue("Cash"); 
-      } catch(eM1) {
-        try { targetSheet.getRange(rowFrom, 4).clearDataValidations().setValue("Cash"); } catch(eM2) {}
-      }
-      try { 
-        targetSheet.getRange(rowFrom, 5).setValue(from); 
-      } catch(eR1) {
-        try { targetSheet.getRange(rowFrom, 5).clearDataValidations().setValue(from); } catch(eR2) {}
-      }
-      targetSheet.getRange(rowFrom, 6).setValue(-amt);
+      targetSheet.getRange(targetRow, 1).setValue(nextSL);
+      targetSheet.getRange(targetRow, 2).setValue(dateStr);
+      
+      // Col C: দাতার ঘরে প্রদানকারীর নাম + (Transfer)
+      targetSheet.getRange(targetRow, 3).setValue(from + " (Transfer)");
 
-      // দ্বিতীয় রো (গ্রহণকারীর জন্য)
-      var rowTo = rowFrom + 1;
-      var slTo = slFrom + 1;
-
-      // গ্রহণকারীর এন্ট্রি লিখা (Positive Amount যাতে ওই ব্যক্তির তহবিলে প্লাস হয়)
-      targetSheet.getRange(rowTo, 1).setValue(slTo);
-      targetSheet.getRange(rowTo, 2).setValue(dateStr);
-      targetSheet.getRange(rowTo, 3).setValue("হস্তান্তর: " + from + " থেকে গ্রহণ" + (note && note !== "তহবিল হস্তান্তর" ? " (" + note + ")" : ""));
+      // Col D: পেমেন্ট মাধ্যম
       try { 
-        targetSheet.getRange(rowTo, 4).setValue("Cash"); 
-      } catch(eM3) {
-        try { targetSheet.getRange(rowTo, 4).clearDataValidations().setValue("Cash"); } catch(eM4) {}
+        targetSheet.getRange(targetRow, 4).setValue(methodVal); 
+      } catch(eM) {
+        try { targetSheet.getRange(targetRow, 4).clearDataValidations().setValue(methodVal); } catch(eM2) {}
       }
-      try { 
-        targetSheet.getRange(rowTo, 5).setValue(to); 
-      } catch(eR3) {
-        try { targetSheet.getRange(rowTo, 5).clearDataValidations().setValue(to); } catch(eR4) {}
-      }
-      targetSheet.getRange(rowTo, 6).setValue(amt);
 
-      // ২. পৃথক 'Transfers' লগ শিটেও সুন্দর রেকর্ড রাখা
-      var transferSheet = ss.getSheetByName("Transfers");
-      if (!transferSheet) {
-        transferSheet = ss.insertSheet("Transfers");
-        transferSheet.appendRow(["SL", "তারিখ", "প্রদানকারী (From)", "গ্রহণকারী (To)", "টাকার পরিমাণ (Amount ৳)", "বিবরণ / নোট"]);
-        transferSheet.getRange(1, 1, 1, 6).setFontWeight("bold").setBackground("#dcfce7");
+      // Col E: রিসিভারের ঘরে গ্রহণকারীর নাম
+      try { 
+        targetSheet.getRange(targetRow, 5).setValue(to); 
+      } catch(eR) {
+        try { targetSheet.getRange(targetRow, 5).clearDataValidations().setValue(to); } catch(eR2) {}
       }
-      var nextTransSL = Math.max(1, transferSheet.getLastRow());
-      transferSheet.appendRow([
-        nextTransSL,
-        dateStr,
-        from,
-        to,
-        amt,
-        note
-      ]);
+
+      // Col F: টাকার পরিমাণ
+      targetSheet.getRange(targetRow, 6).setValue(amt);
 
       clearScriptCache();
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        message: from + " থেকে " + to + "-কে ৳" + amt + " সফলভাবে স্থানান্তর ও শিটে সমন্বয় করা হয়েছে!"
+        message: from + " থেকে " + to + "-কে ৳" + amt + " (" + methodVal + ") স্থানান্তর সফলভাবে শিটে যুক্ত হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 

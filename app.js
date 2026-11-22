@@ -566,7 +566,8 @@ function setupEvents() {
     const from = document.getElementById('transferFrom')?.value;
     const to = document.getElementById('transferTo')?.value;
     const amount = parseFloat(document.getElementById('transferAmount')?.value) || 0;
-    const note = document.getElementById('transferNote')?.value.trim() || 'তহবিল হস্তান্তর';
+    const method = document.getElementById('transferMethod')?.value || 'Cash';
+    const note = document.getElementById('transferNote')?.value.trim();
 
     if (from === to) {
       showToast('প্রদানকারী ও গ্রহণকারী একই ব্যক্তি হতে পারবে না!', true);
@@ -598,36 +599,25 @@ function setupEvents() {
       receiver.balance = receiver.received - (Number(receiver.expense) || 0);
     }
 
-    // ২. জমার তালিকায় ২টি ট্রান্সফার এন্ট্রি (প্রদানকারীর থেকে মাইনাস, গ্রহণকারীর নামে প্লাস)
+    // ২. জমার তালিকায় ১টি পরিষ্কার এন্ট্রি (দাতার ঘরে: Name (Transfer), রিসিভার: To, মেথড: Method)
     const maxExistingId = currentData.deposits.reduce((max, d) => {
       const num = Number(d.id);
       return (!isNaN(num) && num < 100000 && num > max) ? num : max;
     }, 0);
 
-    const fromEntry = {
+    const transferEntryInDeposits = {
       id: maxExistingId + 1,
       date: today,
-      donor: `হস্তান্তর: ${to}-কে প্রদান` + (note && note !== 'তহবিল হস্তান্তর' ? ` (${note})` : ''),
-      receiver: from,
-      method: 'Cash',
-      amount: -amount,
-      isTransfer: true
-    };
-
-    const toEntry = {
-      id: maxExistingId + 2,
-      date: today,
-      donor: `হস্তান্তর: ${from} থেকে গ্রহণ` + (note && note !== 'তহবিল হস্তান্তর' ? ` (${note})` : ''),
+      donor: `${from} (Transfer)`,
       receiver: to,
-      method: 'Cash',
+      method: method,
       amount: amount,
       isTransfer: true
     };
 
-    currentData.deposits.unshift(toEntry);
-    currentData.deposits.unshift(fromEntry);
+    currentData.deposits.unshift(transferEntryInDeposits);
 
-    // ৩. ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (সংরক্ষণ)
+    // ৩. ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (মডালের হিস্ট্রি লিস্টের জন্য)
     if (!currentData.transfers) currentData.transfers = [];
     const transferEntry = {
       id: Date.now(),
@@ -635,7 +625,8 @@ function setupEvents() {
       from,
       to,
       amount,
-      note
+      method,
+      note: note || 'তহবিল হস্তান্তর'
     };
     currentData.transfers.unshift(transferEntry);
 
@@ -650,12 +641,13 @@ function setupEvents() {
         from,
         to,
         amount,
+        method,
         note,
         date: today
       });
 
       if (res && res.status === 'success') {
-        showToast(`✓ সফল হয়েছে! ${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর গুগল শিটে সংরক্ষিত হয়েছে!`);
+        showToast(`✓ সফল হয়েছে! ${from} থেকে ${to}-কে ৳${amount.toLocaleString()} (${method}) হস্তান্তর গুগল শিটে যুক্ত হয়েছে!`);
       }
     } catch (err) {
       console.warn('Transfer error:', err);
