@@ -100,7 +100,7 @@ function doGet(e) {
   try {
     var tabParam = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : "";
     var cacheKey = "manobota_cache_" + (tabParam ? encodeURIComponent(tabParam) : "default");
-    var forceNoCache = (e && e.parameter && (e.parameter.nocache === "1" || e.parameter._fresh === "1"));
+    var forceNoCache = (e && e.parameter && (e.parameter.nocache === "1" || e.parameter._fresh === "1" || e.parameter._t || e.parameter.t));
     
     // গুগল ইন-মেমোরি ক্যাশ চেক: যদি থাকে তবে নিমেষে ০.২–০.৩ সেকেন্ডে ডাটা রিটার্ন হবে!
     if (!forceNoCache) {
@@ -206,8 +206,8 @@ function doGet(e) {
         formattedDate = String(dateVal).trim();
       }
 
-      // যদি দাতার নাম থাকে এবং টাকা থাকে তবেই জমা হিসেবে গ্রহণ
-      if (donor && donor !== "Total" && donor !== "মোট" && donor !== "মোটঃ" && amount > 0) {
+      // যদি দাতার নাম থাকে তবেই জমা হিসেবে গ্রহণ (টাকা না থাকলে ০ হিসেবে আসবে যাতে ওয়েবসাইটে দৃশ্যমান হয় ও এডিট করা যায়)
+      if (donor && donor !== "Total" && donor !== "মোট" && donor !== "মোটঃ") {
         result.deposits.push({
           id: cleanNumber(sl) || (result.deposits.length + 1),
           date: formattedDate,
@@ -237,8 +237,8 @@ function doGet(e) {
         formattedExpDate = String(expDateVal).trim();
       }
       
-      // যদি খরচের বিবরণ থাকে এবং টাকা ০ এর বেশি হয়
-      if ((description || spender) && costAmount > 0) {
+      // যদি খরচের বিবরণ থাকে তবে গ্রহণ
+      if (description && description !== "Total" && description !== "মোট" && description !== "মোটঃ") {
         result.expenses.push({
           id: cleanNumber(expSL) || (result.expenses.length + 1),
           date: formattedExpDate,
@@ -564,26 +564,76 @@ function doPost(e) {
     if (body.action === "editDeposit") {
       var slToFind = cleanNumber(body.id || body.sl);
       var editRow = -1;
-      for (var r = 3; r < data.length; r++) {
-        if (cleanNumber(data[r][0]) === slToFind) {
-          editRow = r + 1;
-          break;
+
+      // ১. ক্রমিক নম্বর (SL) দিয়ে Col A তে খোঁজা
+      if (slToFind > 0) {
+        for (var r = 3; r < data.length; r++) {
+          if (cleanNumber(data[r][0]) === slToFind) {
+            editRow = r + 1;
+            break;
+          }
         }
       }
+
+      // ২. ফলব্যাক: পুরানো দাতার নাম অথবা বর্তমান নাম দিয়ে খোঁজা
+      if (editRow === -1 && (body.oldDonor || body.donor)) {
+        var matchDonor = String(body.oldDonor || body.donor).trim().toLowerCase();
+        for (var r = 3; r < data.length; r++) {
+          var rowDonor = String(data[r][2] || "").trim().toLowerCase();
+          if (rowDonor && rowDonor === matchDonor) {
+            editRow = r + 1;
+            break;
+          }
+        }
+      }
+
+      // ৩. ফলব্যাক: স্বাভাবিক রো ইনডেক্স চেক (Header 3 rows, so row = sl + 3)
+      if (editRow === -1 && slToFind > 0 && (slToFind + 3) <= data.length) {
+        var candRow = slToFind + 3;
+        if (data[candRow - 1] && (data[candRow - 1][2] || cleanNumber(data[candRow - 1][5]) > 0)) {
+          editRow = candRow;
+        }
+      }
+
       if (editRow !== -1) {
-        if (body.donor !== undefined) sheet.getRange(editRow, 3).setValue(body.donor);
+        // Col A: SL নিশ্চিত করা (যদি খালি থাকে)
+        if (!cleanNumber(sheet.getRange(editRow, 1).getValue()) && slToFind > 0) {
+          sheet.getRange(editRow, 1).setValue(slToFind);
+        }
+        // Col B: Date
+        if (body.date) {
+          sheet.getRange(editRow, 2).setValue(body.date);
+        }
+        // Col C: Donor Name
+        if (body.donor !== undefined) {
+          sheet.getRange(editRow, 3).setValue(body.donor);
+        }
+        // Col D: Payment Method
         if (body.method !== undefined) {
           var mVal = normalizeMethod(body.method);
-          try { sheet.getRange(editRow, 4).setValue(mVal); } catch(e) {
-            try { sheet.getRange(editRow, 4).clearDataValidations().setValue(mVal); } catch(e2) {}
+          try { 
+            sheet.getRange(editRow, 4).setValue(mVal); 
+          } catch(e) {
+            try { 
+              sheet.getRange(editRow, 4).clearDataValidations().setValue(mVal); 
+            } catch(e2) {}
           }
         }
+        // Col E: Receiver
         if (body.receiver !== undefined) {
-          try { sheet.getRange(editRow, 5).setValue(body.receiver); } catch(e) {
-            try { sheet.getRange(editRow, 5).clearDataValidations().setValue(body.receiver); } catch(e3) {}
+          var rVal = String(body.receiver).trim();
+          try { 
+            sheet.getRange(editRow, 5).setValue(rVal); 
+          } catch(e) {
+            try { 
+              sheet.getRange(editRow, 5).clearDataValidations().setValue(rVal); 
+            } catch(e3) {}
           }
         }
-        if (body.amount !== undefined) sheet.getRange(editRow, 6).setValue(cleanNumber(body.amount));
+        // Col F: Amount (টাকা ১০০% নিশ্চিতভাবে সেভ হবে)
+        if (body.amount !== undefined) {
+          sheet.getRange(editRow, 6).setValue(cleanNumber(body.amount));
+        }
 
         clearScriptCache();
 
@@ -594,7 +644,7 @@ function doPost(e) {
       }
       return ContentService.createTextOutput(JSON.stringify({
         status: "error",
-        message: "সংশ্লিষ্ট ক্রমিক (SL " + slToFind + ") খুঁজে পাওয়া যায়নি!"
+        message: "সংশ্লিষ্ট জমা ক্রমিক (SL " + slToFind + ") খুঁজে পাওয়া যায়নি!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -602,23 +652,72 @@ function doPost(e) {
     if (body.action === "editExpense") {
       var expSlToFind = cleanNumber(body.id || body.sl);
       var editExpRow = -1;
-      for (var r = 3; r < data.length; r++) {
-        if (cleanNumber(data[r][7]) === expSlToFind) {
-          editExpRow = r + 1;
-          break;
-        }
-      }
-      if (editExpRow !== -1) {
-        if (body.date) sheet.getRange(editExpRow, 9).setValue(body.date);
-        if (body.spender) {
-          try { sheet.getRange(editExpRow, 10).setValue(body.spender); } catch(e) {
-            try { sheet.getRange(editExpRow, 10).clearDataValidations().setValue(body.spender); } catch(e4) {}
+
+      // ১. ক্রমিক নম্বর (SL) দিয়ে Col H তে খোঁজা
+      if (expSlToFind > 0) {
+        for (var r = 3; r < data.length; r++) {
+          if (cleanNumber(data[r][7]) === expSlToFind) {
+            editExpRow = r + 1;
+            break;
           }
         }
-        if (body.description) sheet.getRange(editExpRow, 11).setValue(body.description);
-        if (body.perKg !== undefined) sheet.getRange(editExpRow, 12).setValue(cleanNumber(body.perKg));
-        if (body.kgBox !== undefined) sheet.getRange(editExpRow, 13).setValue(cleanNumber(body.kgBox));
-        if (body.amount !== undefined) sheet.getRange(editExpRow, 14).setValue(cleanNumber(body.amount));
+      }
+
+      // ২. ফলব্যাক: পুরানো খরচের বিবরণ দিয়ে খোঁজা
+      if (editExpRow === -1 && (body.oldDesc || body.description)) {
+        var matchDesc = String(body.oldDesc || body.description).trim().toLowerCase();
+        for (var r = 3; r < data.length; r++) {
+          var rowDesc = String(data[r][10] || "").trim().toLowerCase();
+          if (rowDesc && rowDesc === matchDesc) {
+            editExpRow = r + 1;
+            break;
+          }
+        }
+      }
+
+      // ৩. ফলব্যাক: স্বাভাবিক রো ইনডেক্স চেক
+      if (editExpRow === -1 && expSlToFind > 0 && (expSlToFind + 3) <= data.length) {
+        var candExpRow = expSlToFind + 3;
+        if (data[candExpRow - 1] && (data[candExpRow - 1][10] || cleanNumber(data[candExpRow - 1][13]) > 0)) {
+          editExpRow = candExpRow;
+        }
+      }
+
+      if (editExpRow !== -1) {
+        // Col H: SL নিশ্চিত করা
+        if (!cleanNumber(sheet.getRange(editExpRow, 8).getValue()) && expSlToFind > 0) {
+          sheet.getRange(editExpRow, 8).setValue(expSlToFind);
+        }
+        // Col I: Date
+        if (body.date) {
+          sheet.getRange(editExpRow, 9).setValue(body.date);
+        }
+        // Col J: Spender
+        if (body.spender) {
+          try { 
+            sheet.getRange(editExpRow, 10).setValue(body.spender); 
+          } catch(e) {
+            try { 
+              sheet.getRange(editExpRow, 10).clearDataValidations().setValue(body.spender); 
+            } catch(e4) {}
+          }
+        }
+        // Col K: Description
+        if (body.description) {
+          sheet.getRange(editExpRow, 11).setValue(body.description);
+        }
+        // Col L: Per kg
+        if (body.perKg !== undefined) {
+          sheet.getRange(editExpRow, 12).setValue(cleanNumber(body.perKg));
+        }
+        // Col M: KG/Box
+        if (body.kgBox !== undefined) {
+          sheet.getRange(editExpRow, 13).setValue(cleanNumber(body.kgBox));
+        }
+        // Col N: Amount
+        if (body.amount !== undefined) {
+          sheet.getRange(editExpRow, 14).setValue(cleanNumber(body.amount));
+        }
 
         clearScriptCache();
 

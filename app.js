@@ -446,8 +446,15 @@ function setupEvents() {
       lucide.createIcons();
     }
 
+    // পরবর্তী ক্রমিক সিরিয়াল আইডি নির্ধারণ
+    const maxExistingExpId = currentData.expenses.reduce((max, e) => {
+      const num = Number(e.id);
+      return (!isNaN(num) && num < 100000 && num > max) ? num : max;
+    }, 0);
+    const nextExpSerialId = maxExistingExpId > 0 ? (maxExistingExpId + 1) : (currentData.expenses.length + 1);
+
     const newExp = {
-      id: Date.now(),
+      id: nextExpSerialId,
       date,
       spender,
       description,
@@ -661,8 +668,10 @@ function setupEvents() {
   });
 
   // Admin Feature 3: এডিট জমা সাবমিট
-  document.getElementById('editDepositForm')?.addEventListener('submit', (e) => {
+  document.getElementById('editDepositForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtn = btn ? btn.innerHTML : 'আপডেট করুন';
     const id = Number(document.getElementById('editDepositId')?.value);
     const donor = document.getElementById('editDonorName')?.value.trim();
     const receiver = document.getElementById('editDepositReceiver')?.value || 'Rejaul';
@@ -670,10 +679,21 @@ function setupEvents() {
     const method = formatMethodForSheet(rawMethod);
     const amount = parseFloat(document.getElementById('editDepositAmount')?.value) || 0;
 
-    const item = currentData.deposits.find(d => d.id === id);
+    const item = currentData.deposits.find(d => String(d.id) === String(id));
     if (item) {
+      const oldDonor = item.donor;
+      const oldReceiver = item.receiver;
+      const oldAmount = item.amount;
+      const itemDate = item.date || new Date().toISOString().split('T')[0];
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>সংরক্ষণ হচ্ছে...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
       // পুরানো রিসিভার থেকে টাকা বিয়োগ করে নতুন রিসিভারে সমন্বয়
-      updateReceiver(item.receiver, -item.amount, 0);
+      updateReceiver(oldReceiver, -oldAmount, 0);
       item.donor = donor;
       item.receiver = receiver;
       item.method = method;
@@ -682,24 +702,41 @@ function setupEvents() {
 
       render();
       saveLocal();
-      closeModal('editDepositModal');
-      showToast('জমা এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
 
-      postToSheet({
-        action: 'editDeposit',
-        pin: getAdminPin(),
-        id,
-        donor,
-        receiver,
-        method,
-        amount
-      });
+      try {
+        const res = await postToSheet({
+          action: 'editDeposit',
+          pin: getAdminPin(),
+          id,
+          donor,
+          receiver,
+          method,
+          amount,
+          oldDonor,
+          date: itemDate
+        });
+
+        if (res && res.status === 'success') {
+          showToast('✓ গুগল শিটে জমা এন্ট্রি সফলভাবে আপডেট হয়েছে!');
+        }
+      } catch (err) {
+        console.warn('Edit sync error:', err);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalBtn;
+          if (window.lucide) lucide.createIcons();
+        }
+        closeModal('editDepositModal');
+      }
     }
   });
 
   // Admin Feature 3: এডিট খরচ সাবমিট
-  document.getElementById('editExpenseForm')?.addEventListener('submit', (e) => {
+  document.getElementById('editExpenseForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalBtn = btn ? btn.innerHTML : 'আপডেট করুন';
     const id = Number(document.getElementById('editExpenseId')?.value);
     const date = document.getElementById('editExpenseDate')?.value;
     const spender = document.getElementById('editExpenseSpender')?.value || 'Rejaul';
@@ -708,9 +745,19 @@ function setupEvents() {
     const kgBox = parseFloat(document.getElementById('editExpenseKgBox')?.value) || 0;
     const amount = parseFloat(document.getElementById('editExpenseAmount')?.value) || 0;
 
-    const item = currentData.expenses.find(e => e.id === id);
+    const item = currentData.expenses.find(e => String(e.id) === String(id));
     if (item) {
-      updateReceiver(item.spender, 0, -item.amount);
+      const oldSpender = item.spender;
+      const oldDesc = item.description;
+      const oldAmount = item.amount;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>সংরক্ষণ হচ্ছে...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      updateReceiver(oldSpender, 0, -oldAmount);
       item.date = date;
       item.spender = spender;
       item.description = description;
@@ -721,20 +768,35 @@ function setupEvents() {
 
       render();
       saveLocal();
-      closeModal('editExpenseModal');
-      showToast('খরচ এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
 
-      postToSheet({
-        action: 'editExpense',
-        pin: getAdminPin(),
-        id,
-        date,
-        spender,
-        description,
-        perKg,
-        kgBox,
-        amount
-      });
+      try {
+        const res = await postToSheet({
+          action: 'editExpense',
+          pin: getAdminPin(),
+          id,
+          date,
+          spender,
+          description,
+          perKg,
+          kgBox,
+          amount,
+          oldSpender,
+          oldDesc
+        });
+
+        if (res && res.status === 'success') {
+          showToast('✓ গুগল শিটে খরচ এন্ট্রি সফলভাবে আপডেট হয়েছে!');
+        }
+      } catch (err) {
+        console.warn('Edit expense sync error:', err);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalBtn;
+          if (window.lucide) lucide.createIcons();
+        }
+        closeModal('editExpenseModal');
+      }
     }
   });
 }
@@ -1313,7 +1375,7 @@ let currentReceiptDonor = '';
 
 // User Feature 2: অনলাইন মানি রিসিট দেখা
 function viewReceipt(depositId) {
-  const item = currentData.deposits.find(d => d.id === depositId);
+  const item = currentData.deposits.find(d => String(d.id) === String(depositId));
   if (!item) return;
 
   currentReceiptId = depositId;
@@ -1859,7 +1921,7 @@ function exportToExcelCSV() {
 
 // Admin Feature 3: এডিট জমা মডাল ওপেন
 function openEditDeposit(id) {
-  const item = currentData.deposits.find(d => d.id === id);
+  const item = currentData.deposits.find(d => String(d.id) === String(id));
   if (!item) return;
 
   document.getElementById('editDepositId').value = item.id;
@@ -1873,7 +1935,7 @@ function openEditDeposit(id) {
 
 // Admin Feature 3: এডিট খরচ মডাল ওপেন
 function openEditExpense(id) {
-  const item = currentData.expenses.find(e => e.id === id);
+  const item = currentData.expenses.find(e => String(e.id) === String(id));
   if (!item) return;
 
   document.getElementById('editExpenseId').value = item.id;
@@ -2098,7 +2160,13 @@ async function fetchData(url, isSilent = false) {
 // শিটে পোস্ট (গুগল শিট ডাটাবেজে ডাটা পাঠানো)
 async function postToSheet(payload) {
   const url = getActiveApiUrl();
-  if (!url) return;
+  if (!url) return null;
+
+  if (!payload.tab) {
+    const activeTab = getActiveTab() || (currentData && currentData.tabName);
+    if (activeTab) payload.tab = activeTab;
+  }
+
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -2110,8 +2178,10 @@ async function postToSheet(payload) {
       console.warn('Google Sheet response error:', result.message);
       showToast('⚠️ গুগল শিট সিঙ্ক সমস্যা: ' + (result.message || 'ত্রুটি'));
     }
+    return result;
   } catch (e) {
     console.warn('Post error:', e);
+    return null;
   }
 }
 
