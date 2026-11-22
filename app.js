@@ -1914,3 +1914,21 @@ window.shareCurrentReceipt = shareCurrentReceipt;
 window.shareToWhatsApp = shareToWhatsApp;
 window.downloadDataJson = downloadDataJson;
 window.copyToClipboard = copyToClipboard;
+
+// ডোনেশন মডালে ব্যাংক একাউন্ট টগল (Hide/Show)
+function toggleBankDetails() {
+  const container = document.getElementById('bankDetailsContainer');
+  const icon = document.getElementById('bankToggleIcon');
+  if (container) {
+    const isHidden = container.classList.contains('hidden');
+    if (isHidden) {
+      container.classList.remove('hidden');
+      if (icon) icon.style.transform = 'rotate(180deg)';
+    } else {
+      container.classList.add('hidden');
+      if (icon) icon.style.transform = 'rotate(0deg)';
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+}
+window.toggleBankDetails = toggleBankDetails;
