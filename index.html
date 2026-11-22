@@ -492,64 +492,69 @@
       <!-- Zoomed Bank Card Display -->
       <div class="py-4 space-y-3.5">
         
-        <!-- Premium Digital Bank Card (All-in-One: Photo + Bank Info + Account Number) -->
-        <div class="bg-gradient-to-br from-emerald-950/90 via-slate-900 to-teal-950/90 border-2 border-emerald-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 relative overflow-hidden">
+        <!-- Premium Digital Bank Card (Clean Sequential Order) -->
+        <div class="bg-gradient-to-br from-emerald-950/90 via-slate-900 to-teal-950/90 border-2 border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 relative overflow-hidden">
           
           <!-- Watermark Bank Icon -->
-          <i data-lucide="landmark" class="w-28 h-28 absolute -right-4 -bottom-4 text-emerald-500/5 pointer-events-none"></i>
+          <i data-lucide="landmark" class="w-24 h-24 absolute -right-3 -bottom-3 text-emerald-500/5 pointer-events-none"></i>
 
-          <!-- Top Row: Bank Info on Left, Account Owner Photo & Verified Badge on Right -->
-          <div class="flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+          <!-- ১. ব্যাংকের নাম -->
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+            <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0 shadow-inner">
                 <i data-lucide="landmark" class="w-5 h-5"></i>
               </div>
-              <div class="min-w-0">
-                <div class="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">Bank Name</div>
-                <div class="text-sm sm:text-base font-extrabold text-white truncate">Eastern Bank PLC.</div>
+              <div>
+                <div class="text-base sm:text-lg font-black text-white">Eastern Bank PLC.</div>
+                <div class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Bank Account</div>
               </div>
             </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-sm shrink-0">
+              Personal Account
+            </span>
+          </div>
 
-            <!-- Account Owner Profile Badge -->
-            <div class="flex items-center gap-2 bg-slate-950/80 border border-emerald-500/30 py-1 px-2.5 rounded-2xl shadow-sm shrink-0">
-              <img src="rejaul.jpeg" alt="Rejaul Karim" class="w-8 h-8 rounded-xl object-cover ring-2 ring-emerald-400 shadow shrink-0" onerror="this.classList.add('hidden');">
-              <div class="text-right leading-tight">
-                <div class="text-xs font-bold text-white">Rejaul Karim</div>
-                <div class="text-[9px] text-emerald-300 font-medium flex items-center justify-end gap-0.5">
-                  <i data-lucide="check-circle-2" class="w-2.5 h-2.5 text-emerald-400"></i>
-                  <span>একাউন্ট মালিক</span>
-                </div>
+          <!-- ২. নাম ও ছবি (একাউন্ট মালিক) -->
+          <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-800/80">
+            <div class="flex items-center gap-3">
+              <img src="rejaul.jpeg" alt="Rejaul Karim" class="w-11 h-11 rounded-xl object-cover ring-2 ring-emerald-400 shadow-md shrink-0" onerror="this.classList.add('hidden');">
+              <div>
+                <div class="text-xs text-slate-400 font-medium">নাম (Account Name):</div>
+                <div class="text-sm sm:text-base font-extrabold text-white">Rejaul Karim</div>
+                <div class="text-[11px] text-slate-300 font-mono">01517-824188</div>
               </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="tel:01517824188" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
+                <i data-lucide="phone" class="w-4 h-4"></i>
+              </a>
+              <a href="https://wa.me/8801517824188?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ পাঠান">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
+              </a>
             </div>
           </div>
 
-          <!-- Zoomed Account Number with One-Tap Copy -->
-          <div class="space-y-1.5">
+          <!-- ৩. হিসাব নং (জুমড ও বড় + কপি বাটন) -->
+          <div class="space-y-1.5 py-1">
             <div class="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
-              <span>হিসাব নম্বর (Account Number):</span>
+              <span>হিসাব নং (Account Number):</span>
               <span class="text-emerald-400 text-[10px] font-mono">ট্যাপ করে কপি করুন</span>
             </div>
-            <div class="bg-black/60 border border-emerald-500/40 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 shadow-inner">
+            <div class="bg-black/60 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between gap-2 shadow-inner">
               <div class="font-mono text-xl sm:text-2xl font-black text-emerald-400 tracking-wider select-all">
                 1051260048732
               </div>
-              <button onclick="copyToClipboard('1051260048732', this)" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-transform active:scale-95 shadow-md shadow-emerald-500/20 cursor-pointer" title="হিসাব নম্বর কপি করুন">
+              <button onclick="copyToClipboard('1051260048732', this)" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-transform active:scale-95 shadow-md shadow-emerald-500/20 cursor-pointer" title="হিসাব নম্বর কপি করুন">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 <span>কপি</span>
               </button>
             </div>
           </div>
 
-          <!-- Branch & Contact Details Grid -->
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80 text-xs">
-            <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
-              <div class="text-slate-400 text-[10px]">শাখা (Branch):</div>
-              <div class="text-emerald-300 font-bold text-xs sm:text-sm truncate">Sonargaon Road, Dhaka</div>
-            </div>
-            <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
-              <div class="text-slate-400 text-[10px]">যোগাযোগ (Call/WhatsApp):</div>
-              <div class="text-white font-mono font-bold text-xs sm:text-sm truncate">01517-824188</div>
-            </div>
+          <!-- ৪. শাখা -->
+          <div class="flex items-center justify-between text-xs sm:text-sm pt-2 border-t border-slate-800/80">
+            <span class="text-slate-400">শাখা:</span>
+            <strong class="text-emerald-300 font-semibold text-sm">Sonargaon Road, Dhaka</strong>
           </div>
 
         </div>
