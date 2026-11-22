@@ -788,6 +788,7 @@ function updateAdminUI() {
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
   const donateInfoBtn = document.getElementById('donateInfoBtn');
+  const adminTabSelectorWrapper = document.getElementById('adminTabSelectorWrapper');
 
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
@@ -796,6 +797,11 @@ function updateAdminUI() {
     if (donateInfoBtn) {
       donateInfoBtn.classList.add('hidden');
       donateInfoBtn.style.display = 'none';
+    }
+    // হেডারের মাঝের খালি জায়গায় চলতি উদ্যোগ সিলেক্টর দৃশ্যমান হবে
+    if (adminTabSelectorWrapper) {
+      adminTabSelectorWrapper.classList.remove('hidden');
+      adminTabSelectorWrapper.classList.add('flex');
     }
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) {
@@ -812,6 +818,11 @@ function updateAdminUI() {
     if (donateInfoBtn) {
       donateInfoBtn.classList.remove('hidden');
       donateInfoBtn.style.display = '';
+    }
+    // সাধারণ ইউজার মোডে উদ্যোগ সিলেক্টর লুকানো থাকবে
+    if (adminTabSelectorWrapper) {
+      adminTabSelectorWrapper.classList.add('hidden');
+      adminTabSelectorWrapper.classList.remove('flex');
     }
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) {

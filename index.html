@@ -61,16 +61,22 @@
         </div>
       </div>
 
+      <!-- Header Center: Admin Initiative/Tab Quick Switcher (Fills the gap in Admin Mode) -->
+      <div id="adminTabSelectorWrapper" class="hidden items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-800/90 border border-amber-500/30 shadow-md text-xs">
+        <div class="flex items-center gap-1.5 text-amber-300 font-bold">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden sm:inline">চলতি উদ্যোগ:</span>
+        </div>
+        <select id="adminTabSelect" class="bg-slate-950 border border-slate-700 text-white font-bold text-xs rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer">
+          <option value="">মূল শিট (ডিফল্ট)</option>
+        </select>
+        <span class="text-[10px] text-emerald-400 font-semibold hidden md:flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>লাইভ
+        </span>
+      </div>
+
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        
-        <!-- Initiative Tab Switcher Dropdown (উদ্যোগ নির্বাচন) -->
-        <div id="initiativeSelectorWrapper" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800/80 border border-slate-700/80 text-xs">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-teal-400"></i>
-          <select id="initiativeSelect" class="bg-transparent text-white font-semibold text-xs focus:outline-none cursor-pointer">
-            <option value="">মূল উদ্যোগ (Sheet1)</option>
-          </select>
-        </div>
 
         <!-- User Feature 1: অনুদান পাঠান / আমাদের সাথে শরিক হোন বাটন -->
         <button id="donateInfoBtn" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all group border border-emerald-500/30" title="আমাদের সাথে শরিক হতে চাইলে এখানে ক্লিক করুন">
@@ -98,17 +104,6 @@
       <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold">
         <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
         <span>এডমিন প্যানেল সক্রিয়</span>
-      </div>
-
-      <!-- Admin Initiative/Tab Quick Switcher -->
-      <div id="adminTabSelectorWrapper" class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900 border border-amber-500/30 text-xs">
-        <div class="flex items-center gap-1.5 text-amber-300 font-bold">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>চলতি উদ্যোগ (শিট ট্যাব):</span>
-        </div>
-        <select id="adminTabSelect" class="bg-slate-950 border border-slate-700 text-white font-bold text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer">
-          <option value="">মূল শিট (ডিফল্ট)</option>
-        </select>
       </div>
 
       <!-- All Admin Controls -->
