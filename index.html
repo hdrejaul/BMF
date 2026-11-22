@@ -21,32 +21,35 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
-  <!-- Public Announcement / News Ticker Banner -->
-  <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-4 text-xs text-emerald-300 flex items-center justify-between gap-3 shadow-inner">
-    <div class="max-w-6xl mx-auto w-full flex items-center gap-3">
-      <!-- News Heading Badge -->
-      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 border border-emerald-500/30 shadow-sm">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        <i data-lucide="megaphone" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span class="tracking-wide">সর্বশেষ ঘোষণা</span>
-      </div>
+  <!-- Top Fixed Sticky Header & Admin Features Wrapper (Permanently locked on scroll) -->
+  <div id="topStickyWrapper" class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md shadow-lg transition-all">
 
-      <!-- Marquee Ticker (Alternate: এক পাশ থেকে অন্য পাশে দুলবে, স্ক্রিনের বাইরে যাবে না) -->
-      <div class="flex-1 overflow-hidden relative">
-        <marquee behavior="alternate" direction="left" scrollamount="1" scrolldelay="25" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
-          <span id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-xs sm:text-sm py-0.5">📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।</span>
-        </marquee>
-      </div>
+    <!-- Public Announcement / News Ticker Banner -->
+    <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-4 text-xs text-emerald-300 flex items-center justify-between gap-3 shadow-inner">
+      <div class="max-w-6xl mx-auto w-full flex items-center gap-3">
+        <!-- News Heading Badge -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 border border-emerald-500/30 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <i data-lucide="megaphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="tracking-wide">সর্বশেষ ঘোষণা</span>
+        </div>
 
-      <!-- Quick Edit Button (Admin Only) -->
-      <button id="adminEditNoticeQuickBtn" class="hidden text-[11px] text-amber-400 hover:text-amber-300 underline shrink-0 font-semibold pl-2 border-l border-slate-800">
-        নোটিশ পরিবর্তন
-      </button>
+        <!-- Marquee Ticker (Alternate: এক পাশ থেকে অন্য পাশে দুলবে, স্ক্রিনের বাইরে যাবে না) -->
+        <div class="flex-1 overflow-hidden relative">
+          <marquee behavior="alternate" direction="left" scrollamount="1" scrolldelay="25" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
+            <span id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-xs sm:text-sm py-0.5">📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।</span>
+          </marquee>
+        </div>
+
+        <!-- Quick Edit Button (Admin Only) -->
+        <button id="adminEditNoticeQuickBtn" class="hidden text-[11px] text-amber-400 hover:text-amber-300 underline shrink-0 font-semibold pl-2 border-l border-slate-800">
+          নোটিশ পরিবর্তন
+        </button>
+      </div>
     </div>
-  </div>
 
-  <!-- Header -->
-  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-30">
+    <!-- Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 flex-wrap">
       
       <!-- Organization Title (Clickable Logo for Secret Admin Access) -->
@@ -157,6 +160,8 @@
 
     </div>
   </div>
+
+  </div> <!-- /#topStickyWrapper (Sticky Header, Notice & Admin Bar) -->
 
   <!-- Main Container -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
@@ -1215,6 +1220,13 @@
       var hash = window.location.hash.toLowerCase();
       var href = window.location.href.toLowerCase();
       var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
+      
+      // এডমিন মোডে অনুদান বাটন হাইড রাখা
+      if (isCurrentlyAdmin) {
+        var dBtn = document.getElementById("donateInfoBtn");
+        if (dBtn) dBtn.style.display = "none";
+      }
+
       if (!isCurrentlyAdmin && (hash === "#admin" || href.indexOf("#admin") !== -1 || href.indexOf("?admin") !== -1 || href.indexOf("&admin") !== -1)) {
         openModal("loginModal");
       }

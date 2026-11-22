@@ -787,10 +787,16 @@ function updateAdminUI() {
   const adminBar = document.getElementById('adminBar');
   const privacyBadge = document.getElementById('donorPrivacyBadge');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
+  const donateInfoBtn = document.getElementById('donateInfoBtn');
 
   if (adminAuthBtn) adminAuthBtn.classList.remove('hidden');
 
   if (isAdmin) {
+    // এডমিন মোডে সাধারণ অনুদান আহ্বান বাটনটি লুকিয়ে রাখা হবে
+    if (donateInfoBtn) {
+      donateInfoBtn.classList.add('hidden');
+      donateInfoBtn.style.display = 'none';
+    }
     if (btnText) btnText.innerText = "লগআউট";
     if (adminBar) {
       adminBar.style.display = 'block';
@@ -802,6 +808,11 @@ function updateAdminUI() {
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
   } else {
+    // সাধারণ ইউজার মোডে অনুদান বাটন দৃশ্যমান থাকবে
+    if (donateInfoBtn) {
+      donateInfoBtn.classList.remove('hidden');
+      donateInfoBtn.style.display = '';
+    }
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) {
       adminBar.style.display = 'none';
