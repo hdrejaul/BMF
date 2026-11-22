@@ -412,7 +412,12 @@ function doPost(e) {
       for (var r = 3; r < data.length; r++) {
         var donor = data[r][2] ? String(data[r][2]).trim() : "";
         var amt = cleanNumber(data[r][5]);
+        // খালি রো অথবা পূর্ববর্তী অসম্পূর্ণ রো (যেখানে টাকার পরিমাণ ০ বা খালি)
         if (!donor && amt === 0) {
+          targetRow = r + 1;
+          break;
+        }
+        if (donor && amt === 0 && (donor === String(body.donor || "").trim() || donor.toLowerCase() === String(body.donor || "").trim().toLowerCase())) {
           targetRow = r + 1;
           break;
         }
@@ -425,9 +430,31 @@ function doPost(e) {
       sheet.getRange(targetRow, 1).setValue(nextSL);
       sheet.getRange(targetRow, 2).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
       sheet.getRange(targetRow, 3).setValue(body.donor || "অজ্ঞাত");
-      sheet.getRange(targetRow, 4).setValue(body.method || "Bkash");
-      sheet.getRange(targetRow, 5).setValue(body.receiver || "Rejaul");
+
+      // পেমেন্ট মাধ্যম লিখা (শিটের ড্রপডাউন ভ্যালিডেশন এরর প্রিভেনশন সহ)
+      var methodVal = normalizeMethod(body.method);
+      try {
+        sheet.getRange(targetRow, 4).setValue(methodVal);
+      } catch (errMethod) {
+        try {
+          sheet.getRange(targetRow, 4).clearDataValidations().setValue(methodVal);
+        } catch (e2) {}
+      }
+
+      // সংগ্রহক লিখা
+      var receiverVal = body.receiver || "Rejaul";
+      try {
+        sheet.getRange(targetRow, 5).setValue(receiverVal);
+      } catch (errRecv) {
+        try {
+          sheet.getRange(targetRow, 5).clearDataValidations().setValue(receiverVal);
+        } catch (e3) {}
+      }
+
+      // টাকার পরিমাণ লিখা (টাকা অবশ্যই ১০০% নিশ্চিতভাবে সেভ হবে)
       sheet.getRange(targetRow, 6).setValue(cleanNumber(body.amount));
+
+      clearScriptCache();
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
@@ -454,11 +481,22 @@ function doPost(e) {
       var nextExpSL = targetExpRow - 3;
       sheet.getRange(targetExpRow, 8).setValue(nextExpSL);
       sheet.getRange(targetExpRow, 9).setValue(body.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"));
-      sheet.getRange(targetExpRow, 10).setValue(body.spender || "Rejaul");
+      
+      var spenderVal = body.spender || "Rejaul";
+      try {
+        sheet.getRange(targetExpRow, 10).setValue(spenderVal);
+      } catch (errSpender) {
+        try {
+          sheet.getRange(targetExpRow, 10).clearDataValidations().setValue(spenderVal);
+        } catch (e4) {}
+      }
+
       sheet.getRange(targetExpRow, 11).setValue(body.description || "খরচ");
       sheet.getRange(targetExpRow, 12).setValue(cleanNumber(body.perKg));
       sheet.getRange(targetExpRow, 13).setValue(cleanNumber(body.kgBox));
       sheet.getRange(targetExpRow, 14).setValue(cleanNumber(body.amount));
+
+      clearScriptCache();
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
@@ -514,6 +552,79 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // ঙ) জমা এন্ট্রি আপডেট করা (Edit Deposit)
+    if (body.action === "editDeposit") {
+      var slToFind = cleanNumber(body.id || body.sl);
+      var editRow = -1;
+      for (var r = 3; r < data.length; r++) {
+        if (cleanNumber(data[r][0]) === slToFind) {
+          editRow = r + 1;
+          break;
+        }
+      }
+      if (editRow !== -1) {
+        if (body.donor !== undefined) sheet.getRange(editRow, 3).setValue(body.donor);
+        if (body.method !== undefined) {
+          var mVal = normalizeMethod(body.method);
+          try { sheet.getRange(editRow, 4).setValue(mVal); } catch(e) {
+            try { sheet.getRange(editRow, 4).clearDataValidations().setValue(mVal); } catch(e2) {}
+          }
+        }
+        if (body.receiver !== undefined) {
+          try { sheet.getRange(editRow, 5).setValue(body.receiver); } catch(e) {
+            try { sheet.getRange(editRow, 5).clearDataValidations().setValue(body.receiver); } catch(e3) {}
+          }
+        }
+        if (body.amount !== undefined) sheet.getRange(editRow, 6).setValue(cleanNumber(body.amount));
+
+        clearScriptCache();
+
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          message: "জমা সফলভাবে শিটে আপডেট হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "সংশ্লিষ্ট ক্রমিক (SL " + slToFind + ") খুঁজে পাওয়া যায়নি!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // চ) খরচ এন্ট্রি আপডেট করা (Edit Expense)
+    if (body.action === "editExpense") {
+      var expSlToFind = cleanNumber(body.id || body.sl);
+      var editExpRow = -1;
+      for (var r = 3; r < data.length; r++) {
+        if (cleanNumber(data[r][7]) === expSlToFind) {
+          editExpRow = r + 1;
+          break;
+        }
+      }
+      if (editExpRow !== -1) {
+        if (body.date) sheet.getRange(editExpRow, 9).setValue(body.date);
+        if (body.spender) {
+          try { sheet.getRange(editExpRow, 10).setValue(body.spender); } catch(e) {
+            try { sheet.getRange(editExpRow, 10).clearDataValidations().setValue(body.spender); } catch(e4) {}
+          }
+        }
+        if (body.description) sheet.getRange(editExpRow, 11).setValue(body.description);
+        if (body.perKg !== undefined) sheet.getRange(editExpRow, 12).setValue(cleanNumber(body.perKg));
+        if (body.kgBox !== undefined) sheet.getRange(editExpRow, 13).setValue(cleanNumber(body.kgBox));
+        if (body.amount !== undefined) sheet.getRange(editExpRow, 14).setValue(cleanNumber(body.amount));
+
+        clearScriptCache();
+
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          message: "খরচ সফলভাবে শিটে আপডেট হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "খরচের ক্রমিক (SL " + expSlToFind + ") খুঁজে পাওয়া যায়নি!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({
       status: "error",
       message: "অজানা অ্যাকশন!"
@@ -534,4 +645,16 @@ function cleanNumber(val) {
   var cleaned = String(val).replace(/[^0-9.-]+/g, "");
   var num = parseFloat(cleaned);
   return isNaN(num) ? 0 : num;
+}
+
+// পেমেন্ট মাধ্যম নরমালাইজ করার হেল্পার (গুগল শিটের ড্রপডাউন ডাটা ভ্যালিডেশনের সাথে মিল রেখে)
+function normalizeMethod(m) {
+  if (!m) return "Bkash";
+  var s = String(m).trim().toLowerCase();
+  if (s.indexOf("bkash") !== -1 || s.indexOf("বিকাশ") !== -1) return "Bkash";
+  if (s.indexOf("nagad") !== -1 || s.indexOf("মোবাইল") !== -1) return "Nagad";
+  if (s.indexOf("cash") !== -1 || s.indexOf("হাতে") !== -1 || s === "নগদ") return "Cash";
+  if (s.indexOf("bank") !== -1 || s.indexOf("ব্যাংক") !== -1) return "Bank";
+  if (s.indexOf("rocket") !== -1 || s.indexOf("রকেট") !== -1) return "Rocket";
+  return "Bkash";
 }

@@ -78,6 +78,17 @@ function formatTaka(num) {
   return '৳ ' + (Number(num) || 0).toLocaleString('en-IN');
 }
 
+// পেমেন্ট মাধ্যম গুগল শিটের ড্রপডাউন ভ্যালিডেশনের সাথে মিল রেখে স্ট্যান্ডার্ডাইজ করা
+function formatMethodForSheet(m) {
+  const str = String(m || '').trim().toLowerCase();
+  if (str.includes('bkash') || str.includes('বিকাশ')) return 'Bkash';
+  if (str.includes('nagad') || str.includes('মোবাইল')) return 'Nagad';
+  if (str.includes('cash') || str.includes('হাতে') || str === 'নগদ') return 'Cash';
+  if (str.includes('bank') || str.includes('ব্যাংক')) return 'Bank';
+  if (str.includes('rocket') || str.includes('রকেট')) return 'Rocket';
+  return 'Bkash';
+}
+
 // তারিখ সুন্দর করে দেখানোর হেল্পার
 function formatDateDisplay(dateStr, includeYear = false) {
   if (!dateStr) return '—';
@@ -352,7 +363,8 @@ function setupEvents() {
     const originalBtn = btn ? btn.innerHTML : 'সংরক্ষণ করুন';
     const donor = document.getElementById('inpDonorName')?.value.trim();
     const receiver = document.getElementById('inpDepositReceiver')?.value.trim() || 'Rejaul';
-    const method = document.getElementById('inpDepositMethod')?.value || 'বিকাশ';
+    const rawMethod = document.getElementById('inpDepositMethod')?.value || 'Bkash';
+    const method = formatMethodForSheet(rawMethod);
     const amount = parseFloat(document.getElementById('inpDepositAmount')?.value) || 0;
     const today = new Date().toISOString().split('T')[0];
 
@@ -398,7 +410,15 @@ function setupEvents() {
       showToast(`✓ সফল হয়েছে! ${donor}-এর ৳${amount.toLocaleString()} জমা যুক্ত হয়েছে।`);
     }, 500);
 
-    postToSheet({ action: 'addDeposit', pin: getAdminPin(), donor, receiver, method, amount });
+    postToSheet({
+      action: 'addDeposit',
+      pin: getAdminPin(),
+      donor,
+      receiver,
+      method,
+      amount,
+      date: today
+    });
   });
 
   // খরচ যোগ ফর্ম সাবমিট
@@ -641,8 +661,9 @@ function setupEvents() {
     e.preventDefault();
     const id = Number(document.getElementById('editDepositId')?.value);
     const donor = document.getElementById('editDonorName')?.value.trim();
-    const receiver = document.getElementById('editDepositReceiver')?.value;
-    const method = document.getElementById('editDepositMethod')?.value || 'বিকাশ';
+    const receiver = document.getElementById('editDepositReceiver')?.value || 'Rejaul';
+    const rawMethod = document.getElementById('editDepositMethod')?.value || 'Bkash';
+    const method = formatMethodForSheet(rawMethod);
     const amount = parseFloat(document.getElementById('editDepositAmount')?.value) || 0;
 
     const item = currentData.deposits.find(d => d.id === id);
@@ -659,6 +680,16 @@ function setupEvents() {
       saveLocal();
       closeModal('editDepositModal');
       showToast('জমা এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
+
+      postToSheet({
+        action: 'editDeposit',
+        pin: getAdminPin(),
+        id,
+        donor,
+        receiver,
+        method,
+        amount
+      });
     }
   });
 
@@ -667,7 +698,7 @@ function setupEvents() {
     e.preventDefault();
     const id = Number(document.getElementById('editExpenseId')?.value);
     const date = document.getElementById('editExpenseDate')?.value;
-    const spender = document.getElementById('editExpenseSpender')?.value;
+    const spender = document.getElementById('editExpenseSpender')?.value || 'Rejaul';
     const description = document.getElementById('editExpenseDesc')?.value.trim();
     const perKg = parseFloat(document.getElementById('editExpensePerKg')?.value) || 0;
     const kgBox = parseFloat(document.getElementById('editExpenseKgBox')?.value) || 0;
@@ -688,6 +719,18 @@ function setupEvents() {
       saveLocal();
       closeModal('editExpenseModal');
       showToast('খরচ এন্ট্রি সফলভাবে সংশোধন হয়েছে!');
+
+      postToSheet({
+        action: 'editExpense',
+        pin: getAdminPin(),
+        id,
+        date,
+        spender,
+        description,
+        perKg,
+        kgBox,
+        amount
+      });
     }
   });
 }
@@ -1818,7 +1861,7 @@ function openEditDeposit(id) {
   document.getElementById('editDepositId').value = item.id;
   document.getElementById('editDonorName').value = item.donor || '';
   document.getElementById('editDepositReceiver').value = item.receiver || 'Rejaul';
-  document.getElementById('editDepositMethod').value = item.method || 'বিকাশ';
+  document.getElementById('editDepositMethod').value = formatMethodForSheet(item.method);
   document.getElementById('editDepositAmount').value = item.amount || 0;
 
   openModal('editDepositModal');
@@ -1937,11 +1980,16 @@ async function postToSheet(payload) {
   const url = getActiveApiUrl();
   if (!url) return;
   try {
-    await fetch(url, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
+    const result = await res.json().catch(() => null);
+    if (result && result.status === 'error') {
+      console.warn('Google Sheet response error:', result.message);
+      showToast('⚠️ গুগল শিট সিঙ্ক সমস্যা: ' + (result.message || 'ত্রুটি'));
+    }
   } catch (e) {
     console.warn('Post error:', e);
   }
