@@ -95,15 +95,27 @@ function setStoredConfig(ss, key, val) {
   return true;
 }
 
-// ১. ডাটা পড়ার ফাংশন (Read-Only API)
+// ১. ডাটা পড়ার ফাংশন (Read-Only API - হাই স্পিড ক্যাশ এক্সিলারেশন সহ)
 function doGet(e) {
   try {
+    var tabParam = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : "";
+    var cacheKey = "manobota_cache_" + (tabParam ? encodeURIComponent(tabParam) : "default");
+    
+    // গুগল ইন-মেমোরি ক্যাশ চেক: যদি থাকে তবে নিমেষে ০.২–০.৩ সেকেন্ডে ডাটা রিটার্ন হবে!
+    try {
+      var cache = CacheService.getScriptCache();
+      var cachedOutput = cache.get(cacheKey);
+      if (cachedOutput) {
+        return ContentService.createTextOutput(cachedOutput).setMimeType(ContentService.MimeType.JSON);
+      }
+    } catch (errCacheGet) {}
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var configs = getAllConfigs(ss);
     
     // উদ্যোগ / শিট ট্যাব নির্বাচন:
     // প্যারামিটারে tab দিলে সেটি পড়বে, না দিলে Config-এ থাকা ACTIVE_TAB পড়বে, তাও না থাকলে অ্যাক্টিভ শিট
-    var targetTabName = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : (configs.ACTIVE_TAB || "");
+    var targetTabName = tabParam || (configs.ACTIVE_TAB || "");
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {
       sheet = ss.getActiveSheet() || ss.getSheets()[0];
@@ -287,8 +299,16 @@ function doGet(e) {
     result.summary.totalExpense = totalExpenseCalc || sheetExpRow2;
     result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
-    return ContentService.createTextOutput(JSON.stringify(result))
-      .setMimeType(ContentService.MimeType.JSON);
+    var outputJson = JSON.stringify(result);
+    // পরবর্তী ৬০ সেকেন্ডের জন্য ইন-মেমোরি ক্যাশ সংরক্ষণ (যাতে লোড হতে কোনো দেরি না হয়)
+    try {
+      if (outputJson.length < 95000) {
+        var cache = CacheService.getScriptCache();
+        cache.put(cacheKey, outputJson, 60);
+      }
+    } catch (errCachePut) {}
+
+    return ContentService.createTextOutput(outputJson).setMimeType(ContentService.MimeType.JSON);
       
   } catch (error) {
     return ContentService.createTextOutput(JSON.stringify({
@@ -296,6 +316,19 @@ function doGet(e) {
       message: error.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+// ইন-মেমোরি ক্যাশ ক্লিয়ার করার হেল্পার
+function clearScriptCache() {
+  try {
+    var cache = CacheService.getScriptCache();
+    cache.remove("manobota_cache_default");
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheets = ss.getSheets();
+    for (var i = 0; i < sheets.length; i++) {
+      cache.remove("manobota_cache_" + encodeURIComponent(sheets[i].getName()));
+    }
+  } catch (e) {}
 }
 
 // ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (Write API)
@@ -308,6 +341,9 @@ function doPost(e) {
     } else if (e.parameter) {
       body = e.parameter;
     }
+
+    // প্রতিবার ডাটা পরিবর্তন বা যোগ হলে সাথে সাথে ক্যাশ ক্লিয়ার হবে
+    clearScriptCache();
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var configs = getAllConfigs(ss);

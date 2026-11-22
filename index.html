@@ -1300,13 +1300,26 @@
       openModal("loginModal");
     }
     function doLogin() {
+      if (window.appDoLogin) {
+        window.appDoLogin();
+        return;
+      }
       var pinInp = document.getElementById("adminPinInput");
       var pin = pinInp ? pinInp.value.trim() : "";
       if (!pin) {
         alert("অনুগ্রহ করে পিন প্রদান করুন");
         return;
       }
-      if (pin === "1234" || pin === "9999") {
+      var realPin = "";
+      try {
+        var cached = localStorage.getItem("bm_cached_data");
+        if (cached) {
+          var d = JSON.parse(cached);
+          if (d && d.adminPin) realPin = String(d.adminPin).trim();
+        }
+      } catch(e){}
+      if (!realPin) realPin = localStorage.getItem("bm_admin_pin") || "";
+      if (realPin && pin === realPin) {
         localStorage.setItem("bm_is_admin", "true");
         sessionStorage.setItem("bm_is_admin", "true");
         closeModal("loginModal");

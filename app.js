@@ -56,20 +56,21 @@ function getActiveTab() {
   return localStorage.getItem('bm_sheet_tab') || "";
 }
 
-// ডাইনামিক এডমিন পিন (কেন্দ্রীয় গুগল শিট / data.json / লোকাল ফলব্যাক)
+// ডাইনামিক এডমিন পিন (শুধুমাত্র কেন্দ্রীয় গুগল শিটে সেভ থাকা পিন)
 function getAdminPin() {
   if (currentData && currentData.adminPin) {
     return String(currentData.adminPin).trim();
   }
-  return localStorage.getItem(STORAGE_KEY_PIN) || "1234";
+  return localStorage.getItem(STORAGE_KEY_PIN) || "";
 }
 
-// যে পিনই শিটে থাকুক, ১২৩৪ অথবা শিটের পিনের যেকোনোটি দিয়ে এডমিন ঢুকতে পারবে
+// শুধুমাত্র গুগল শিটে সংরক্ষিত আসল পিন দিয়েই এডমিন লগইন করা যাবে (কোনো ডিফল্ট পিন থাকবে না)
 function isValidAdminPin(enteredPin) {
   const p = String(enteredPin || '').trim();
   if (!p) return false;
   const currentPin = getAdminPin();
-  return p === currentPin || p === '1234' || p === '9999';
+  if (!currentPin) return false;
+  return p === currentPin;
 }
 
 // টাকার ফরম্যাট
@@ -96,8 +97,29 @@ function formatDateDisplay(dateStr, includeYear = false) {
   }
 }
 
+// লোকাল ক্যাশ থেকে তাৎক্ষণিক ০.০৫ সেকেন্ডে সম্পূর্ণ ডাটা লোড ও রেন্ডার
+function loadCachedData() {
+  try {
+    const cached = localStorage.getItem('bm_cached_data');
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (parsed && (parsed.deposits || parsed.expenses)) {
+        currentData = parsed;
+        if (parsed.adminPin) {
+          localStorage.setItem(STORAGE_KEY_PIN, String(parsed.adminPin).trim());
+        }
+        render();
+        initNotice();
+      }
+    }
+  } catch (e) {}
+}
+
 // অ্যাপ রান
 async function startApp() {
+  // ১. মেমোরি থেকে তাৎক্ষণিক ০.০৫ সেকেন্ডে সম্পূর্ণ ড্যাশবোর্ড রেন্ডার
+  loadCachedData();
+
   // পেজ ওপেন হওয়ার সাথে সাথে তাৎক্ষণিক নোটিশ ইনিট (০ মিলিসেকেন্ডে রেন্ডার)
   initNotice();
 
@@ -116,9 +138,8 @@ async function startApp() {
   const inp = document.getElementById('inpSheetUrl');
   if (inp && currentApi) inp.value = currentApi;
 
-  // ব্রাউজারে কোনো তথ্য লোকালি স্টোর করা থাকবে না।
-  // সরাসরি লাইভ গুগল শিট অথবা গিটহাবের data.json থেকে সবার জন্য লোড হবে:
-  await loadGlobalData();
+  // ব্যাকগ্রাউন্ডে গুগল শিট থেকে লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
+  loadGlobalData();
 
   // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
   checkUrlReceipt();
@@ -1892,6 +1913,14 @@ async function fetchData(url) {
       } catch (eNoticeSync) {}
 
       currentData = data;
+      // সম্পূর্ণ ডাটা লোকালস্টোরেজে ক্যাশ করা (যাতে পেজ ওপেন করতেই ০.০৫ সেকেন্ডে লোড হয়)
+      try {
+        localStorage.setItem('bm_cached_data', JSON.stringify(data));
+        if (data.adminPin) {
+          localStorage.setItem(STORAGE_KEY_PIN, String(data.adminPin).trim());
+        }
+      } catch (eCache) {}
+
       initNotice();
       render();
       showToast('গুগল শিট থেকে ডাটা সিঙ্ক হয়েছে');
@@ -1918,9 +1947,14 @@ async function postToSheet(payload) {
   }
 }
 
-// ব্রাউজারে আলাদা করে তথ্য আটকে থাকবে না
+// ব্রাউজারে ইনস্ট্যান্ট ক্যাশ সংরক্ষণ (সুপার ফাস্ট লোডিংয়ের জন্য)
 function saveLocal() {
-  // নো লোকালস্টোরেজ ডাম্প - সমস্ত ডাটা কেন্দ্রীয়ভাবে গুগল শিট বা গিটহাবের data.json এ থাকবে
+  try {
+    localStorage.setItem('bm_cached_data', JSON.stringify(currentData));
+    if (currentData.adminPin) {
+      localStorage.setItem(STORAGE_KEY_PIN, String(currentData.adminPin).trim());
+    }
+  } catch (e) {}
 }
 
 // গিটহাব রিপোজিটরির জন্য data.json ডাউনলোড
@@ -1987,6 +2021,8 @@ function showToast(msg, isError = false) {
 // Global window exports for inline HTML handlers
 window.toggleAdminAuth = toggleAdminAuth;
 window.doLogin = doLogin;
+window.appDoLogin = doLogin;
+window.isValidAdminPin = isValidAdminPin;
 window.openModal = openModal;
 window.closeModal = closeModal;
 window.viewReceipt = viewReceipt;
