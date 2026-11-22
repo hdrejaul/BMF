@@ -21,11 +21,8 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
-  <!-- Top Fixed Sticky Header & Admin Features Wrapper (Permanently locked on scroll) -->
-  <div id="topStickyWrapper" class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md shadow-lg transition-all">
-
-    <!-- Public Announcement / News Ticker Banner -->
-    <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-4 text-xs text-emerald-300 flex items-center justify-between gap-3 shadow-inner">
+  <!-- Public Announcement / News Ticker Banner (Scrolls away on scroll) -->
+  <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-4 text-xs text-emerald-300 flex items-center justify-between gap-3 shadow-inner">
       <div class="max-w-6xl mx-auto w-full flex items-center gap-3">
         <!-- News Heading Badge -->
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 border border-emerald-500/30 shadow-sm">
@@ -61,20 +58,6 @@
         </div>
       </div>
 
-      <!-- Header Center: Admin Initiative/Tab Quick Switcher (Fills the gap in Admin Mode) -->
-      <div id="adminTabSelectorWrapper" class="hidden items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-800/90 border border-amber-500/30 shadow-md text-xs">
-        <div class="flex items-center gap-1.5 text-amber-300 font-bold">
-          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span class="hidden sm:inline">চলতি উদ্যোগ:</span>
-        </div>
-        <select id="adminTabSelect" class="bg-slate-950 border border-slate-700 text-white font-bold text-xs rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 cursor-pointer">
-          <option value="">মূল শিট (ডিফল্ট)</option>
-        </select>
-        <span class="text-[10px] text-emerald-400 font-semibold hidden md:flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>লাইভ
-        </span>
-      </div>
-
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
@@ -97,13 +80,24 @@
     </div>
   </header>
 
-  <!-- Admin Action Bar (Only shows when logged in) -->
-  <div id="adminBar" class="hidden bg-amber-500/10 border-b border-amber-500/20 px-4 py-2.5">
+  <!-- Admin Action Bar (Only shows when logged in, Sticky Locked at Top on Scroll) -->
+  <div id="adminBar" class="hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-amber-500/30 px-3 sm:px-4 py-2 shadow-xl">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
       
-      <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold">
-        <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
-        <span>এডমিন প্যানেল সক্রিয়</span>
+      <!-- Left: Status Badge & Admin Initiative/Tab Quick Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 text-xs text-amber-300 font-semibold">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+          <span class="hidden sm:inline">এডমিন প্যানেল সক্রিয়</span>
+        </div>
+
+        <div id="adminTabSelectorWrapper" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-950 border border-amber-500/30 text-xs">
+          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="text-amber-200 font-bold hidden md:inline">চলতি উদ্যোগ:</span>
+          <select id="adminTabSelect" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
+            <option value="">মূল শিট (ডিফল্ট)</option>
+          </select>
+        </div>
       </div>
 
       <!-- All Admin Controls -->
@@ -155,8 +149,6 @@
 
     </div>
   </div>
-
-  </div> <!-- /#topStickyWrapper (Sticky Header, Notice & Admin Bar) -->
 
   <!-- Main Container -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
