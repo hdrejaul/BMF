@@ -252,18 +252,26 @@ function setupEvents() {
   });
 
   // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (হেডার ও এডমিন বার উভয়ের জন্য)
-  function handleTabChange(selectedTab) {
+  function handleTabChange(selectedTab, fromAdmin = false) {
     localStorage.setItem('bm_sheet_tab', selectedTab);
     const apiUrl = getActiveApiUrl();
     if (apiUrl) {
       const fullFetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(selectedTab)}`;
       fetchData(fullFetchUrl);
       showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
+
+      if (fromAdmin && isAdmin) {
+        postToSheet({
+          action: 'setActiveTab',
+          pin: getAdminPin(),
+          activeTab: selectedTab
+        });
+      }
     }
   }
 
-  document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value));
-  document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value));
+  document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, false));
+  document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, true));
 
   // User Feature 1: অনুদান পাঠান মডাল
   document.getElementById('donateInfoBtn')?.addEventListener('click', () => {

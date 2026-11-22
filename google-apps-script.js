@@ -745,11 +745,16 @@ function doPost(e) {
   }
 }
 
-// সংখ্যা ক্লিন করার হেল্পার
+// সংখ্যা ক্লিন করার হেল্পার (ইংরেজি ও বাংলা সংখ্যা উভয়ই সাপোর্ট করে)
 function cleanNumber(val) {
   if (val === null || val === undefined || val === "") return 0;
   if (typeof val === "number") return val;
-  var cleaned = String(val).replace(/[^0-9.-]+/g, "");
+  var s = String(val);
+  var bengaliDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  for (var i = 0; i < 10; i++) {
+    s = s.split(bengaliDigits[i]).join(String(i));
+  }
+  var cleaned = s.replace(/[^0-9.-]+/g, "");
   var num = parseFloat(cleaned);
   return isNaN(num) ? 0 : num;
 }
