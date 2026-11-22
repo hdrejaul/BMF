@@ -1054,7 +1054,9 @@ function render() {
   const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
   const realDeposits = currentData.deposits.filter(d => !isTransferItem(d));
 
-  const totalDep = currentData.deposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+  const totalDep = (currentData.summary && typeof currentData.summary.totalDeposit === 'number') 
+    ? currentData.summary.totalDeposit 
+    : realDeposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
   const totalExp = currentData.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
   const balance = totalDep - totalExp;
 
@@ -1278,6 +1280,21 @@ function render() {
       const rawPhone = memberRawPhones[nameKey] || '';
       const theme = colorThemes[nameKey] || { avatar: 'from-slate-700 to-slate-600', ring: 'ring-slate-700', glow: 'border-slate-800 bg-slate-900/40' };
 
+      // এই দায়িত্বশীলের সরাসরি দাতাদের থেকে মোট সংগ্রহ (যা জমার তালিকার ফিল্টারের সাথে হুবহু মিলবে)
+      const directCollected = currentData.deposits
+        .filter(d => !d.isTransfer && (d.receiver || '').trim().toLowerCase() === nameKey)
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
+      // এই ব্যক্তি অন্যকে কত টাকা হস্তান্তর দিয়েছেন (যেমন: Rejaul (Transfer))
+      const transferredOut = currentData.deposits
+        .filter(d => d.isTransfer && (d.donor || '').toLowerCase().includes(nameKey))
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
+      // এই ব্যক্তি অন্যের থেকে কত টাকা হস্তান্তর পেয়েছেন
+      const transferredIn = currentData.deposits
+        .filter(d => d.isTransfer && (d.receiver || '').trim().toLowerCase() === nameKey)
+        .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
       return `
         <div class="relative rounded-2xl p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
           hasFund 
@@ -1322,9 +1339,37 @@ function render() {
 
           <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">মোট গ্রহণ:</span>
-              <span class="font-mono font-semibold text-slate-200">${formatTaka(received)}</span>
+              <span class="text-slate-400 text-[11px]" title="দাতাদের থেকে সরাসরি মোট সংগৃহীত অনুদান">সরাসরি সংগ্রহ:</span>
+              <span class="font-mono font-semibold text-slate-200">${formatTaka(directCollected || received)}</span>
             </div>
+
+            ${transferredOut > 0 ? `
+              <div class="flex items-center justify-between text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20 text-[11px]">
+                <span class="flex items-center gap-1 text-slate-300">
+                  <i data-lucide="arrow-up-right" class="w-3 h-3 text-amber-400 shrink-0"></i>
+                  <span>অন্যকে হস্তান্তর:</span>
+                </span>
+                <span class="font-mono font-bold text-amber-300">-${formatTaka(transferredOut)}</span>
+              </div>
+            ` : ''}
+
+            ${transferredIn > 0 ? `
+              <div class="flex items-center justify-between text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20 text-[11px]">
+                <span class="flex items-center gap-1 text-slate-300">
+                  <i data-lucide="arrow-down-left" class="w-3 h-3 text-indigo-400 shrink-0"></i>
+                  <span>হস্তান্তর প্রাপ্তি:</span>
+                </span>
+                <span class="font-mono font-bold text-indigo-300">+${formatTaka(transferredIn)}</span>
+              </div>
+            ` : ''}
+
+            ${(transferredOut > 0 || transferredIn > 0) ? `
+              <div class="flex items-center justify-between text-slate-400 text-[11px] pt-0.5">
+                <span>কার্যকর তহবিল:</span>
+                <span class="font-mono font-bold text-cyan-300">${formatTaka(received)}</span>
+              </div>
+            ` : ''}
+
             <div class="flex items-center justify-between">
               <span class="text-slate-400 text-[11px]">খরচ করেছে:</span>
               <span class="font-mono font-semibold ${expense > 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${formatTaka(expense)}</span>
@@ -1942,7 +1987,9 @@ function exportToExcelCSV() {
   csvContent += `রিপোর্ট তৈরির তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n\n`;
 
   // সামারি
-  const totalDep = currentData.deposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+  const totalDep = (currentData.summary && typeof currentData.summary.totalDeposit === 'number') 
+    ? currentData.summary.totalDeposit 
+    : realDeposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
   const totalExp = currentData.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
   csvContent += `মোট জমা: ৳ ${totalDep}, মোট খরচ: ৳ ${totalExp}, বর্তমান ব্যালেন্স: ৳ ${totalDep - totalExp}\n\n`;
 
