@@ -148,6 +148,18 @@ async function loadGlobalData() {
     if (res.ok) {
       const data = await res.json();
       if (data && data.deposits) {
+        try {
+          const savedNotice = localStorage.getItem('bm_custom_notice');
+          if (savedNotice) {
+            const parsed = JSON.parse(savedNotice);
+            const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+            if (parsed && parsed.text && parsed.text !== defaultText) {
+              if (!data.notice) data.notice = {};
+              data.notice.text = parsed.text;
+              data.notice.visible = parsed.visible !== false;
+            }
+          }
+        } catch (eNoticeLocal) {}
         currentData = data;
         initNotice();
         render();
@@ -579,9 +591,18 @@ function setupEvents() {
     currentData.notice.text = text;
     currentData.notice.visible = isVisible;
 
+    // লোকাল স্টোরেজে স্থায়ী সংরক্ষণ (যাতে শিট রিফ্রেশ হলেও ব্রাউজারে নোটিশ সংরক্ষিত থাকে)
+    try {
+      localStorage.setItem('bm_custom_notice', JSON.stringify({
+        text: text,
+        visible: isVisible,
+        updatedAt: Date.now()
+      }));
+    } catch (errStorage) {}
+
     initNotice();
     closeModal('noticeModal');
-    showToast('নোটিশ আপডেট হয়েছে');
+    showToast('নোটিশ সফলভাবে আপডেট হয়েছে!');
 
     postToSheet({
       action: 'updateNotice',
@@ -702,13 +723,33 @@ function prepareLoginModal() {
   }
 }
 
-// নোটিশ ইনিশিয়ালাইজ (গুগল শিট বা গিটহাব data.json থেকে)
+// নোটিশ ইনিশিয়ালাইজ (গুগল শিট বা গিটহাব data.json বা লোকাল স্টোরেজ থেকে)
 function initNotice() {
   const banner = document.getElementById('noticeBanner');
   const bannerText = document.getElementById('noticeBannerText');
   const quickBtn = document.getElementById('adminEditNoticeQuickBtn');
 
-  const noticeObj = currentData.notice || {};
+  let noticeObj = currentData.notice;
+  
+  // লোকাল স্টোরেজে সেভ করা কাস্টম নোটিশ চেক
+  try {
+    const savedNotice = localStorage.getItem('bm_custom_notice');
+    if (savedNotice) {
+      const parsed = JSON.parse(savedNotice);
+      const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+      if ((!noticeObj || !noticeObj.text || noticeObj.text === defaultText) && parsed && parsed.text && parsed.text !== defaultText) {
+        noticeObj = {
+          text: parsed.text,
+          visible: parsed.visible !== false
+        };
+        if (!currentData.notice) currentData.notice = {};
+        currentData.notice.text = parsed.text;
+        currentData.notice.visible = parsed.visible !== false;
+      }
+    }
+  } catch (errStorage) {}
+
+  if (!noticeObj) noticeObj = {};
   const text = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
   const isVisible = noticeObj.visible !== false;
 
@@ -731,7 +772,20 @@ function initNotice() {
 function openNoticeModal() {
   const inpText = document.getElementById('inpNoticeText');
   const inpVis = document.getElementById('inpNoticeVisible');
-  const noticeObj = currentData.notice || {};
+  
+  let noticeObj = currentData.notice;
+  try {
+    const savedNotice = localStorage.getItem('bm_custom_notice');
+    if (savedNotice) {
+      const parsed = JSON.parse(savedNotice);
+      const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+      if ((!noticeObj || !noticeObj.text || noticeObj.text === defaultText) && parsed && parsed.text && parsed.text !== defaultText) {
+        noticeObj = parsed;
+      }
+    }
+  } catch (e) {}
+
+  if (!noticeObj) noticeObj = {};
   if (inpText) inpText.value = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
   if (inpVis) inpVis.checked = noticeObj.visible !== false;
   openModal('noticeModal');
@@ -1805,6 +1859,35 @@ async function fetchData(url) {
     const res = await fetch(url);
     const data = await res.json();
     if (data && data.status === "success") {
+      // যদি লোকালস্টোরেজে এডমিনের সেভ করা কাস্টম নোটিশ থাকে
+      // এবং শিট থেকে যদি ডিফল্ট ফলব্যাক টেক্সট আসে, তবে কাস্টম নোটিশ অক্ষুণ্ন রাখা হবে
+      try {
+        const savedNotice = localStorage.getItem('bm_custom_notice');
+        if (savedNotice) {
+          const parsed = JSON.parse(savedNotice);
+          const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+          // যদি সার্ভার থেকে নতুন আলাদা নোটিশ আসে যা ডিফল্ট নয়, তবে সেটিই সার্ভারের সর্বশেষ নোটিশ
+          if (data.notice && data.notice.text && data.notice.text !== defaultText) {
+            localStorage.setItem('bm_custom_notice', JSON.stringify({
+              text: data.notice.text,
+              visible: data.notice.visible !== false,
+              timestamp: Date.now()
+            }));
+          } else if (parsed && parsed.text && parsed.text !== defaultText) {
+            // অন্যথায় লোকালের কাস্টম নোটিশটি ডাটাতে বজায় রাখা হবে
+            if (!data.notice) data.notice = {};
+            data.notice.text = parsed.text;
+            data.notice.visible = parsed.visible !== false;
+          }
+        } else if (data.notice && data.notice.text) {
+          localStorage.setItem('bm_custom_notice', JSON.stringify({
+            text: data.notice.text,
+            visible: data.notice.visible !== false,
+            timestamp: Date.now()
+          }));
+        }
+      } catch (eNoticeSync) {}
+
       currentData = data;
       initNotice();
       render();

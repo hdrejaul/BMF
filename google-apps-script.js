@@ -120,6 +120,27 @@ function doGet(e) {
       }
     }
 
+    // নোটিশ পড়া: প্রথমে Notice ট্যাব চেক (যদি থাকে), না থাকলে Config ট্যাব থেকে
+    var noticeText = configs.NOTICE_TEXT || "";
+    var noticeVisible = (configs.NOTICE_VISIBLE !== "false");
+    try {
+      var noticeSheet = ss.getSheetByName("Notice");
+      if (noticeSheet && noticeSheet.getLastRow() >= 1) {
+        var nText = noticeSheet.getRange(1, 1).getValue();
+        var nVis = noticeSheet.getRange(1, 2).getValue();
+        if (nText !== null && nText !== undefined && String(nText).trim() !== "") {
+          noticeText = String(nText).trim();
+        }
+        if (nVis !== null && nVis !== undefined && String(nVis).trim() !== "") {
+          noticeVisible = (String(nVis).toLowerCase() !== "false");
+        }
+      }
+    } catch (errNoticeRead) {}
+
+    if (!noticeText) {
+      noticeText = "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।";
+    }
+
     var result = {
       status: "success",
       tabName: sheet.getName(),
@@ -133,8 +154,8 @@ function doGet(e) {
         currentBalance: 0
       },
       notice: {
-        text: configs.NOTICE_TEXT || "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
-        visible: (configs.NOTICE_VISIBLE !== "false")
+        text: noticeText,
+        visible: noticeVisible
       },
       deposits: [],
       expenses: [],
@@ -429,14 +450,24 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // ঘ) নোটিশ আপডেট করা (Notice শিটে)
+    // ঘ) নোটিশ আপডেট করা (Config ও Notice উভয় শিটেই সেভ করা)
     if (body.action === "updateNotice") {
-      var noticeSheet = ss.getSheetByName("Notice");
-      if (!noticeSheet) {
-        noticeSheet = ss.insertSheet("Notice");
-      }
-      noticeSheet.getRange(1, 1).setValue(body.text || "");
-      noticeSheet.getRange(1, 2).setValue(body.visible !== false ? "true" : "false");
+      var noticeText = String(body.text || "").trim();
+      var noticeVis = (body.visible !== false && String(body.visible) !== "false") ? "true" : "false";
+
+      // ১. সেন্ট্রাল Config শিটে আপডেট করা
+      setStoredConfig(ss, "NOTICE_TEXT", noticeText);
+      setStoredConfig(ss, "NOTICE_VISIBLE", noticeVis);
+
+      // ২. Notice ট্যাবেও আপডেট রাখা
+      try {
+        var noticeSheet = ss.getSheetByName("Notice");
+        if (!noticeSheet) {
+          noticeSheet = ss.insertSheet("Notice");
+        }
+        noticeSheet.getRange(1, 1).setValue(noticeText);
+        noticeSheet.getRange(1, 2).setValue(noticeVis);
+      } catch (errNoticeWrite) {}
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
