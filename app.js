@@ -559,7 +559,7 @@ function setupEvents() {
   });
 
   // Admin Feature 4: অভ্যন্তরীণ তহবিল স্থানান্তর সাবমিট
-  document.getElementById('transferForm')?.addEventListener('submit', (e) => {
+  document.getElementById('transferForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');
     const originalBtnHTML = btn ? btn.innerHTML : 'স্থানান্তর নিশ্চিত করুন';
@@ -577,15 +577,15 @@ function setupEvents() {
       return;
     }
 
-    // বাটনকে সফল অবস্থা (Successful) দেখানো
     if (btn) {
       btn.disabled = true;
-      btn.className = "w-full mt-2 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-600/30";
-      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>সফল হয়েছে! (Successful)</span>`;
-      lucide.createIcons();
+      btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>স্থানান্তর হচ্ছে...</span>`;
+      if (window.lucide) lucide.createIcons();
     }
 
-    // স্থানান্তর কোনো খরচ নয়! শুধুমাত্র এক হাত থেকে অন্য হাতে তহবিলের স্থানান্তর
+    const today = new Date().toISOString().split('T')[0];
+
+    // ১. রিসিভারদের লোকাল ব্যালেন্স সাথে সাথে সমন্বয়
     let sender = currentData.receivers.find(r => r.name.toLowerCase() === from.toLowerCase());
     let receiver = currentData.receivers.find(r => r.name.toLowerCase() === to.toLowerCase());
 
@@ -598,11 +598,40 @@ function setupEvents() {
       receiver.balance = receiver.received - (Number(receiver.expense) || 0);
     }
 
-    // ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (সংরক্ষণ)
+    // ২. জমার তালিকায় ২টি ট্রান্সফার এন্ট্রি (প্রদানকারীর থেকে মাইনাস, গ্রহণকারীর নামে প্লাস)
+    const maxExistingId = currentData.deposits.reduce((max, d) => {
+      const num = Number(d.id);
+      return (!isNaN(num) && num < 100000 && num > max) ? num : max;
+    }, 0);
+
+    const fromEntry = {
+      id: maxExistingId + 1,
+      date: today,
+      donor: `হস্তান্তর: ${to}-কে প্রদান` + (note && note !== 'তহবিল হস্তান্তর' ? ` (${note})` : ''),
+      receiver: from,
+      method: 'Cash',
+      amount: -amount,
+      isTransfer: true
+    };
+
+    const toEntry = {
+      id: maxExistingId + 2,
+      date: today,
+      donor: `হস্তান্তর: ${from} থেকে গ্রহণ` + (note && note !== 'তহবিল হস্তান্তর' ? ` (${note})` : ''),
+      receiver: to,
+      method: 'Cash',
+      amount: amount,
+      isTransfer: true
+    };
+
+    currentData.deposits.unshift(toEntry);
+    currentData.deposits.unshift(fromEntry);
+
+    // ৩. ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (সংরক্ষণ)
     if (!currentData.transfers) currentData.transfers = [];
     const transferEntry = {
       id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
+      date: today,
       from,
       to,
       amount,
@@ -614,34 +643,32 @@ function setupEvents() {
     render();
     saveLocal();
 
-    // ৪৫০ মিলি-সেকেন্ড পর মডাল অটো হাইড হয়ে যাবে যাতে মেইন পেজের হিসাব সাথে সাথে দেখা যায়
-    setTimeout(() => {
-      closeModal('transferModal');
-      document.getElementById('transferForm')?.reset();
+    try {
+      const res = await postToSheet({
+        action: 'transferFund',
+        pin: getAdminPin(),
+        from,
+        to,
+        amount,
+        note,
+        date: today
+      });
+
+      if (res && res.status === 'success') {
+        showToast(`✓ সফল হয়েছে! ${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর গুগল শিটে সংরক্ষিত হয়েছে!`);
+      }
+    } catch (err) {
+      console.warn('Transfer error:', err);
+    } finally {
       if (btn) {
         btn.disabled = false;
         btn.className = "w-full mt-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-colors";
         btn.innerHTML = originalBtnHTML;
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       }
-      showToast(`✓ সফল হয়েছে! ${from} থেকে ${to}-কে ৳${amount.toLocaleString()} হস্তান্তর সম্পন্ন!`);
-
-      // দায়িত্বশীলদের কার্ডগুলোতে দৃষ্টি আকর্ষণ করানো
-      const recContainer = document.getElementById('receiversPills');
-      if (recContainer) {
-        recContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }, 500);
-
-    postToSheet({
-      action: 'transferFund',
-      pin: getAdminPin(),
-      from,
-      to,
-      amount,
-      note,
-      date: transferEntry.date
-    });
+      closeModal('transferModal');
+      document.getElementById('transferForm')?.reset();
+    }
   });
 
   // Admin Feature 5: নোটিশ আপডেট সাবমিট
@@ -1032,22 +1059,25 @@ function updateAdminUI() {
 // সব রেন্ডার করা
 function render() {
   const isDist = currentData.isDistribution || (currentData.tabName && currentData.tabName.includes('বন্টন'));
+  const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
+  const realDeposits = currentData.deposits.filter(d => !isTransferItem(d));
+
   const totalDep = currentData.deposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
   const totalExp = currentData.expenses.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
   const balance = totalDep - totalExp;
 
   if (isDist) {
-    const pkgCount = (currentData.summary && currentData.summary.totalDeposit) || currentData.deposits.length;
+    const pkgCount = (currentData.summary && currentData.summary.totalDeposit) || realDeposits.length;
     document.getElementById('statTotalDeposit').innerText = `${pkgCount} টি প্যাকেজ`;
     document.getElementById('statTotalExpense').innerText = 'বন্টন সম্পন্ন';
-    document.getElementById('statCurrentBalance').innerText = `${currentData.deposits.length} পরিবার`;
+    document.getElementById('statCurrentBalance').innerText = `${realDeposits.length} পরিবার`;
     document.getElementById('statDonorCount').innerText = `মোট বন্টনকৃত সহায়তা`;
     document.getElementById('statExpenseCount').innerText = `তালিকাভুক্ত পরিবার`;
   } else {
     document.getElementById('statTotalDeposit').innerText = formatTaka(totalDep);
     document.getElementById('statTotalExpense').innerText = formatTaka(totalExp);
     document.getElementById('statCurrentBalance').innerText = formatTaka(balance);
-    document.getElementById('statDonorCount').innerText = `${currentData.deposits.length} জন শুভাকাঙ্ক্ষী`;
+    document.getElementById('statDonorCount').innerText = `${realDeposits.length} জন শুভাকাঙ্ক্ষী`;
     document.getElementById('statExpenseCount').innerText = `${currentData.expenses.length} টি খরচ`;
   }
   document.getElementById('rightTotalExpenseText').innerText = formatTaka(totalExp);
@@ -1055,10 +1085,48 @@ function render() {
   // ১. জমার তালিকা রেন্ডার
   const depTbody = document.getElementById('depositsTbody');
   if (depTbody) {
-    if (currentData.deposits.length === 0) {
+    // সাধারণ ভিজিটররা ট্রান্সফার দেখতে পাবে না, শুধু আসল অনুদান দেখবে।
+    // শুধুমাত্র এডমিন লগইন থাকলে ট্রান্সফার দেখতে পারবে।
+    const displayDeposits = isAdmin ? currentData.deposits : realDeposits;
+
+    if (displayDeposits.length === 0) {
       depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
     } else {
-      depTbody.innerHTML = currentData.deposits.map((item, idx) => {
+      depTbody.innerHTML = displayDeposits.map((item, idx) => {
+        const isTrans = isTransferItem(item);
+
+        // যদি ট্রান্সফার এন্ট্রি হয় (শুধুমাত্র এডমিনদের স্ক্রিনে দৃশ্যমান)
+        if (isTrans) {
+          return `
+            <tr class="hover:bg-indigo-950/30 bg-indigo-950/20 transition-colors border-l-2 border-indigo-500/80">
+              <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
+              <td class="py-2.5 px-3 text-xs">
+                <span class="text-indigo-300 font-medium flex items-center gap-1.5">
+                  <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+                  <span>${item.donor || 'তহবিল হস্তান্তর'}</span>
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-xs">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 text-[11px] border border-indigo-500/20 font-medium">${item.receiver || '—'}</span>
+              </td>
+              <td class="py-2.5 px-2.5 text-xs">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[10px] border border-indigo-500/30 font-medium">হস্তান্তর</span>
+              </td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold ${item.amount < 0 ? 'text-rose-400' : 'text-emerald-400'} text-xs">
+                ${item.amount < 0 ? `-৳${Math.abs(item.amount).toLocaleString()}` : `+৳${item.amount.toLocaleString()}`}
+              </td>
+              <!-- রশিদ কলাম (হস্তান্তরের জন্য রশিদের প্রয়োজন নেই) -->
+              <td class="py-2.5 px-2 text-center admin-action-col text-slate-600 font-mono text-xs">—</td>
+              <!-- এডিট বাটন -->
+              <td class="py-2.5 px-3 text-center admin-action-col">
+                <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }
+
         const displayName = isAdmin 
           ? `<span class="text-white font-semibold">${item.donor || 'অজ্ঞাত'}</span>` 
           : `<span class="text-emerald-400/90 font-medium">শুভাকাঙ্ক্ষী #${idx + 1}</span>`;
@@ -1384,7 +1452,7 @@ let currentReceiptDonor = '';
 // User Feature 2: অনলাইন মানি রিসিট দেখা
 function viewReceipt(depositId) {
   const item = currentData.deposits.find(d => String(d.id) === String(depositId));
-  if (!item) return;
+  if (!item || item.isTransfer || item.amount <= 0 || String(item.donor || '').includes('হস্তান্তর')) return;
 
   currentReceiptId = depositId;
 
