@@ -79,10 +79,36 @@
       <!-- Header Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
 
-        <!-- User Feature 1: অনুদান পাঠান / আমাদের সাথে শরিক হোন বাটন -->
-        <button id="donateInfoBtn" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-md shadow-emerald-900/30 flex items-center gap-1.5 transition-all group border border-emerald-500/30" title="আমাদের সাথে শরিক হতে চাইলে এখানে ক্লিক করুন">
-          <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-rose-300 group-hover:scale-110 transition-transform"></i>
-          <span>আমাদের সাথে শরিক হতে চাইলে এখানে ক্লিক করুন</span>
+        <!-- User Feature 1: অনুদান পাঠান / আমাদের সাথে শরিক হোন বাটন (Ultra Gorgeous Eye-Catching CTA) -->
+        <button id="donateInfoBtn" class="relative group px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:via-teal-400 hover:to-emerald-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-400/50 ring-2 ring-emerald-400/60 hover:ring-white transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer overflow-hidden flex items-center gap-2 sm:gap-2.5" title="আমাদের সাথে শরিক হতে চাইলে এখানে ক্লিক করুন">
+          
+          <!-- Animated Light Shimmer Effect Sweep -->
+          <div class="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"></div>
+
+          <!-- Pulsing Icon Container -->
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
+            <i data-lucide="heart-handshake" class="w-4.5 sm:w-5 h-4.5 sm:h-5 text-amber-300 animate-pulse"></i>
+          </div>
+
+          <!-- Text Block -->
+          <div class="text-left leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs sm:text-sm font-black text-white tracking-wide drop-shadow-sm">আমাদের সাথে শরিক হোন</span>
+              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-[9px] sm:text-[10px] shadow-sm animate-pulse">
+                <span>DONATE</span>
+                <i data-lucide="sparkles" class="w-2.5 h-2.5"></i>
+              </span>
+            </div>
+            <div class="text-[10px] sm:text-[11px] text-emerald-100 font-medium tracking-normal mt-0.5">
+              অনুদান পাঠাতে এখানে ক্লিক করুন
+            </div>
+          </div>
+
+          <!-- Arrow Icon Indicator -->
+          <div class="hidden sm:flex w-5 h-5 rounded-lg bg-black/20 items-center justify-center text-white/90 group-hover:translate-x-0.5 group-hover:bg-black/30 transition-all shrink-0 ml-0.5">
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </div>
+
         </button>
 
         <button id="refreshBtn" title="রিফ্রেশ করুন" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors text-xs flex items-center gap-1">
