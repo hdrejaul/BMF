@@ -150,7 +150,10 @@ async function startApp() {
   if (inp && currentApi) inp.value = currentApi;
 
   // ব্যাকগ্রাউন্ডে গুগল শিট থেকে লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
-  loadGlobalData();
+  loadGlobalData(true);
+
+  // স্বয়ংক্রিয় ব্যাকগ্রাউন্ড অটো-সিঙ্ক ইঞ্জিন চালু (কোনো রিফ্রেশ ছাড়াই রিয়েল-টাইম আপডেট)
+  initAutoSync();
 
   // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
   checkUrlReceipt();
@@ -167,13 +170,15 @@ window.addEventListener('load', () => {
 });
 
 // গ্লোবাল ডাটা লোড ফাংশন
-async function loadGlobalData() {
+async function loadGlobalData(isSilent = true) {
   const apiUrl = getActiveApiUrl();
   const tabName = localStorage.getItem('bm_sheet_tab') || "";
   
   if (apiUrl) {
-    const fullFetchUrl = tabName ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}` : apiUrl;
-    const success = await fetchData(fullFetchUrl);
+    const fullFetchUrl = tabName 
+      ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}&_t=${Date.now()}` 
+      : `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+    const success = await fetchData(fullFetchUrl, isSilent);
     if (success) return;
   }
 
@@ -241,10 +246,9 @@ function toggleAdminAuth(e) {
 
 // ইভেন্ট সেটআপ
 function setupEvents() {
-  // রিফ্রেশ বাটন
+  // রিফ্রেশ বাটন (ম্যানুয়াল ফোর্স সিঙ্ক)
   document.getElementById('refreshBtn')?.addEventListener('click', () => {
-    loadGlobalData();
-    showToast('সর্বশেষ তথ্য সিঙ্ক করা হচ্ছে...');
+    triggerAutoSync(false);
   });
 
   // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (হেডার ও এডমিন বার উভয়ের জন্য)
@@ -1920,8 +1924,113 @@ function delItem(type, id) {
   showToast('সফলভাবে মুছে ফেলা হয়েছে');
 }
 
-// শিট থেকে ডাটা ফেচ
-async function fetchData(url) {
+// লাইভ সিঙ্ক স্পিনার ইন্ডিকেটর
+function updateSyncIndicator(active) {
+  const icon = document.getElementById('refreshIcon');
+  if (icon) {
+    if (active) {
+      icon.classList.add('animate-spin');
+    } else {
+      setTimeout(() => icon.classList.remove('animate-spin'), 600);
+    }
+  }
+}
+
+// ডাটা পরিবর্তন হয়েছে কি না গভীর তুলনা (Dirty Checking)
+function checkDataChanged(oldData, newData) {
+  if (!oldData || !newData) return true;
+  if (!oldData.deposits || !newData.deposits) return true;
+  if (oldData.deposits.length !== newData.deposits.length) return true;
+  if ((oldData.expenses?.length || 0) !== (newData.expenses?.length || 0)) return true;
+  if (oldData.summary?.totalDeposit !== newData.summary?.totalDeposit) return true;
+  if (oldData.summary?.totalExpense !== newData.summary?.totalExpense) return true;
+  if (oldData.summary?.currentBalance !== newData.summary?.currentBalance) return true;
+  if (oldData.notice?.text !== newData.notice?.text) return true;
+  if (oldData.notice?.visible !== newData.notice?.visible) return true;
+
+  // সর্বশেষ জমার তথ্য পরিবর্তন চেক
+  if (oldData.deposits.length > 0 && newData.deposits.length > 0) {
+    const oD = oldData.deposits[0];
+    const nD = newData.deposits[0];
+    if (oD.id !== nD.id || oD.amount !== nD.amount || oD.donor !== nD.donor || oD.receiver !== nD.receiver || oD.method !== nD.method) {
+      return true;
+    }
+  }
+
+  // সর্বশেষ খরচের তথ্য পরিবর্তন চেক
+  if ((oldData.expenses?.length || 0) > 0 && (newData.expenses?.length || 0) > 0) {
+    const oE = oldData.expenses[0];
+    const nE = newData.expenses[0];
+    if (oE.id !== nE.id || oE.amount !== nE.amount || oE.description !== nE.description || oE.spender !== nE.spender) {
+      return true;
+    }
+  }
+
+  // রিসিভারদের ব্যালেন্স পরিবর্তন চেক
+  if (JSON.stringify(oldData.receivers || []) !== JSON.stringify(newData.receivers || [])) {
+    return true;
+  }
+
+  return false;
+}
+
+// অটো ব্যাকগ্রাউন্ড সিঙ্ক ইঞ্জিন (Auto Background Sync without Page Refresh)
+let autoSyncTimer = null;
+let isSyncing = false;
+const AUTO_SYNC_INTERVAL = 12000; // প্রতি ১২ সেকেন্ড পর পর ব্যাকগ্রাউন্ড লাইভ চেক
+
+async function triggerAutoSync(isSilent = true) {
+  if (isSyncing) return;
+  const apiUrl = getActiveApiUrl();
+  if (!apiUrl) return;
+
+  isSyncing = true;
+  updateSyncIndicator(true);
+
+  const tabName = localStorage.getItem('bm_sheet_tab') || "";
+  const fullFetchUrl = tabName 
+    ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}&_t=${Date.now()}` 
+    : `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+
+  try {
+    await fetchData(fullFetchUrl, isSilent);
+  } finally {
+    isSyncing = false;
+    updateSyncIndicator(false);
+  }
+}
+
+function initAutoSync() {
+  if (autoSyncTimer) clearInterval(autoSyncTimer);
+
+  // ১. ১২ সেকেন্ড পর পর স্বয়ংক্রিয় ব্যাকগ্রাউন্ড পোলিং (ট্যাব খোলা থাকাবস্থায়)
+  autoSyncTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      triggerAutoSync(true);
+    }
+  }, AUTO_SYNC_INTERVAL);
+
+  // ২. ট্যাব সক্রিয় হওয়ার সাথে সাথে লাইভ সিঙ্ক (যেমন অন্য উইন্ডো বা শিট থেকে সাইটে ফিরলে)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      triggerAutoSync(true);
+    }
+  });
+
+  // ৩. উইন্ডো ফোকাস হলে সাথে সাথে লাইভ সিঙ্ক
+  window.addEventListener('focus', () => {
+    triggerAutoSync(true);
+  });
+
+  // ৪. অফলাইন থেকে অনলাইন হলে লাইভ সিঙ্ক
+  window.addEventListener('online', () => {
+    triggerAutoSync(false);
+    showToast('🌐 ইন্টারনেট সংযোগ সফল! ডাটা সিঙ্ক হচ্ছে...');
+  });
+}
+
+// শিট থেকে ডাটা ফেচ (রিয়েল-টাইম অটো রিফ্রেশ হ্যান্ডলিং সহ)
+async function fetchData(url, isSilent = false) {
   try {
     const res = await fetch(url);
     const data = await res.json();
@@ -1955,6 +2064,9 @@ async function fetchData(url) {
         }
       } catch (eNoticeSync) {}
 
+      // নতুন ডাটা আগের ডাটা থেকে পরিবর্তিত হয়েছে কি না চেক
+      const hasChanged = checkDataChanged(currentData, data);
+
       currentData = data;
       // সম্পূর্ণ ডাটা লোকালস্টোরেজে ক্যাশ করা (যাতে পেজ ওপেন করতেই ০.০৫ সেকেন্ডে লোড হয়)
       try {
@@ -1964,13 +2076,21 @@ async function fetchData(url) {
         }
       } catch (eCache) {}
 
-      initNotice();
-      render();
-      showToast('গুগল শিট থেকে ডাটা সিঙ্ক হয়েছে');
+      // ডাটা পরিবর্তন হলে বা ম্যানুয়াল রিফ্রেশে রেন্ডার হবে
+      if (hasChanged || !isSilent) {
+        initNotice();
+        render();
+      }
+
+      if (!isSilent) {
+        showToast('গুগল শিট থেকে ডাটা সিঙ্ক হয়েছে');
+      } else if (hasChanged) {
+        showToast('✨ গুগল শিটের নতুন তথ্য স্বয়ংক্রিয়ভাবে আপডেট হয়েছে!');
+      }
       return true;
     }
   } catch (err) {
-    console.warn('Sync error:', err);
+    if (!isSilent) console.warn('Sync error:', err);
   }
   return false;
 }

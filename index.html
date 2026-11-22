@@ -111,9 +111,13 @@
 
         </button>
 
-        <button id="refreshBtn" title="রিফ্রেশ করুন" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors text-xs flex items-center gap-1">
-          <i data-lucide="refresh-cw" class="w-3.5 sm:w-4 h-3.5 sm:h-4"></i>
-          <span class="hidden md:inline">রিফ্রেশ</span>
+        <button id="refreshBtn" title="গুগল শিটের সাথে লাইভ সংযুক্ত (অটো-সিঙ্ক সক্রিয়, ক্লিক করে এখনই রিফ্রেশ করুন)" class="p-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition-colors text-xs flex items-center gap-1.5 group cursor-pointer shadow-sm">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-emerald-400 group-hover:rotate-180 transition-transform duration-500"></i>
+          <span class="hidden md:inline font-medium">লাইভ সিঙ্ক</span>
         </button>
 
         <button onclick="window.print()" title="প্রিন্ট করুন" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors text-xs flex items-center gap-1">

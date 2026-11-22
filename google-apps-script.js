@@ -95,20 +95,23 @@ function setStoredConfig(ss, key, val) {
   return true;
 }
 
-// ১. ডাটা পড়ার ফাংশন (Read-Only API - হাই স্পিড ক্যাশ এক্সিলারেশন সহ)
+// ১. ডাটা পড়ার ফাংশন (Read-Only API - হাই স্পিড ক্যাশ ও লাইভ অটো-সিঙ্ক এক্সিলারেশন সহ)
 function doGet(e) {
   try {
     var tabParam = (e && e.parameter && e.parameter.tab) ? e.parameter.tab.trim() : "";
     var cacheKey = "manobota_cache_" + (tabParam ? encodeURIComponent(tabParam) : "default");
+    var forceNoCache = (e && e.parameter && (e.parameter.nocache === "1" || e.parameter._fresh === "1"));
     
     // গুগল ইন-মেমোরি ক্যাশ চেক: যদি থাকে তবে নিমেষে ০.২–০.৩ সেকেন্ডে ডাটা রিটার্ন হবে!
-    try {
-      var cache = CacheService.getScriptCache();
-      var cachedOutput = cache.get(cacheKey);
-      if (cachedOutput) {
-        return ContentService.createTextOutput(cachedOutput).setMimeType(ContentService.MimeType.JSON);
-      }
-    } catch (errCacheGet) {}
+    if (!forceNoCache) {
+      try {
+        var cache = CacheService.getScriptCache();
+        var cachedOutput = cache.get(cacheKey);
+        if (cachedOutput) {
+          return ContentService.createTextOutput(cachedOutput).setMimeType(ContentService.MimeType.JSON);
+        }
+      } catch (errCacheGet) {}
+    }
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var configs = getAllConfigs(ss);
@@ -300,11 +303,11 @@ function doGet(e) {
     result.summary.currentBalance = result.summary.totalDeposit - result.summary.totalExpense;
     
     var outputJson = JSON.stringify(result);
-    // পরবর্তী ৬০ সেকেন্ডের জন্য ইন-মেমোরি ক্যাশ সংরক্ষণ (যাতে লোড হতে কোনো দেরি না হয়)
+    // পরবর্তী ১০ সেকেন্ডের জন্য ইন-মেমোরি ক্যাশ সংরক্ষণ (যাতে লাইভ রিয়েল-টাইম অটো-সিঙ্ক দ্রুত কাজ করে)
     try {
       if (outputJson.length < 95000) {
         var cache = CacheService.getScriptCache();
-        cache.put(cacheKey, outputJson, 60);
+        cache.put(cacheKey, outputJson, 10);
       }
     } catch (errCachePut) {}
 
@@ -329,6 +332,11 @@ function clearScriptCache() {
       cache.remove("manobota_cache_" + encodeURIComponent(sheets[i].getName()));
     }
   } catch (e) {}
+}
+
+// গুগল শিটে কেউ সরাসরি কোনো সেল পরিবর্তন বা এডিট করলে স্বয়ংক্রিয়ভাবে ক্যাশ মুছে যাবে
+function onEdit(e) {
+  clearScriptCache();
 }
 
 // ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (Write API)
