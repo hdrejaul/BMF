@@ -120,9 +120,11 @@ function doGet(e) {
       }
     }
 
-    // নোটিশ পড়া: প্রথমে Notice ট্যাব চেক (যদি থাকে), না থাকলে Config ট্যাব থেকে
+    // নোটিশ পড়া: সরাসরি সেন্ট্রাল Config ট্যাব থেকে
     var noticeText = configs.NOTICE_TEXT || "";
     var noticeVisible = (configs.NOTICE_VISIBLE !== "false");
+
+    // ফলব্যাক: যদি পুরনো Notice ট্যাব এখনও থাকে, তার টেক্সট Config-এ এনে Notice ট্যাব অটো ডিলিট করা হবে
     try {
       var noticeSheet = ss.getSheetByName("Notice");
       if (noticeSheet && noticeSheet.getLastRow() >= 1) {
@@ -130,12 +132,15 @@ function doGet(e) {
         var nVis = noticeSheet.getRange(1, 2).getValue();
         if (nText !== null && nText !== undefined && String(nText).trim() !== "") {
           noticeText = String(nText).trim();
+          setStoredConfig(ss, "NOTICE_TEXT", noticeText);
         }
         if (nVis !== null && nVis !== undefined && String(nVis).trim() !== "") {
           noticeVisible = (String(nVis).toLowerCase() !== "false");
+          setStoredConfig(ss, "NOTICE_VISIBLE", noticeVisible ? "true" : "false");
         }
+        ss.deleteSheet(noticeSheet);
       }
-    } catch (errNoticeRead) {}
+    } catch (errNoticeClean) {}
 
     if (!noticeText) {
       noticeText = "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।";
@@ -450,28 +455,26 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // ঘ) নোটিশ আপডেট করা (Config ও Notice উভয় শিটেই সেভ করা)
+    // ঘ) নোটিশ আপডেট করা (সরাসরি সেন্ট্রাল Config ট্যাবে সেভ হবে)
     if (body.action === "updateNotice") {
       var noticeText = String(body.text || "").trim();
       var noticeVis = (body.visible !== false && String(body.visible) !== "false") ? "true" : "false";
 
-      // ১. সেন্ট্রাল Config শিটে আপডেট করা
+      // সেন্ট্রাল Config শিটে আপডেট করা
       setStoredConfig(ss, "NOTICE_TEXT", noticeText);
       setStoredConfig(ss, "NOTICE_VISIBLE", noticeVis);
 
-      // ২. Notice ট্যাবেও আপডেট রাখা
+      // পুরানো Notice ট্যাব থাকলে তা ডিলিট করে দেওয়া যাতে অপ্রয়োজনীয় ট্যাব না থাকে
       try {
-        var noticeSheet = ss.getSheetByName("Notice");
-        if (!noticeSheet) {
-          noticeSheet = ss.insertSheet("Notice");
+        var oldNoticeSheet = ss.getSheetByName("Notice");
+        if (oldNoticeSheet) {
+          ss.deleteSheet(oldNoticeSheet);
         }
-        noticeSheet.getRange(1, 1).setValue(noticeText);
-        noticeSheet.getRange(1, 2).setValue(noticeVis);
-      } catch (errNoticeWrite) {}
+      } catch (errDelNotice) {}
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        message: "নোটিশ সফলভাবে শিটে আপডেট হয়েছে!"
+        message: "নোটিশ সফলভাবে Config ট্যাবে আপডেট হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
