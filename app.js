@@ -1915,20 +1915,20 @@ window.shareToWhatsApp = shareToWhatsApp;
 window.downloadDataJson = downloadDataJson;
 window.copyToClipboard = copyToClipboard;
 
-// ডোনেশন মডালে ব্যাংক একাউন্ট টগল (Hide/Show)
-function toggleBankDetails() {
-  const container = document.getElementById('bankDetailsContainer');
-  const icon = document.getElementById('bankToggleIcon');
-  if (container) {
-    const isHidden = container.classList.contains('hidden');
-    if (isHidden) {
-      container.classList.remove('hidden');
-      if (icon) icon.style.transform = 'rotate(180deg)';
-    } else {
-      container.classList.add('hidden');
-      if (icon) icon.style.transform = 'rotate(0deg)';
-    }
-    if (window.lucide) lucide.createIcons();
-  }
+// ডোনেশন মডালে ব্যাংক একাউন্ট বিবরণী পপআপ (Zoomed Details Modal)
+function openBankModal() {
+  openModal('bankModal');
+  if (window.lucide) lucide.createIcons();
 }
+
+function closeBankModal() {
+  closeModal('bankModal');
+}
+
+function toggleBankDetails() {
+  openBankModal();
+}
+
+window.openBankModal = openBankModal;
+window.closeBankModal = closeBankModal;
 window.toggleBankDetails = toggleBankDetails;
