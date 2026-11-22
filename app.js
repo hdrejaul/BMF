@@ -98,6 +98,9 @@ function formatDateDisplay(dateStr, includeYear = false) {
 
 // অ্যাপ রান
 async function startApp() {
+  // পেজ ওপেন হওয়ার সাথে সাথে তাৎক্ষণিক নোটিশ ইনিট (০ মিলিসেকেন্ডে রেন্ডার)
+  initNotice();
+
   setupEvents();
   updateAdminUI();
 

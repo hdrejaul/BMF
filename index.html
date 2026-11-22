@@ -36,6 +36,24 @@
           <marquee behavior="alternate" direction="left" scrollamount="1" scrolldelay="25" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
             <span id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-xs sm:text-sm py-0.5">📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।</span>
           </marquee>
+          <script>
+            (function(){
+              try {
+                var s = localStorage.getItem('bm_custom_notice');
+                if (s) {
+                  var p = JSON.parse(s);
+                  if (p && p.text) {
+                    var el = document.getElementById('noticeBannerText');
+                    if (el) el.textContent = p.text;
+                    if (p.visible === false) {
+                      var b = document.getElementById('noticeBanner');
+                      if (b) b.classList.add('hidden');
+                    }
+                  }
+                }
+              } catch(e){}
+            })();
+          </script>
         </div>
 
         <!-- Quick Edit Button (Admin Only) -->
