@@ -1339,11 +1339,15 @@ function render() {
 
           <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]" title="দাতাদের থেকে সরাসরি মোট সংগৃহীত অনুদান">সরাসরি সংগ্রহ:</span>
-              <span class="font-mono font-semibold text-slate-200">${formatTaka(directCollected || received)}</span>
+              <span class="text-slate-400 text-[11px]" title="${isAdmin ? 'সরাসরি দাতাদের থেকে মোট সংগ্রহ' : 'মোট গ্রহণকৃত তহবিল'}">
+                ${isAdmin && (transferredOut > 0 || transferredIn > 0) ? 'সরাসরি সংগ্রহ:' : 'মোট গ্রহণ:'}
+              </span>
+              <span class="font-mono font-semibold text-slate-200">
+                ${formatTaka(isAdmin && (transferredOut > 0 || transferredIn > 0) ? (directCollected || received) : received)}
+              </span>
             </div>
 
-            ${transferredOut > 0 ? `
+            ${(isAdmin && transferredOut > 0) ? `
               <div class="flex items-center justify-between text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20 text-[11px]">
                 <span class="flex items-center gap-1 text-slate-300">
                   <i data-lucide="arrow-up-right" class="w-3 h-3 text-amber-400 shrink-0"></i>
@@ -1353,7 +1357,7 @@ function render() {
               </div>
             ` : ''}
 
-            ${transferredIn > 0 ? `
+            ${(isAdmin && transferredIn > 0) ? `
               <div class="flex items-center justify-between text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20 text-[11px]">
                 <span class="flex items-center gap-1 text-slate-300">
                   <i data-lucide="arrow-down-left" class="w-3 h-3 text-indigo-400 shrink-0"></i>
@@ -1363,7 +1367,7 @@ function render() {
               </div>
             ` : ''}
 
-            ${(transferredOut > 0 || transferredIn > 0) ? `
+            ${(isAdmin && (transferredOut > 0 || transferredIn > 0)) ? `
               <div class="flex items-center justify-between text-slate-400 text-[11px] pt-0.5">
                 <span>কার্যকর তহবিল:</span>
                 <span class="font-mono font-bold text-cyan-300">${formatTaka(received)}</span>
