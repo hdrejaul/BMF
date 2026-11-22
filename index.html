@@ -1207,12 +1207,6 @@
       var hash = window.location.hash.toLowerCase();
       var href = window.location.href.toLowerCase();
       var isCurrentlyAdmin = (localStorage.getItem("bm_is_admin") === "true") || (sessionStorage.getItem("bm_is_admin") === "true");
-      
-      // এডমিন মোডে অনুদান বাটন হাইড রাখা
-      if (isCurrentlyAdmin) {
-        var dBtn = document.getElementById("donateInfoBtn");
-        if (dBtn) dBtn.style.display = "none";
-      }
 
       if (!isCurrentlyAdmin && (hash === "#admin" || href.indexOf("#admin") !== -1 || href.indexOf("?admin") !== -1 || href.indexOf("&admin") !== -1)) {
         openModal("loginModal");
