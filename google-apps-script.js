@@ -859,3 +859,38 @@ function normalizeMethod(m) {
   if (s.indexOf("rocket") !== -1 || s.indexOf("রকেট") !== -1) return "Rocket";
   return "Bkash";
 }
+
+// ==========================================
+// নতুন ভার্সন Deploy না করেই টেস্ট করার হেল্পার ফাংশন
+// ==========================================
+
+// ১. শিট থেকে ডাটা পড়ার টেস্ট (উপরে ফাংশন সিলেক্ট করে 'Run' চাপুন)
+function testFetchData() {
+  var output = doGet();
+  var json = JSON.parse(output.getContent());
+  Logger.log("=== মোট জমা (ট্রান্সফার ছাড়া) ===");
+  Logger.log(json.summary.totalDeposit);
+  Logger.log("=== দায়িত্বশীলদের হিসাব ===");
+  Logger.log(json.receivers);
+  Logger.log("=== জমার তালিকা (প্রথম ৩টি) ===");
+  Logger.log(json.deposits.slice(0, 3));
+}
+
+// ২. তহবিল স্থানান্তর টেস্ট
+function testTransferSimulation() {
+  var fakeEvent = {
+    postData: {
+      contents: JSON.stringify({
+        action: "transferFund",
+        pin: "2026",
+        from: "Rejaul",
+        to: "Arman",
+        amount: 10,
+        method: "Cash",
+        note: "টেস্ট স্থানান্তর"
+      })
+    }
+  };
+  var res = doPost(fakeEvent);
+  Logger.log("ফলাফল: " + res.getContent());
+}
