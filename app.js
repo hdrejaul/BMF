@@ -1079,9 +1079,8 @@ function render() {
   // ১. জমার তালিকা রেন্ডার
   const depTbody = document.getElementById('depositsTbody');
   if (depTbody) {
-    // সাধারণ ভিজিটররা ট্রান্সফার দেখতে পাবে না, শুধু আসল অনুদান দেখবে।
-    // শুধুমাত্র এডমিন লগইন থাকলে ট্রান্সফার দেখতে পারবে।
-    const displayDeposits = isAdmin ? currentData.deposits : realDeposits;
+    // সাধারণ ভিজিটর ও এডমিন—উভয়কেই স্বচ্ছতার সাথে সমস্ত জমা ও স্থানান্তর দেখানো
+    const displayDeposits = currentData.deposits;
 
     if (displayDeposits.length === 0) {
       depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
@@ -1089,34 +1088,51 @@ function render() {
       depTbody.innerHTML = displayDeposits.map((item, idx) => {
         const isTrans = isTransferItem(item);
 
-        // যদি ট্রান্সফার এন্ট্রি হয় (শুধুমাত্র এডমিনদের স্ক্রিনে দৃশ্যমান)
+        // যদি ট্রান্সফার এন্ট্রি হয় (আলাদা চোখ ধাঁধানো স্পেশাল কালার, বর্ডার ও স্পষ্ট ব্যাজ)
         if (isTrans) {
           return `
-            <tr class="hover:bg-indigo-950/30 bg-indigo-950/20 transition-colors border-l-2 border-indigo-500/80">
-              <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
-              <td class="py-2.5 px-3 text-xs">
-                <span class="text-indigo-300 font-medium flex items-center gap-1.5">
-                  <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
-                  <span>${item.donor || 'তহবিল হস্তান্তর'}</span>
+            <tr class="bg-indigo-950/45 hover:bg-indigo-900/50 transition-colors border-l-4 border-indigo-500 shadow-sm">
+              <td class="py-3 px-3 text-indigo-400 font-mono text-[11px] font-bold">${idx + 1}</td>
+              <td class="py-3 px-3 text-xs">
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-indigo-200 font-bold flex items-center gap-1.5">
+                    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+                    <span>${item.donor || 'তহবিল হস্তান্তর'}</span>
+                  </span>
+                  <span class="text-[10px] text-indigo-400/80 font-medium">অভ্যন্তরীণ তহবিল হস্তান্তর</span>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-xs">
+                <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-200 text-[11px] border border-indigo-500/40 font-bold inline-flex items-center gap-1">
+                  <span>➔</span> ${item.receiver || '—'}
                 </span>
               </td>
-              <td class="py-2.5 px-3 text-xs">
-                <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 text-[11px] border border-indigo-500/20 font-medium">${item.receiver || '—'}</span>
+              <td class="py-3 px-2.5 text-xs">
+                <div class="flex flex-col gap-0.5">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] border border-indigo-500/50 font-bold w-max flex items-center gap-1">
+                    <i data-lucide="repeat" class="w-2.5 h-2.5 text-indigo-300"></i>
+                    <span>হস্তান্তর</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-medium pl-1">${item.method || 'Cash'}</span>
+                </div>
               </td>
-              <td class="py-2.5 px-2.5 text-xs">
-                <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[10px] border border-indigo-500/30 font-medium">হস্তান্তর</span>
-              </td>
-              <td class="py-2.5 px-3 text-right font-mono font-bold ${item.amount < 0 ? 'text-rose-400' : 'text-emerald-400'} text-xs">
-                ${item.amount < 0 ? `-৳${Math.abs(item.amount).toLocaleString()}` : `+৳${item.amount.toLocaleString()}`}
+              <td class="py-3 px-3 text-right font-mono font-bold text-indigo-300 text-xs">
+                <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/30">
+                  ⇄ ${formatTaka(item.amount)}
+                </span>
               </td>
               <!-- রশিদ কলাম (হস্তান্তরের জন্য রশিদের প্রয়োজন নেই) -->
-              <td class="py-2.5 px-2 text-center admin-action-col text-slate-600 font-mono text-xs">—</td>
-              <!-- এডিট বাটন -->
-              <td class="py-2.5 px-3 text-center admin-action-col">
-                <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-              </td>
+              ${isAdmin ? `
+                <td class="py-3 px-2 text-center admin-action-col text-slate-600 font-mono text-xs">—</td>
+              ` : ''}
+              <!-- এডিট বাটন (শুধুমাত্র এডমিন) -->
+              ${isAdmin ? `
+                <td class="py-3 px-3 text-center admin-action-col">
+                  <button onclick="openEditDeposit(${item.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </td>
+              ` : ''}
             </tr>
           `;
         }
@@ -1270,10 +1286,6 @@ function render() {
     });
 
     recContainer.innerHTML = sortedReceivers.map(r => {
-      const received = Number(r.received) || 0;
-      const expense = Number(r.expense) || 0;
-      const bal = Number(r.balance) || (received - expense);
-      const hasFund = bal > 0;
       const nameKey = (r.name || '').toLowerCase();
       const imgPath = memberImages[nameKey] || '';
       const phone = memberPhones[nameKey] || '';
@@ -1294,6 +1306,12 @@ function render() {
       const transferredIn = currentData.deposits
         .filter(d => d.isTransfer && (d.receiver || '').trim().toLowerCase() === nameKey)
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+
+      const netCalc = directCollected + transferredIn - transferredOut;
+      const received = (transferredOut > 0 || transferredIn > 0) ? netCalc : (Number(r.received) || directCollected);
+      const expense = Number(r.expense) || 0;
+      const bal = received - expense;
+      const hasFund = bal > 0;
 
       return `
         <div class="relative rounded-2xl p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
@@ -1339,15 +1357,15 @@ function render() {
 
           <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]" title="${isAdmin ? 'সরাসরি দাতাদের থেকে মোট সংগ্রহ' : 'মোট গ্রহণকৃত তহবিল'}">
-                ${isAdmin && (transferredOut > 0 || transferredIn > 0) ? 'সরাসরি সংগ্রহ:' : 'মোট গ্রহণ:'}
+              <span class="text-slate-400 text-[11px]" title="${(transferredOut > 0 || transferredIn > 0) ? 'সরাসরি দাতাদের থেকে সংগৃহীত মোট অনুদান' : 'মোট গ্রহণকৃত তহবিল'}">
+                ${(transferredOut > 0 || transferredIn > 0) ? 'সরাসরি সংগ্রহ:' : 'মোট গ্রহণ:'}
               </span>
               <span class="font-mono font-semibold text-slate-200">
-                ${formatTaka(isAdmin && (transferredOut > 0 || transferredIn > 0) ? (directCollected || received) : received)}
+                ${formatTaka((transferredOut > 0 || transferredIn > 0) ? (directCollected || received) : received)}
               </span>
             </div>
 
-            ${(isAdmin && transferredOut > 0) ? `
+            ${transferredOut > 0 ? `
               <div class="flex items-center justify-between text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20 text-[11px]">
                 <span class="flex items-center gap-1 text-slate-300">
                   <i data-lucide="arrow-up-right" class="w-3 h-3 text-amber-400 shrink-0"></i>
@@ -1357,7 +1375,7 @@ function render() {
               </div>
             ` : ''}
 
-            ${(isAdmin && transferredIn > 0) ? `
+            ${transferredIn > 0 ? `
               <div class="flex items-center justify-between text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-lg border border-indigo-500/20 text-[11px]">
                 <span class="flex items-center gap-1 text-slate-300">
                   <i data-lucide="arrow-down-left" class="w-3 h-3 text-indigo-400 shrink-0"></i>
@@ -1367,9 +1385,9 @@ function render() {
               </div>
             ` : ''}
 
-            ${(isAdmin && (transferredOut > 0 || transferredIn > 0)) ? `
-              <div class="flex items-center justify-between text-slate-400 text-[11px] pt-0.5">
-                <span>কার্যকর তহবিল:</span>
+            ${(transferredOut > 0 || transferredIn > 0) ? `
+              <div class="flex items-center justify-between text-slate-300 text-[11px] pt-0.5 px-2 py-0.5 rounded-lg bg-cyan-950/30 border border-cyan-500/20">
+                <span class="text-cyan-400 font-semibold">কার্যকর তহবিল:</span>
                 <span class="font-mono font-bold text-cyan-300">${formatTaka(received)}</span>
               </div>
             ` : ''}
