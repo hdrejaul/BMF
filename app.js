@@ -1294,17 +1294,17 @@ function render() {
 
       // এই দায়িত্বশীলের সরাসরি দাতাদের থেকে মোট সংগ্রহ (যা জমার তালিকার ফিল্টারের সাথে হুবহু মিলবে)
       const directCollected = currentData.deposits
-        .filter(d => !d.isTransfer && (d.receiver || '').trim().toLowerCase() === nameKey)
+        .filter(d => !isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey)
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
       // এই ব্যক্তি অন্যকে কত টাকা হস্তান্তর দিয়েছেন (যেমন: Rejaul (Transfer))
       const transferredOut = currentData.deposits
-        .filter(d => d.isTransfer && (d.donor || '').toLowerCase().includes(nameKey))
+        .filter(d => isTransferItem(d) && (d.donor || '').toLowerCase().includes(nameKey))
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
       // এই ব্যক্তি অন্যের থেকে কত টাকা হস্তান্তর পেয়েছেন
       const transferredIn = currentData.deposits
-        .filter(d => d.isTransfer && (d.receiver || '').trim().toLowerCase() === nameKey)
+        .filter(d => isTransferItem(d) && (d.receiver || '').trim().toLowerCase() === nameKey)
         .reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
       const netCalc = directCollected + transferredIn - transferredOut;
@@ -2009,6 +2009,7 @@ function exportToExcelCSV() {
   csvContent += `রিপোর্ট তৈরির তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n\n`;
 
   // সামারি
+  const realDeposits = currentData.deposits.filter(d => !(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer')));
   const totalDep = (currentData.summary && typeof currentData.summary.totalDeposit === 'number') 
     ? currentData.summary.totalDeposit 
     : realDeposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
