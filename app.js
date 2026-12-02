@@ -1633,10 +1633,12 @@ function renderDistributions() {
   const tbody = document.getElementById('distributionsTbody');
   const countBadge = document.getElementById('statDistCount');
   const headerBadge = document.getElementById('headerDistBadge');
+  const tabBadge = document.getElementById('distPageTabBadge');
   const list = Array.isArray(currentData.distributions) ? currentData.distributions : [];
 
   if (countBadge) countBadge.textContent = `মোট ${list.length} পরিবার`;
   if (headerBadge) headerBadge.textContent = String(list.length);
+  if (tabBadge) tabBadge.textContent = `উদ্যোগ: ${currentData.tabName || 'চলমান'}`;
   if (!tbody) return;
 
   const q = (document.getElementById('distSearchInput')?.value || '').trim().toLowerCase();
@@ -2833,8 +2835,46 @@ function copySiteShareLink(btn) {
 window.openBankModal = openBankModal;
 window.closeBankModal = closeBankModal;
 window.toggleBankDetails = toggleBankDetails;
+function openDistributionPage(updateHash = true) {
+  const dash = document.getElementById('dashboardView');
+  const distPage = document.getElementById('distributionPageView');
+  if (dash) dash.classList.add('hidden');
+  if (distPage) distPage.classList.remove('hidden');
+  renderDistributions();
+  updateAdminUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (updateHash && window.location.hash !== '#distributions') {
+    history.pushState({ page: 'distributions' }, '', '#distributions');
+  }
+}
+
+function closeDistributionPage(updateHash = true) {
+  const dash = document.getElementById('dashboardView');
+  const distPage = document.getElementById('distributionPageView');
+  if (distPage) distPage.classList.add('hidden');
+  if (dash) dash.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (updateHash && window.location.hash === '#distributions') {
+    history.pushState({ page: 'dashboard' }, '', window.location.pathname + window.location.search);
+  }
+}
+
+window.addEventListener('popstate', () => {
+  if (window.location.hash === '#distributions') {
+    openDistributionPage(false);
+  } else {
+    closeDistributionPage(false);
+  }
+});
+
+if (window.location.hash === '#distributions') {
+  setTimeout(() => openDistributionPage(false), 50);
+}
+
 window.shareWebsite = shareWebsite;
 window.shareSitePlatform = shareSitePlatform;
 window.copySiteShareLink = copySiteShareLink;
 window.openEditDist = openEditDist;
 window.deleteDistribution = deleteDistribution;
+window.openDistributionPage = openDistributionPage;
+window.closeDistributionPage = closeDistributionPage;
