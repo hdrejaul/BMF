@@ -1419,8 +1419,8 @@
     setTimeout(checkAdminHashImmediate, 100);
     setTimeout(checkAdminHashImmediate, 350);
   </script>
-  <!-- Design 4: ভাসমান "দান করুন" ফ্লোটিং বাটন -->
-  <button id="floatingDonateBtn" class="fixed bottom-5 right-5 z-40 anim-nudge px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 ring-2 ring-amber-200/80 flex items-center gap-2 cursor-pointer active:scale-95 transition-transform print:hidden" title="অনুদান পাঠাতে ক্লিক করুন">
+  <!-- Design 4: ভাসমান "দান করুন" ফ্লোটিং বাটন (ব্যানার ১ স্ক্রল হয়ে হাইড হলে দৃশ্যমান হবে) -->
+  <button id="floatingDonateBtn" class="fixed bottom-5 right-5 z-40 anim-nudge px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 ring-2 ring-amber-200/80 flex items-center gap-2 cursor-pointer active:scale-95 transition-all duration-300 opacity-0 scale-90 pointer-events-none print:hidden" title="অনুদান পাঠাতে ক্লিক করুন">
     <span class="text-base anim-heartbeat inline-block">❤️</span>
     <span>দান করুন</span>
   </button>

@@ -278,8 +278,35 @@ function setupEvents() {
     openModal('donateModal');
     lucide.createIcons();
   };
-  document.getElementById('donateInfoBtn')?.addEventListener('click', handleOpenDonateModal);
-  document.getElementById('floatingDonateBtn')?.addEventListener('click', handleOpenDonateModal);
+  const donateInfoBtnEl = document.getElementById('donateInfoBtn');
+  const floatingDonateBtnEl = document.getElementById('floatingDonateBtn');
+  donateInfoBtnEl?.addEventListener('click', handleOpenDonateModal);
+  floatingDonateBtnEl?.addEventListener('click', handleOpenDonateModal);
+
+  // স্ক্রল করে #donateInfoBtn (১) ভিউপোর্ট থেকে হারিয়ে গেলে #floatingDonateBtn (৪) দেখানো
+  if (donateInfoBtnEl && floatingDonateBtnEl) {
+    const toggleFloatingBtn = (show) => {
+      if (show) {
+        floatingDonateBtnEl.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+        floatingDonateBtnEl.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+      } else {
+        floatingDonateBtnEl.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+        floatingDonateBtnEl.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => toggleFloatingBtn(!entry.isIntersecting));
+      }, { threshold: 0.05 });
+      observer.observe(donateInfoBtnEl);
+    } else {
+      window.addEventListener('scroll', () => {
+        const rect = donateInfoBtnEl.getBoundingClientRect();
+        toggleFloatingBtn(rect.bottom <= 0 || rect.top >= window.innerHeight);
+      }, { passive: true });
+    }
+  }
   document.getElementById('closeDonateModal')?.addEventListener('click', () => closeModal('donateModal'));
   document.getElementById('closeReceiptModal')?.addEventListener('click', () => closeModal('receiptModal'));
 
