@@ -150,12 +150,15 @@ async function startApp() {
   if (inp && currentApi) inp.value = currentApi;
 
   // ব্যাকগ্রাউন্ডে গুগল শিট থেকে লাইভ সিঙ্ক (ইউজারকে আটকে রাখবে না)
-  loadGlobalData(true);
+  loadGlobalData(true).then(() => {
+    // নতুন কোনো দাতা প্রথমবার শেয়ার করা রশিদ লিংকে (?receipt=ID) ঢুকলে লাইভ ডাটা আসার পর রশিদ ওপেন নিশ্চিত করা
+    checkUrlReceipt();
+  });
 
   // স্বয়ংক্রিয় ব্যাকগ্রাউন্ড অটো-সিঙ্ক ইঞ্জিন চালু (কোনো রিফ্রেশ ছাড়াই রিয়েল-টাইম আপডেট)
   initAutoSync();
 
-  // যদি কেউ ডিরেক্ট রশিদের শেয়ার লিংকে ঢোকে (?receipt=ID), তবে অটো রিসিট ওপেন হবে
+  // যদি ক্যাশে আগে থেকেই থাকে, তবে তাৎক্ষণিক রিসিট ওপেন হবে
   checkUrlReceipt();
 }
 
@@ -1917,9 +1920,13 @@ function checkUrlReceipt() {
   if (receiptParam) {
     const rId = parseInt(receiptParam, 10);
     if (rId) {
-      setTimeout(() => {
-        viewReceipt(rId);
-      }, 350);
+      const modal = document.getElementById('receiptModal');
+      const isAlreadyOpen = modal && !modal.classList.contains('hidden') && String(currentReceiptId) === String(rId);
+      if (!isAlreadyOpen) {
+        setTimeout(() => {
+          viewReceipt(rId);
+        }, 300);
+      }
     }
   }
 }
