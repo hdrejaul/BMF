@@ -1632,9 +1632,11 @@ function getDistItemBadge(itemStr) {
 function renderDistributions() {
   const tbody = document.getElementById('distributionsTbody');
   const countBadge = document.getElementById('statDistCount');
+  const headerBadge = document.getElementById('headerDistBadge');
   const list = Array.isArray(currentData.distributions) ? currentData.distributions : [];
 
   if (countBadge) countBadge.textContent = `মোট ${list.length} পরিবার`;
+  if (headerBadge) headerBadge.textContent = String(list.length);
   if (!tbody) return;
 
   const q = (document.getElementById('distSearchInput')?.value || '').trim().toLowerCase();

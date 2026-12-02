@@ -118,6 +118,13 @@
 
         </button>
 
+        <!-- বন্টন তালিকা বাটন (সবার জন্য) -->
+        <button id="openDistModalBtn" onclick="openModal('distListModal'); if(window.lucide) lucide.createIcons();" title="সহায়তা ও বন্টন তালিকা দেখুন" class="p-1.5 sm:px-3 sm:py-2 rounded-xl bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 hover:text-teal-200 border border-teal-500/40 hover:border-teal-400 transition-colors text-xs flex items-center gap-1.5 cursor-pointer shadow-sm">
+          <i data-lucide="package-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-teal-400"></i>
+          <span class="hidden sm:inline font-semibold">বন্টন তালিকা</span>
+          <span id="headerDistBadge" class="px-1.5 py-0.5 rounded-full bg-teal-500/25 text-teal-200 font-mono font-bold text-[10px] leading-none">0</span>
+        </button>
+
         <button id="refreshBtn" title="গুগল শিটের সাথে লাইভ সংযুক্ত (অটো-সিঙ্ক সক্রিয়, ক্লিক করে এখনই রিফ্রেশ করুন)" class="p-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition-colors text-xs flex items-center gap-1.5 group cursor-pointer shadow-sm">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -352,54 +359,6 @@
       <!-- Modern Grid of 4 Cards: Rejaul, Arman, Fayez, Faruk -->
       <div id="receiversPills" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <!-- Rendered via JS -->
-      </div>
-    </div>
-
-    <!-- সহায়তা ও বন্টন তালিকা (Distribution List) -->
-    <div id="distributionSection" class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-xl">
-      <div class="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
-            <i data-lucide="package-check" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="font-bold text-white text-xs sm:text-base">সহায়তা ও বন্টন তালিকা (Distribution List)</h2>
-              <span id="statDistCount" class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold">মোট ০ পরিবার</span>
-            </div>
-            <p class="text-[10px] sm:text-xs text-slate-400 mt-0.5">আমাদের উদ্যোগ থেকে যাদের মাঝে সহায়তা পৌঁছে দেওয়া হয়েছে</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="distPrivacyBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1">
-            <i data-lucide="eye-off" class="w-3 h-3"></i> নাম গোপন (সম্মান সুরক্ষা)
-          </span>
-          <div class="relative">
-            <input id="distSearchInput" type="text" placeholder="এলাকা বা ধরন খুঁজুন..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 w-44 sm:w-52">
-          </div>
-          <button id="distSectionAddBtn" class="hidden admin-action-col px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center gap-1 shadow cursor-pointer">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>যোগ করুন</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 z-10 text-slate-400 font-medium">
-            <tr>
-              <th class="py-2.5 px-3 w-12">নং</th>
-              <th class="py-2.5 px-3">প্রাপকের পরিচয়</th>
-              <th class="py-2.5 px-3">এলাকা / ঠিকানা</th>
-              <th class="py-2.5 px-3">প্রদত্ত সহায়তা</th>
-              <th class="py-2.5 px-3 text-center admin-action-col hidden">অ্যাকশন</th>
-            </tr>
-          </thead>
-          <tbody id="distributionsTbody" class="divide-y divide-slate-800/50 text-slate-200">
-            <tr><td colspan="4" class="py-6 text-center text-slate-500">এখনো কোনো বন্টন তথ্য যোগ করা হয়নি</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
 
@@ -1473,6 +1432,57 @@
     setTimeout(checkAdminHashImmediate, 100);
     setTimeout(checkAdminHashImmediate, 350);
   </script>
+  <!-- সহায়তা ও বন্টন তালিকা মডাল (Distribution List Modal) -->
+  <div id="distListModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeModal('distListModal')">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-3.5 sm:p-4 border-b border-slate-800 bg-slate-900/95 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
+            <i data-lucide="package-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-bold text-white text-sm sm:text-base">সহায়তা ও বন্টন তালিকা (Distribution List)</h3>
+              <span id="statDistCount" class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 font-bold">মোট 0 পরিবার</span>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-400 mt-0.5">আমাদের উদ্যোগ থেকে যাদের মাঝে সহায়তা পৌঁছে দেওয়া হয়েছে</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="distPrivacyBadge" class="text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1">
+            <i data-lucide="eye-off" class="w-3 h-3"></i> নাম গোপন (সম্মান সুরক্ষা)
+          </span>
+          <input id="distSearchInput" type="text" placeholder="এলাকা বা ধরন খুঁজুন..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-500 w-40 sm:w-48">
+          <button id="distSectionAddBtn" class="hidden admin-action-col px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center gap-1 shadow cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>যোগ করুন</span>
+          </button>
+          <button type="button" onclick="closeModal('distListModal')" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 ml-auto sm:ml-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto flex-1">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 z-10 text-slate-400 font-medium">
+            <tr>
+              <th class="py-2.5 px-3 w-12">নং</th>
+              <th class="py-2.5 px-3">প্রাপকের পরিচয়</th>
+              <th class="py-2.5 px-3">এলাকা / ঠিকানা</th>
+              <th class="py-2.5 px-3">প্রদত্ত সহায়তা</th>
+              <th class="py-2.5 px-3 text-center admin-action-col hidden">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="distributionsTbody" class="divide-y divide-slate-800/50 text-slate-200">
+            <tr><td colspan="4" class="py-8 text-center text-slate-500">এখনো কোনো বন্টন তথ্য যোগ করা হয়নি</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- নতুন বন্টন যোগ মডাল (Add Distribution Modal) -->
   <div id="addDistModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeModal('addDistModal')">
     <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-5 shadow-2xl">
