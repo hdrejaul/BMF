@@ -53,7 +53,7 @@ function getActiveApiUrl() {
 
 // কার্যকর উদ্যোগ / শিট ট্যাব পাওয়া
 function getActiveTab() {
-  return localStorage.getItem('bm_sheet_tab') || "";
+  return isAdmin ? (localStorage.getItem('bm_sheet_tab') || "") : "";
 }
 
 // ডাইনামিক এডমিন পিন (শুধুমাত্র কেন্দ্রীয় গুগল শিটে সেভ থাকা পিন)
@@ -175,7 +175,7 @@ window.addEventListener('load', () => {
 // গ্লোবাল ডাটা লোড ফাংশন
 async function loadGlobalData(isSilent = true) {
   const apiUrl = getActiveApiUrl();
-  const tabName = localStorage.getItem('bm_sheet_tab') || "";
+  const tabName = getActiveTab();
   
   if (apiUrl) {
     const fullFetchUrl = tabName 
@@ -275,6 +275,72 @@ function setupEvents() {
 
   document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, false));
   document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, true));
+
+  document.getElementById('setDefaultTabBtn')?.addEventListener('click', async () => {
+    const selectedTab = document.getElementById('adminTabSelect')?.value || currentData.tabName;
+    if (!selectedTab) return;
+    const btn = document.getElementById('setDefaultTabBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await postToSheet({
+        action: 'setActiveTab',
+        pin: getAdminPin(),
+        activeTab: selectedTab
+      });
+      if (res && res.status === 'success') {
+        currentData.defaultTab = selectedTab;
+        renderInitiativeSelector();
+        showToast(`✓ "${selectedTab}" এখন সবার জন্য ডিফল্ট উদ্যোগ হিসেবে সেট হয়েছে!`);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  document.getElementById('createNewTabBtn')?.addEventListener('click', () => {
+    openModal('createTabModal');
+    if (window.lucide) lucide.createIcons();
+  });
+
+  document.getElementById('createTabForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tabName = document.getElementById('inpNewTabName')?.value.trim();
+    const makeDefault = document.getElementById('chkMakeTabDefault')?.checked !== false;
+    if (!tabName) return;
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    const orig = btn ? btn.innerHTML : 'তৈরি করুন';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>ট্যাব তৈরি হচ্ছে...</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    try {
+      const res = await postToSheet({
+        action: 'createInitiativeTab',
+        pin: getAdminPin(),
+        tabName,
+        makeDefault
+      });
+      if (res && res.status === 'success') {
+        localStorage.setItem('bm_sheet_tab', tabName);
+        if (!currentData.availableTabs) currentData.availableTabs = [];
+        if (!currentData.availableTabs.includes(tabName)) currentData.availableTabs.push(tabName);
+        if (makeDefault) currentData.defaultTab = tabName;
+        closeModal('createTabModal');
+        e.target.reset();
+        showToast(`✓ নতুন উদ্যোগ "${tabName}" অটো ফর্মুলাসহ তৈরি হয়েছে!`);
+        loadGlobalData(false);
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+  });
 
   // User Feature 1: অনুদান পাঠান মডাল (হেডার ব্যানার + ভাসমান ফ্লোটিং বাটন)
   const handleOpenDonateModal = () => {
@@ -1753,10 +1819,23 @@ function renderInitiativeSelector() {
     if (tabs.length > 0) {
       adminSelect.innerHTML = tabs.map(t => {
         const isSelected = (t === currentTab) ? 'selected' : '';
-        return `<option value="${t}" ${isSelected}>${t}</option>`;
+        const isDef = (t === currentData.defaultTab) ? ' ★ (ডিফল্ট)' : '';
+        return `<option value="${t}" ${isSelected}>${t}${isDef}</option>`;
       }).join('');
     } else {
       adminSelect.innerHTML = `<option value="">মূল শিট (${currentTab || 'Default'})</option>`;
+    }
+  }
+
+  const defBtn = document.getElementById('setDefaultTabBtn');
+  if (defBtn) {
+    const isAlreadyDefault = currentData.defaultTab && currentTab === currentData.defaultTab;
+    if (isAlreadyDefault) {
+      defBtn.textContent = '✓ ডিফল্ট';
+      defBtn.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap';
+    } else {
+      defBtn.textContent = '★ ডিফল্ট করুন';
+      defBtn.className = 'px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap';
     }
   }
 
@@ -2520,7 +2599,7 @@ async function triggerAutoSync(isSilent = true) {
   isSyncing = true;
   updateSyncIndicator(true);
 
-  const tabName = localStorage.getItem('bm_sheet_tab') || "";
+  const tabName = getActiveTab();
   const fullFetchUrl = tabName 
     ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(tabName)}&_t=${Date.now()}` 
     : `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;

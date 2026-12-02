@@ -164,6 +164,7 @@ function doGet(e) {
     var result = {
       status: "success",
       tabName: sheet.getName(),
+      defaultTab: configs.ACTIVE_TAB || sheet.getName(),
       availableTabs: availableTabs,
       adminPin: configs.ADMIN_PIN || "1234",
       config: configs,
@@ -446,12 +447,71 @@ function doPost(e) {
       var tabToSet = String(body.activeTab || "").trim();
       if (tabToSet) {
         setStoredConfig(ss, "ACTIVE_TAB", tabToSet);
+        clearScriptCache();
         return ContentService.createTextOutput(JSON.stringify({
           status: "success",
           activeTab: tabToSet,
-          message: "সক্রিয় উদ্যোগ '" + tabToSet + "' সফলভাবে সেন্ট্রালি সেট হয়েছে!"
+          message: "সক্রিয় উদ্যোগ '" + tabToSet + "' সফলভাবে ডিফল্ট হিসেবে সেট হয়েছে!"
         })).setMimeType(ContentService.MimeType.JSON);
       }
+    }
+
+    // নতুন উদ্যোগের ট্যাব স্বয়ংক্রিয়ভাবে তৈরি করা (সব হেডার ও ফর্মুলা সহ)
+    if (body.action === "createInitiativeTab") {
+      if (String(body.pin).trim() !== currentPin) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "অননুমোদিত এক্সেস! ভুল পিন।"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var newTabName = String(body.tabName || "").trim();
+      if (!newTabName) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "নতুন উদ্যোগের নাম লিখুন!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      if (ss.getSheetByName(newTabName)) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "'" + newTabName + "' নামে ট্যাব ইতিমধ্যেই আছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      var newSheet = ss.insertSheet(newTabName);
+      // Row 2 Totals & Formulas
+      newSheet.getRange(2, 2).setValue("Total Deposit Amount");
+      newSheet.getRange(2, 6).setFormula('=SUMIF(C4:C, "<>*Transfer*", F4:F)');
+      newSheet.getRange(2, 11).setValue("Total Cost");
+      newSheet.getRange(2, 14).setFormula('=SUM(N4:N)');
+
+      // Row 3 Headers: Deposits (A-F), Expenses (H-N), Receivers (R-V), Distribution (X-AA)
+      newSheet.getRange(3, 1, 1, 6).setValues([["SL", "Date", "Donator Person", "Payment Method", "Receiver Person", "Amount"]]);
+      newSheet.getRange(3, 8, 1, 7).setValues([["SL", "Date", "Spender", "Description", "Per kg", "KG/Box", "Amount"]]);
+      newSheet.getRange(3, 18, 1, 5).setValues([["SL", "Received Person", "Received", "Expense", "Balance"]]);
+      newSheet.getRange(3, 24, 1, 4).setValues([["SL", "Beneficiary Name", "Address", "Item"]]);
+
+      // Default 4 Receivers with automatic formulas
+      var defMembers = ["Rejaul", "Arman", "Fayez", "Faruk"];
+      for (var mIdx = 0; mIdx < defMembers.length; mIdx++) {
+        var rNum = 4 + mIdx;
+        newSheet.getRange(rNum, 18).setValue(mIdx + 1);
+        newSheet.getRange(rNum, 19).setValue(defMembers[mIdx]);
+        newSheet.getRange(rNum, 20).setFormula('=SUMIF(E:E, S' + rNum + ', F:F) - SUMIF(C:C, S' + rNum + ' & " *Transfer*", F:F)');
+        newSheet.getRange(rNum, 21).setFormula('=SUMIF(J:J, S' + rNum + ', N:N)');
+        newSheet.getRange(rNum, 22).setFormula('=T' + rNum + '-U' + rNum);
+      }
+
+      if (body.makeDefault !== false) {
+        setStoredConfig(ss, "ACTIVE_TAB", newTabName);
+      }
+      clearScriptCache();
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        tabName: newTabName,
+        message: "নতুন উদ্যোগ '" + newTabName + "' সব ফর্মুলাসহ স্বয়ংক্রিয়ভাবে তৈরি হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
     // অন্যান্য এডমিন অ্যাকশনের জন্য পিন ভেরিফিকেশন

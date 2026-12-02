@@ -160,6 +160,12 @@
           <select id="adminTabSelect" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
             <option value="">মূল শিট (ডিফল্ট)</option>
           </select>
+          <button id="setDefaultTabBtn" type="button" title="এই উদ্যোগটিকে সবার জন্য ডিফল্ট হিসেবে সেট করুন" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer whitespace-nowrap">
+            ✓ ডিফল্ট
+          </button>
+          <button id="createNewTabBtn" type="button" title="নতুন উদ্যোগের জন্য অটো ফর্মুলাসহ শিট ট্যাব তৈরি করুন" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap">
+            + নতুন ট্যাব
+          </button>
         </div>
       </div>
 
@@ -1495,6 +1501,41 @@
     setTimeout(checkAdminHashImmediate, 100);
     setTimeout(checkAdminHashImmediate, 350);
   </script>
+  <!-- নতুন উদ্যোগ ট্যাব তৈরি মডাল (Create Initiative Tab Modal) -->
+  <div id="createTabModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeModal('createTabModal')">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm">নতুন উদ্যোগ ট্যাব তৈরি করুন</h3>
+            <p class="text-[11px] text-slate-400">সব কলাম ও ফর্মুলা স্বয়ংক্রিয়ভাবে সেট হয়ে যাবে</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('createTabModal')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="createTabForm" class="py-4 space-y-3">
+        <div>
+          <label class="text-xs text-slate-300 font-medium block mb-1">নতুন উদ্যোগের নাম</label>
+          <input type="text" id="inpNewTabName" required placeholder="যেমন: শীতবস্ত্র ২০২৭ বা Ramadan 2028" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="chkMakeTabDefault" checked class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-0">
+          <span>তৈরি করার সাথে সাথে সবার জন্য <strong>ডিফল্ট উদ্যোগ</strong> হিসেবে সেট করুন</span>
+        </label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>অটো ফর্মুলাসহ ট্যাব তৈরি করুন</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- নতুন বন্টন যোগ মডাল (Add Distribution Modal) -->
   <div id="addDistModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target === this) closeModal('addDistModal')">
     <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-5 shadow-2xl">
