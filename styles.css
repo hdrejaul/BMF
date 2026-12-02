@@ -201,3 +201,55 @@ body {
   top: 0;
   z-index: 40;
 }
+
+/* Donation Banner & Floating CTA Animations (Design 1 & 4) */
+@keyframes autoShimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  35%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes heartbeatDonate {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.25); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.18); }
+  70% { transform: scale(1); }
+}
+
+@keyframes glowPulseGold {
+  0%, 100% { box-shadow: 0 0 16px rgba(251, 191, 36, 0.35), 0 0 32px rgba(16, 185, 129, 0.12); }
+  50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.65), 0 0 46px rgba(16, 185, 129, 0.25); }
+}
+
+@keyframes gentleNudge {
+  0%, 82%, 100% { transform: translateY(0); }
+  86% { transform: translateY(-5px); }
+  90% { transform: translateY(0); }
+  94% { transform: translateY(-2px); }
+}
+
+@keyframes arrowSlide {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.anim-shimmer {
+  animation: autoShimmer 3.4s infinite ease-in-out;
+}
+
+.anim-heartbeat {
+  transform-origin: center;
+  animation: heartbeatDonate 1.6s infinite ease-in-out;
+}
+
+.anim-glow-gold {
+  animation: glowPulseGold 2.6s infinite ease-in-out;
+}
+
+.anim-nudge {
+  animation: gentleNudge 3.5s infinite ease-in-out;
+}
+
+.anim-arrow {
+  animation: arrowSlide 1.4s infinite ease-in-out;
+}

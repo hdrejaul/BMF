@@ -273,11 +273,13 @@ function setupEvents() {
   document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, false));
   document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, true));
 
-  // User Feature 1: অনুদান পাঠান মডাল
-  document.getElementById('donateInfoBtn')?.addEventListener('click', () => {
+  // User Feature 1: অনুদান পাঠান মডাল (হেডার ব্যানার + ভাসমান ফ্লোটিং বাটন)
+  const handleOpenDonateModal = () => {
     openModal('donateModal');
     lucide.createIcons();
-  });
+  };
+  document.getElementById('donateInfoBtn')?.addEventListener('click', handleOpenDonateModal);
+  document.getElementById('floatingDonateBtn')?.addEventListener('click', handleOpenDonateModal);
   document.getElementById('closeDonateModal')?.addEventListener('click', () => closeModal('donateModal'));
   document.getElementById('closeReceiptModal')?.addEventListener('click', () => closeModal('receiptModal'));
 
