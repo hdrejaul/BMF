@@ -2464,6 +2464,81 @@ function toggleBankDetails() {
   openBankModal();
 }
 
+// ওয়েবসাইট শেয়ার করা (মোবাইলে WhatsApp, Messenger, IMO, Facebook ইত্যাদি সব অ্যাপে সরাসরি শেয়ার)
+function getCleanSiteShareUrl() {
+  return window.location.protocol.startsWith('http')
+    ? `${window.location.origin}${window.location.pathname}`
+    : window.location.href.split('?')[0].split('#')[0];
+}
+
+async function shareWebsite(btn) {
+  const shareUrl = getCleanSiteShareUrl();
+  const shareTitle = 'বাঁশগাড়ি মানবতার ফেরিওয়ালা - আয় ও ব্যয়ের স্বচ্ছ হিসাব';
+  const shareText = 'বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের স্বচ্ছ আয়-ব্যয়ের লাইভ হিসাব দেখতে ও মানবিক কাজে শরিক হতে ভিজিট করুন:';
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: shareTitle,
+        text: shareText,
+        url: shareUrl
+      });
+      showToast('সফলভাবে শেয়ার করা হয়েছে!');
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+  }
+
+  // ডেস্কটপ বা যেসব ব্রাউজারে নেটিভ শেয়ার নেই সেগুলোতে শেয়ার মডাল দেখানো
+  openModal('shareSiteModal');
+  if (window.lucide) lucide.createIcons();
+}
+
+function shareSitePlatform(platform) {
+  const shareUrl = getCleanSiteShareUrl();
+  const text = 'বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের স্বচ্ছ আয়-ব্যয়ের লাইভ হিসাব দেখতে ও মানবিক কাজে শরিক হতে ভিজিট করুন:';
+  let targetUrl = '';
+
+  if (platform === 'whatsapp') {
+    targetUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + '\n' + shareUrl)}`;
+  } else if (platform === 'facebook') {
+    targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+  } else if (platform === 'telegram') {
+    targetUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`;
+  }
+
+  if (targetUrl) {
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    closeModal('shareSiteModal');
+  }
+}
+
+function copySiteShareLink(btn) {
+  const shareUrl = getCleanSiteShareUrl();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span class="text-emerald-300">লিংক কপি হয়েছে!</span>`;
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          if (window.lucide) lucide.createIcons();
+        }, 2000);
+      }
+      showToast('সাইটের লিংক কপি হয়েছে! এখন যেকোনো জায়গায় পেস্ট করে শেয়ার করতে পারেন।');
+    }).catch(() => {
+      prompt('সাইট শেয়ার লিংক:', shareUrl);
+    });
+  } else {
+    prompt('সাইট শেয়ার লিংক:', shareUrl);
+  }
+}
+
 window.openBankModal = openBankModal;
 window.closeBankModal = closeBankModal;
 window.toggleBankDetails = toggleBankDetails;
+window.shareWebsite = shareWebsite;
+window.shareSitePlatform = shareSitePlatform;
+window.copySiteShareLink = copySiteShareLink;
