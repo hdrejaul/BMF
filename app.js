@@ -644,7 +644,7 @@ function setupEvents() {
       isTransfer: true
     };
 
-    currentData.deposits.unshift(transferEntryInDeposits);
+    currentData.deposits.push(transferEntryInDeposits);
 
     // ৩. ট্রানজেকশন হিস্ট্রি ট্র্যাকিং (মডালের হিস্ট্রি লিস্টের জন্য)
     if (!currentData.transfers) currentData.transfers = [];
@@ -1108,8 +1108,9 @@ function render() {
   // ১. জমার তালিকা রেন্ডার
   const depTbody = document.getElementById('depositsTbody');
   if (depTbody) {
-    // সাধারণ ভিজিটর ও এডমিন—উভয়কেই স্বচ্ছতার সাথে সমস্ত জমা ও স্থানান্তর দেখানো
-    const displayDeposits = currentData.deposits;
+    // আসল অনুদানগুলো উপরে এবং সমস্ত হস্তান্তর (Transfer) এন্ট্রি সবার শেষে দেখানো
+    const transferDeposits = currentData.deposits.filter(d => isTransferItem(d));
+    const displayDeposits = [...realDeposits, ...transferDeposits];
 
     if (displayDeposits.length === 0) {
       depTbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 5}" class="py-8 text-center text-slate-500">কোনো জমার তথ্য নেই</td></tr>`;
