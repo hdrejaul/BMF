@@ -342,6 +342,162 @@ function setupEvents() {
     }
     openModal('addExpenseModal');
   });
+  const openAddDistModal = () => {
+    const typeEl = document.getElementById('inpDistType');
+    if (typeEl) {
+      typeEl.value = 'ইফতার বাজার';
+      document.getElementById('addDistCashBox')?.classList.add('hidden');
+      document.getElementById('addDistCustomBox')?.classList.add('hidden');
+    }
+    openModal('addDistModal');
+    if (window.lucide) lucide.createIcons();
+  };
+  document.getElementById('openAddDistBtn')?.addEventListener('click', openAddDistModal);
+  document.getElementById('distSectionAddBtn')?.addEventListener('click', openAddDistModal);
+  document.getElementById('distSearchInput')?.addEventListener('input', () => renderDistributions());
+
+  document.getElementById('inpDistType')?.addEventListener('change', (e) => {
+    const val = e.target.value;
+    document.getElementById('addDistCashBox')?.classList.toggle('hidden', val !== 'CASH');
+    document.getElementById('addDistCustomBox')?.classList.toggle('hidden', val !== 'CUSTOM');
+  });
+  document.getElementById('editDistType')?.addEventListener('change', (e) => {
+    const val = e.target.value;
+    document.getElementById('editDistCashBox')?.classList.toggle('hidden', val !== 'CASH');
+    document.getElementById('editDistCustomBox')?.classList.toggle('hidden', val !== 'CUSTOM');
+  });
+
+  // বন্টন যোগ সাবমিট
+  document.getElementById('addDistForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const origHTML = btn ? btn.innerHTML : 'তালিকায় যোগ করুন';
+    const name = document.getElementById('inpDistName')?.value.trim();
+    const address = document.getElementById('inpDistAddress')?.value.trim();
+    const type = document.getElementById('inpDistType')?.value || 'ইফতার বাজার';
+    let item = type;
+
+    if (type === 'CASH') {
+      const amt = Number(document.getElementById('inpDistCashAmount')?.value) || 0;
+      if (amt <= 0) {
+        showToast('দয়া করে টাকার সঠিক পরিমাণ লিখুন!', true);
+        return;
+      }
+      item = `নগদ ৳ ${amt.toLocaleString('en-IN')}`;
+    } else if (type === 'CUSTOM') {
+      const custom = document.getElementById('inpDistCustomItem')?.value.trim();
+      if (!custom) {
+        showToast('দয়া করে সহায়তার বিবরণ লিখুন!', true);
+        return;
+      }
+      item = custom;
+    }
+
+    if (!name) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>সংরক্ষণ হচ্ছে...</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (!currentData.distributions) currentData.distributions = [];
+    const maxId = currentData.distributions.reduce((m, d) => Math.max(m, Number(d.id) || 0), 0);
+    const newEntry = { id: maxId + 1, name, address, item };
+    currentData.distributions.push(newEntry);
+
+    render();
+    saveLocal();
+
+    try {
+      const res = await postToSheet({
+        action: 'addDistribution',
+        pin: getAdminPin(),
+        name,
+        address,
+        item
+      });
+      if (res && res.id) newEntry.id = res.id;
+      showToast('✓ বন্টন তালিকায় সফলভাবে যোগ হয়েছে!');
+    } catch (err) {
+      console.warn('Add distribution error:', err);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        if (window.lucide) lucide.createIcons();
+      }
+      closeModal('addDistModal');
+      e.target.reset();
+    }
+  });
+
+  // বন্টন সংশোধন সাবমিট
+  document.getElementById('editDistForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const origHTML = btn ? btn.innerHTML : 'আপডেট করুন';
+    const id = Number(document.getElementById('editDistId')?.value);
+    const name = document.getElementById('editDistName')?.value.trim();
+    const address = document.getElementById('editDistAddress')?.value.trim();
+    const type = document.getElementById('editDistType')?.value || 'ইফতার বাজার';
+    let item = type;
+
+    if (type === 'CASH') {
+      const amt = Number(document.getElementById('editDistCashAmount')?.value) || 0;
+      if (amt <= 0) {
+        showToast('দয়া করে টাকার সঠিক পরিমাণ লিখুন!', true);
+        return;
+      }
+      item = `নগদ ৳ ${amt.toLocaleString('en-IN')}`;
+    } else if (type === 'CUSTOM') {
+      const custom = document.getElementById('editDistCustomItem')?.value.trim();
+      if (!custom) {
+        showToast('দয়া করে সহায়তার বিবরণ লিখুন!', true);
+        return;
+      }
+      item = custom;
+    }
+
+    const entry = (currentData.distributions || []).find(d => String(d.id) === String(id));
+    const oldName = entry ? entry.name : name;
+    if (entry) {
+      entry.name = name;
+      entry.address = address;
+      entry.item = item;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> <span>আপডেট হচ্ছে...</span>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    render();
+    saveLocal();
+
+    try {
+      await postToSheet({
+        action: 'editDistribution',
+        pin: getAdminPin(),
+        id,
+        oldName,
+        name,
+        address,
+        item
+      });
+      showToast('✓ বন্টন তথ্য আপডেট হয়েছে!');
+    } catch (err) {
+      console.warn('Edit distribution error:', err);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        if (window.lucide) lucide.createIcons();
+      }
+      closeModal('editDistModal');
+    }
+  });
   document.getElementById('openTransferBtn')?.addEventListener('click', () => openTransferModal());
   document.getElementById('openNoticeModalBtn')?.addEventListener('click', () => openNoticeModal());
   document.getElementById('adminEditNoticeQuickBtn')?.addEventListener('click', () => openNoticeModal());
@@ -1054,6 +1210,11 @@ function updateAdminUI() {
       privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold";
     }
+    const distPrivacyBadge = document.getElementById('distPrivacyBadge');
+    if (distPrivacyBadge) {
+      distPrivacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-teal-400"></i> পূর্ণ নাম দৃশ্যমান';
+      distPrivacyBadge.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/30 flex items-center gap-1 font-semibold";
+    }
   } else {
     if (btnText) btnText.innerText = "এডমিন";
     if (adminBar) {
@@ -1064,6 +1225,11 @@ function updateAdminUI() {
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
       privacyBadge.className = "text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1";
+    }
+    const distPrivacyBadge = document.getElementById('distPrivacyBadge');
+    if (distPrivacyBadge) {
+      distPrivacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> নাম গোপন (সম্মান সুরক্ষা)';
+      distPrivacyBadge.className = "text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1";
     }
   }
 
@@ -1439,9 +1605,135 @@ function render() {
     }).join('');
   }
 
+  renderDistributions();
   updateAdminUI();
   renderInitiativeSelector();
   lucide.createIcons();
+}
+
+// বন্টন তালিকা রেন্ডার (Distribution List)
+function getDistItemBadge(itemStr) {
+  const s = String(itemStr || 'প্যাকেজ');
+  if (s.includes('নগদ') || s.includes('৳')) {
+    return `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold whitespace-nowrap">💵 ${s} ✓</span>`;
+  }
+  if (s.includes('ইফতার')) {
+    return `<span class="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 font-semibold whitespace-nowrap">🌙 ${s} ✓</span>`;
+  }
+  if (s.includes('শীতের') || s.includes('কম্বল') || s.includes('কাপড়')) {
+    return `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-semibold whitespace-nowrap">🧥 ${s} ✓</span>`;
+  }
+  if (s.includes('প্যাকেজ')) {
+    return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold whitespace-nowrap">📦 ${s} ✓</span>`;
+  }
+  return `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold whitespace-nowrap">✨ ${s} ✓</span>`;
+}
+
+function renderDistributions() {
+  const tbody = document.getElementById('distributionsTbody');
+  const countBadge = document.getElementById('statDistCount');
+  const list = Array.isArray(currentData.distributions) ? currentData.distributions : [];
+
+  if (countBadge) countBadge.textContent = `মোট ${list.length} পরিবার`;
+  if (!tbody) return;
+
+  const q = (document.getElementById('distSearchInput')?.value || '').trim().toLowerCase();
+  const filtered = list.filter(d => {
+    if (!q) return true;
+    return (d.address || '').toLowerCase().includes(q) ||
+           (d.item || '').toLowerCase().includes(q) ||
+           (isAdmin && (d.name || '').toLowerCase().includes(q));
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${isAdmin ? 5 : 4}" class="py-8 text-center text-slate-500">এখনো কোনো বন্টন তথ্য নেই</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((row, idx) => `
+    <tr class="hover:bg-slate-800/30 transition-colors">
+      <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
+      <td class="py-2.5 px-3 text-xs font-semibold">
+        ${isAdmin
+          ? `<span class="text-white">${row.name || 'অজ্ঞাত'}</span>`
+          : `<span class="text-teal-300">উপকারভোগী পরিবার #${idx + 1}</span>`
+        }
+      </td>
+      <td class="py-2.5 px-3 text-xs text-slate-300">${row.address || '—'}</td>
+      <td class="py-2.5 px-3 text-xs">${getDistItemBadge(row.item)}</td>
+      ${isAdmin ? `
+        <td class="py-2.5 px-3 text-center admin-action-col">
+          <div class="inline-flex items-center gap-1">
+            <button onclick="openEditDist(${row.id})" title="সংশোধন করুন" class="text-cyan-400 hover:text-cyan-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="deleteDistribution(${row.id})" title="মুছে ফেলুন" class="text-rose-400 hover:text-rose-300 p-1.5 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </td>
+      ` : ''}
+    </tr>
+  `).join('');
+}
+
+function openEditDist(id) {
+  const entry = (currentData.distributions || []).find(d => String(d.id) === String(id));
+  if (!entry) return;
+
+  document.getElementById('editDistId').value = entry.id;
+  document.getElementById('editDistName').value = entry.name || '';
+  document.getElementById('editDistAddress').value = entry.address || '';
+
+  const typeSel = document.getElementById('editDistType');
+  const cashBox = document.getElementById('editDistCashBox');
+  const customBox = document.getElementById('editDistCustomBox');
+  const cashInp = document.getElementById('editDistCashAmount');
+  const customInp = document.getElementById('editDistCustomItem');
+  const itemStr = String(entry.item || 'ইফতার বাজার').trim();
+
+  if (itemStr === 'ইফতার বাজার' || itemStr === 'প্যাকেজ' || itemStr === 'শীতের কাপড়') {
+    typeSel.value = itemStr;
+    cashBox?.classList.add('hidden');
+    customBox?.classList.add('hidden');
+  } else if (itemStr.includes('নগদ') || itemStr.includes('৳')) {
+    typeSel.value = 'CASH';
+    const num = itemStr.replace(/[^0-9.]/g, '');
+    if (cashInp) cashInp.value = num;
+    cashBox?.classList.remove('hidden');
+    customBox?.classList.add('hidden');
+  } else {
+    typeSel.value = 'CUSTOM';
+    if (customInp) customInp.value = itemStr;
+    cashBox?.classList.add('hidden');
+    customBox?.classList.remove('hidden');
+  }
+
+  openModal('editDistModal');
+  if (window.lucide) lucide.createIcons();
+}
+
+async function deleteDistribution(id) {
+  if (!isAdmin) return;
+  if (!confirm('আপনি কি নিশ্চিত যে এই বন্টন তথ্যটি মুছে ফেলতে চান?')) return;
+
+  const entry = (currentData.distributions || []).find(d => String(d.id) === String(id));
+  const oldName = entry ? entry.name : '';
+  currentData.distributions = (currentData.distributions || []).filter(d => String(d.id) !== String(id));
+  render();
+  saveLocal();
+
+  try {
+    await postToSheet({
+      action: 'deleteDistribution',
+      pin: getAdminPin(),
+      id,
+      oldName
+    });
+    showToast('✓ বন্টন তথ্য মুছে ফেলা হয়েছে!');
+  } catch (err) {
+    console.warn('Delete distribution error:', err);
+  }
 }
 
 // উদ্যোগ / শিট ট্যাব সিলেক্টর রেন্ডার (হেডার এবং এডমিন বারে লাইভ সিঙ্ক)
@@ -2542,3 +2834,5 @@ window.toggleBankDetails = toggleBankDetails;
 window.shareWebsite = shareWebsite;
 window.shareSitePlatform = shareSitePlatform;
 window.copySiteShareLink = copySiteShareLink;
+window.openEditDist = openEditDist;
+window.deleteDistribution = deleteDistribution;

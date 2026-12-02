@@ -180,7 +180,8 @@ function doGet(e) {
       deposits: [],
       expenses: [],
       receivers: [],
-      transfers: []
+      transfers: [],
+      distributions: []
     };
     
     // ==========================================
@@ -320,6 +321,23 @@ function doGet(e) {
       }
     }
     
+    // ৪খ. বন্টন তালিকা (Distribution List: Col X=SL (23), Col Y=Name (24), Col Z=Address (25), Col AA=Item (26))
+    for (var r = 3; r < data.length; r++) {
+      var bSL = data[r][23];
+      var bName = data[r][24] ? String(data[r][24]).trim() : "";
+      var bAddress = data[r][25] ? String(data[r][25]).trim() : "";
+      var bItem = data[r][26] ? String(data[r][26]).trim() : "";
+
+      if (bName && bName !== "Total" && bName !== "মোট" && bName !== "মোটঃ" && bName !== "Beneficiary Name") {
+        result.distributions.push({
+          id: cleanNumber(bSL) || (result.distributions.length + 1),
+          name: bName,
+          address: bAddress || "",
+          item: bItem || "প্যাকেজ"
+        });
+      }
+    }
+
     // ৫. সামারি ক্যালকুলেশন (ট্রান্সফার ছাড়া প্রকৃত মোট অনুদান হিসাব)
     var totalDepositCalc = result.deposits.filter(function(item) {
       return !item.isTransfer;
@@ -816,6 +834,139 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify({
         status: "error",
         message: "খরচের ক্রমিক (SL " + expSlToFind + ") খুঁজে পাওয়া যায়নি!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // চ) বন্টন তালিকা যোগ করা (Col X=24: SL, Col Y=25: Name, Col Z=26: Address, Col AA=27: Item)
+    if (body.action === "addDistribution") {
+      var dName = String(body.name || "").trim();
+      var dAddress = String(body.address || "").trim();
+      var dItem = String(body.item || "প্যাকেজ").trim();
+
+      if (!dName) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "error",
+          message: "প্রাপকের নাম আবশ্যক!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      // Row 3 (Index 2)-এ হেডার না থাকলে স্বয়ংক্রিয়ভাবে বসিয়ে দেওয়া
+      var headerCell = sheet.getRange(3, 25).getValue();
+      if (!headerCell) {
+        sheet.getRange(3, 24, 1, 4).setValues([["SL", "Beneficiary Name", "Address", "Item"]]);
+      }
+
+      // Row 4 (Index 3) থেকে প্রথম খালি রো খোঁজা
+      var targetRow = -1;
+      for (var r = 3; r < data.length; r++) {
+        var nameVal = data[r][24] ? String(data[r][24]).trim() : "";
+        if (!nameVal) {
+          targetRow = r + 1;
+          break;
+        }
+      }
+      if (targetRow === -1) {
+        targetRow = Math.max(4, data.length + 1);
+      }
+      var nextSL = targetRow - 3;
+
+      sheet.getRange(targetRow, 24).setValue(nextSL);
+      sheet.getRange(targetRow, 25).setValue(dName);
+      sheet.getRange(targetRow, 26).setValue(dAddress);
+      sheet.getRange(targetRow, 27).setValue(dItem);
+
+      clearScriptCache();
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        id: nextSL,
+        message: "বন্টন তালিকা শিটে যোগ হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ছ) বন্টন তালিকা সংশোধন করা (Edit Distribution)
+    if (body.action === "editDistribution") {
+      var slToFind = cleanNumber(body.id);
+      var oldName = body.oldName ? String(body.oldName).trim() : "";
+      var editRow = -1;
+
+      if (slToFind > 0) {
+        for (var r = 3; r < data.length; r++) {
+          var rowName = data[r][24] ? String(data[r][24]).trim() : "";
+          var rowSL = cleanNumber(data[r][23]);
+          if (rowName && (rowSL === slToFind || (r - 2) === slToFind)) {
+            editRow = r + 1;
+            break;
+          }
+        }
+      }
+
+      if (editRow === -1 && oldName) {
+        for (var r = 3; r < data.length; r++) {
+          var rowName = data[r][24] ? String(data[r][24]).trim() : "";
+          if (rowName === oldName) {
+            editRow = r + 1;
+            break;
+          }
+        }
+      }
+
+      if (editRow !== -1) {
+        if (body.name) sheet.getRange(editRow, 25).setValue(String(body.name).trim());
+        if (body.address !== undefined) sheet.getRange(editRow, 26).setValue(String(body.address).trim());
+        if (body.item) sheet.getRange(editRow, 27).setValue(String(body.item).trim());
+
+        clearScriptCache();
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          message: "বন্টন তালিকা সফলভাবে আপডেট হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "বন্টন এন্ট্রি খুঁজে পাওয়া যায়নি!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // জ) বন্টন তালিকা থেকে মুছে ফেলা (Delete Distribution)
+    if (body.action === "deleteDistribution") {
+      var delSL = cleanNumber(body.id);
+      var delOldName = body.oldName ? String(body.oldName).trim() : "";
+      var delRow = -1;
+
+      if (delSL > 0) {
+        for (var r = 3; r < data.length; r++) {
+          var rowName = data[r][24] ? String(data[r][24]).trim() : "";
+          var rowSL = cleanNumber(data[r][23]);
+          if (rowName && (rowSL === delSL || (r - 2) === delSL)) {
+            delRow = r + 1;
+            break;
+          }
+        }
+      }
+      if (delRow === -1 && delOldName) {
+        for (var r = 3; r < data.length; r++) {
+          var rowName = data[r][24] ? String(data[r][24]).trim() : "";
+          if (rowName === delOldName) {
+            delRow = r + 1;
+            break;
+          }
+        }
+      }
+
+      if (delRow !== -1) {
+        sheet.getRange(delRow, 24, 1, 4).clearContent();
+        clearScriptCache();
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          message: "বন্টন এন্ট্রি মুছে ফেলা হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "মুছে ফেলার জন্য এন্ট্রি খুঁজে পাওয়া যায়নি!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
