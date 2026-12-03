@@ -201,7 +201,7 @@ async function loadGlobalData(isSilent = true) {
           const savedNotice = localStorage.getItem('bm_custom_notice');
           if (savedNotice) {
             const parsed = JSON.parse(savedNotice);
-            const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+            const defaultText = '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
             if (parsed && parsed.text && parsed.text !== defaultText) {
               if (!data.notice) data.notice = {};
               data.notice.text = parsed.text;
@@ -1158,7 +1158,7 @@ function initNotice() {
     const savedNotice = localStorage.getItem('bm_custom_notice');
     if (savedNotice) {
       const parsed = JSON.parse(savedNotice);
-      const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+      const defaultText = '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
       if ((!noticeObj || !noticeObj.text || noticeObj.text === defaultText) && parsed && parsed.text && parsed.text !== defaultText) {
         noticeObj = {
           text: parsed.text,
@@ -1172,7 +1172,7 @@ function initNotice() {
   } catch (errStorage) {}
 
   if (!noticeObj) noticeObj = {};
-  const text = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  const text = noticeObj.text || '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
   const isVisible = noticeObj.visible !== false;
 
   if (bannerText) bannerText.innerText = text;
@@ -1200,7 +1200,7 @@ function openNoticeModal() {
     const savedNotice = localStorage.getItem('bm_custom_notice');
     if (savedNotice) {
       const parsed = JSON.parse(savedNotice);
-      const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+      const defaultText = '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
       if ((!noticeObj || !noticeObj.text || noticeObj.text === defaultText) && parsed && parsed.text && parsed.text !== defaultText) {
         noticeObj = parsed;
       }
@@ -1208,7 +1208,7 @@ function openNoticeModal() {
   } catch (e) {}
 
   if (!noticeObj) noticeObj = {};
-  if (inpText) inpText.value = noticeObj.text || '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+  if (inpText) inpText.value = noticeObj.text || '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
   if (inpVis) inpVis.checked = noticeObj.visible !== false;
   openModal('noticeModal');
 }
@@ -2670,7 +2670,7 @@ async function fetchData(url, isSilent = false) {
         const savedNotice = localStorage.getItem('bm_custom_notice');
         if (savedNotice) {
           const parsed = JSON.parse(savedNotice);
-          const defaultText = '📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।';
+          const defaultText = '🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।';
           // যদি সার্ভার থেকে নতুন আলাদা নোটিশ আসে যা ডিফল্ট নয়, তবে সেটিই সার্ভারের সর্বশেষ নোটিশ
           if (data.notice && data.notice.text && data.notice.text !== defaultText) {
             localStorage.setItem('bm_custom_notice', JSON.stringify({
