@@ -68,7 +68,7 @@
     <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-4 flex-wrap">
       
       <!-- Organization Title (Click to return Home; Double-click Logo for Secret Admin Access) -->
-      <div onclick="closeDistributionPage()" class="flex items-center gap-2.5 sm:gap-3 min-w-0 cursor-pointer group" title="হোম পেজে ফিরে যান">
+      <div onclick="goHomePage()" class="flex items-center gap-2.5 sm:gap-3 min-w-0 cursor-pointer group" title="হোম পেজে ফিরে যান">
         <img id="siteSecretLogo" src="logo.png" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-contain bg-white p-0.5 shadow-md shadow-emerald-500/20 ring-2 ring-emerald-500/30 shrink-0 cursor-pointer select-none transition-transform active:scale-95" title="বাঁশগাড়ি মানবতার ফেরিওয়ালা">
         <div class="min-w-0">
           <h1 class="text-base sm:text-xl font-bold text-white group-hover:text-emerald-300 transition-colors tracking-tight truncate">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h1>
@@ -234,9 +234,9 @@
         <span>হিসাব সারসংক্ষেপ:</span>
         <span id="dashActiveTabBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800/90 text-emerald-300 border border-slate-700 font-bold text-[11px]">Ramadan 2027</span>
       </div>
-      <button id="openSummaryBtn" type="button" onclick="openSummaryModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600/25 to-cyan-600/25 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
+      <button id="openSummaryBtn" type="button" onclick="openSummaryPage()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600/25 to-cyan-600/25 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
         <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span>অটো সারসংক্ষেপ ও শেয়ার</span>
+        <span>সারসংক্ষেপ পেজ</span>
       </button>
     </div>
 
@@ -447,6 +447,100 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </main>
+
+  <!-- Separate Page View: ফান্ডের স্বচ্ছ সারসংক্ষেপ পেজ (Shareable Public Summary Page) -->
+  <main id="summaryPageView" class="hidden max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-5">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <button onclick="goHomePage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-sm">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i>
+        <span>মূল ড্যাশবোর্ডে যান</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="shareSummaryAnywhere()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>গ্রুপে শেয়ার করুন</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Real Summary Report Card -->
+    <div id="summaryCardCaptureArea" class="rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/50 border border-emerald-500/35 shadow-2xl space-y-6">
+      <!-- Report Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div class="flex items-center gap-3.5">
+          <img id="sumCardLogo" src="logo.png" alt="Logo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-contain bg-white p-0.5 ring-2 ring-emerald-500/40 shrink-0 shadow-md">
+          <div>
+            <h2 class="font-extrabold text-white text-lg sm:text-xl leading-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h2>
+            <p class="text-xs sm:text-sm text-emerald-400 font-semibold mt-0.5">আয়, ব্যয় ও বর্তমান তহবিলের স্বচ্ছ সারসংক্ষেপ</p>
+          </div>
+        </div>
+        <div class="sm:text-right flex sm:block items-center justify-between gap-2">
+          <span id="sumCardTab" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold">Ramadan 2027</span>
+          <div id="sumCardDate" class="text-xs text-slate-400 sm:mt-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 3 Big Hero Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="rounded-2xl p-4 sm:p-5 bg-emerald-500/10 border border-emerald-500/30 text-center">
+          <div class="text-xs text-emerald-300 font-semibold">মোট অনুদান উঠেছে</div>
+          <div id="sumCardDeposit" class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono mt-2">৳ 0</div>
+          <div id="sumCardDonorsSub" class="text-[11px] text-slate-400 mt-1">০ জন শুভাকাঙ্ক্ষী</div>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-rose-500/10 border border-rose-500/30 text-center">
+          <div class="text-xs text-rose-300 font-semibold">মোট খরচ হয়েছে</div>
+          <div id="sumCardExpense" class="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-2">৳ 0</div>
+          <div id="sumCardExpenseSub" class="text-[11px] text-slate-400 mt-1">০ টি খরচ</div>
+        </div>
+        <div class="rounded-2xl p-4 sm:p-5 bg-amber-500/10 border border-amber-400/40 text-center">
+          <div class="text-xs text-amber-300 font-semibold">ফান্ডে অবশিষ্ট আছে</div>
+          <div id="sumCardBalance" class="text-2xl sm:text-3xl font-black text-amber-300 font-mono mt-2">৳ 0</div>
+          <div id="sumCardFamiliesSub" class="text-[11px] text-slate-400 mt-1">সহায়তা প্রাপ্ত: ০ পরিবার</div>
+        </div>
+      </div>
+
+      <!-- Receivers Mini Breakdown -->
+      <div class="rounded-2xl bg-slate-950/60 border border-slate-800/90 p-4 space-y-3">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+            <span>দায়িত্বশীলদের হাতে বর্তমান তহবিল</span>
+          </span>
+          <span class="text-[11px] text-slate-400">লাইভ হিসাব</span>
+        </div>
+        <div id="sumCardReceiversGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Footer Note inside Card -->
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400 pt-1 border-t border-slate-800/80">
+        <span>✅ ১০০% স্বচ্ছ হিসাব • গুগল শিটের সাথে লাইভ সংযুক্ত</span>
+        <span id="sumCardFamilies" class="text-teal-300 font-semibold">📦 সহায়তা প্রাপ্ত: ০ পরিবার</span>
+      </div>
+    </div>
+
+    <!-- Bottom Share & Action Bar -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-semibold">
+      <button type="button" onclick="downloadSummaryCardImage(this)" class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
+        <i data-lucide="image-down" class="w-4 h-4"></i>
+        <span>ছবি ডাউনলোড</span>
+      </button>
+      <button type="button" onclick="shareSummaryAnywhere()" class="py-3 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
+        <i data-lucide="share-2" class="w-4 h-4"></i>
+        <span>লিংক শেয়ার</span>
+      </button>
+      <button type="button" onclick="shareSummaryWhatsApp()" class="py-3 px-3 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        <span>WhatsApp</span>
+      </button>
+      <button type="button" onclick="copySummaryText(this)" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+        <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
+        <span>রিপোর্ট কপি</span>
+      </button>
     </div>
   </main>
 
@@ -1653,89 +1747,6 @@
           <span>আপডেট করুন</span>
         </button>
       </form>
-    </div>
-  </div>
-
-  <!-- অটো সারসংক্ষেপ ও শেয়ার মডাল (Auto Summary Card Modal) -->
-  <div id="summaryShareModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeModal('summaryShareModal')">
-    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-white text-sm">ফান্ডের অটো সারসংক্ষেপ</h3>
-            <p class="text-[11px] text-slate-400">ছবি বা টেক্সট আকারে যেকোনো জায়গায় শেয়ার করুন</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('summaryShareModal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Visual Shareable Summary Card -->
-      <div id="summaryCardCaptureArea" class="rounded-2xl p-5 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/60 border border-emerald-500/40 shadow-xl space-y-4">
-        <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div class="flex items-center gap-2.5">
-            <img id="sumCardLogo" src="logo.png" alt="Logo" class="w-10 h-10 rounded-full object-contain bg-white p-0.5 ring-2 ring-emerald-500/40 shrink-0">
-            <div>
-              <h4 class="font-extrabold text-white text-sm leading-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h4>
-              <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">আয় ও ব্যয়ের লাইভ সারসংক্ষেপ</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <span id="sumCardTab" class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Ramadan 2027</span>
-            <div id="sumCardDate" class="text-[10px] text-slate-400 mt-1"></div>
-          </div>
-        </div>
-
-        <!-- 3 Core Figures -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-center">
-            <div class="text-[11px] text-emerald-300 font-semibold">মোট অনুদান উঠেছে</div>
-            <div id="sumCardDeposit" class="text-lg font-black text-emerald-400 font-mono mt-1">৳ 0</div>
-          </div>
-          <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/30 text-center">
-            <div class="text-[11px] text-rose-300 font-semibold">মোট খরচ হয়েছে</div>
-            <div id="sumCardExpense" class="text-lg font-black text-rose-400 font-mono mt-1">৳ 0</div>
-          </div>
-          <div class="rounded-xl p-3 bg-amber-500/10 border border-amber-400/40 text-center">
-            <div class="text-[11px] text-amber-300 font-semibold">ফান্ডে অবশিষ্ট আছে</div>
-            <div id="sumCardBalance" class="text-lg font-black text-amber-300 font-mono mt-1">৳ 0</div>
-          </div>
-        </div>
-
-        <!-- Secondary Stats Strip -->
-        <div class="flex items-center justify-between text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 flex-wrap gap-2">
-          <span id="sumCardDonors">🤝 শুভাকাঙ্ক্ষী: ০ জন</span>
-          <span id="sumCardFamilies">📦 সহায়তা প্রাপ্ত: ০ পরিবার</span>
-        </div>
-
-        <div class="text-center text-[10px] text-slate-400">
-          ১০০% স্বচ্ছ হিসাব • যেকোনো সময় লাইভ যাচাইযোগ্য
-        </div>
-      </div>
-
-      <!-- Share & Download Action Buttons -->
-      <div class="grid grid-cols-2 gap-2.5 text-xs font-semibold">
-        <button type="button" onclick="downloadSummaryCardImage(this)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
-          <i data-lucide="image-down" class="w-4 h-4"></i>
-          <span>ছবি ডাউনলোড</span>
-        </button>
-        <button type="button" onclick="shareSummaryAnywhere()" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
-          <i data-lucide="share-2" class="w-4 h-4"></i>
-          <span>সরাসরি শেয়ার</span>
-        </button>
-        <button type="button" onclick="shareSummaryWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
-          <span>WhatsApp</span>
-        </button>
-        <button type="button" onclick="copySummaryText(this)" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
-          <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-          <span>রিপোর্ট কপি</span>
-        </button>
-      </div>
     </div>
   </div>
 
