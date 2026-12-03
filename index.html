@@ -762,19 +762,19 @@
     </div>
   </div>
 
-  <!-- User Feature: ব্যাংক একাউন্ট বিবরণী (Zoomed Details) Modal -->
+  <!-- User Feature: ব্যাংক একাউন্ট বিবরণী (Eastern Bank PLC. Brand Theme) -->
   <div id="bankModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closeBankModal()">
-    <div class="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-emerald-500/40 w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
+    <div class="bg-gradient-to-b from-slate-900 via-[#041428] to-slate-950 border border-blue-500/45 w-full max-w-sm sm:max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
       
       <!-- Modal Header -->
-      <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
+      <div class="flex items-center justify-between pb-3.5 border-b border-blue-900/50">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shadow-inner">
+          <div class="w-9 h-9 rounded-xl bg-[#00529B]/40 text-amber-400 flex items-center justify-center border border-amber-400/40 shadow-inner">
             <i data-lucide="landmark" class="w-5 h-5"></i>
           </div>
           <div>
             <h3 class="font-bold text-white text-sm sm:text-base">ব্যাংক একাউন্ট বিবরণী</h3>
-            <p class="text-[11px] text-slate-400">সহজে ও নিরাপদে সরাসরি অনুদান পাঠান</p>
+            <p class="text-[11px] text-sky-300/80">Eastern Bank PLC. • সহজে ও নিরাপদে অনুদান পাঠান</p>
           </div>
         </div>
         <button onclick="closeBankModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer" title="বন্ধ করুন">
@@ -785,34 +785,34 @@
       <!-- Zoomed Bank Card Display -->
       <div class="py-4 space-y-3.5">
         
-        <!-- Premium Digital Bank Card -->
-        <div class="bg-gradient-to-br from-emerald-950/90 via-slate-900 to-teal-950/90 border-2 border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 relative overflow-hidden">
+        <!-- Premium Digital EBL Card (Navy Blue + EBL Gold) -->
+        <div class="bg-gradient-to-br from-[#002855] via-[#003d7a] to-[#001836] border-2 border-amber-400/55 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 relative overflow-hidden">
           
           <!-- Watermark Bank Icon -->
-          <i data-lucide="landmark" class="w-24 h-24 absolute -right-3 -bottom-3 text-emerald-500/5 pointer-events-none"></i>
+          <i data-lucide="landmark" class="w-24 h-24 absolute -right-3 -bottom-3 text-amber-400/10 pointer-events-none"></i>
 
           <!-- Top Row: Bank Name & Badge -->
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">Bank Name</div>
+              <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Bank Name</div>
               <div class="text-base sm:text-lg font-extrabold text-white tracking-wide">Eastern Bank PLC.</div>
             </div>
-            <span class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 shadow-sm shrink-0">
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 font-bold border border-amber-400/45 shadow-sm shrink-0">
               Personal Account
             </span>
           </div>
 
           <!-- Zoomed Account Number with One-Tap Copy -->
           <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
+            <div class="text-[11px] font-semibold text-sky-100 flex items-center justify-between">
               <span>হিসাব নম্বর (Account Number):</span>
-              <span class="text-emerald-400 text-[10px] font-mono">ট্যাপ করে কপি করুন</span>
+              <span class="text-amber-300 text-[10px] font-mono">ট্যাপ করে কপি করুন</span>
             </div>
-            <div class="bg-black/60 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between gap-2 shadow-inner">
-              <div class="font-mono text-xl sm:text-2xl font-black text-emerald-400 tracking-wider select-all">
+            <div class="bg-slate-950/75 border border-blue-400/40 rounded-xl p-3 flex items-center justify-between gap-2 shadow-inner">
+              <div class="font-mono text-xl sm:text-2xl font-black text-sky-300 tracking-wider select-all">
                 1051260048732
               </div>
-              <button onclick="copyToClipboard('1051260048732', this)" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shrink-0 transition-transform active:scale-95 shadow-md shadow-emerald-500/20 cursor-pointer" title="হিসাব নম্বর কপি করুন">
+              <button onclick="copyToClipboard('1051260048732', this)" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 shrink-0 transition-transform active:scale-95 shadow-md shadow-amber-400/25 cursor-pointer" title="হিসাব নম্বর কপি করুন">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                 <span>কপি</span>
               </button>
@@ -820,18 +820,18 @@
           </div>
 
           <!-- Account Holder & Branch Details (Zoomed & Clean) -->
-          <div class="space-y-2 pt-1 border-t border-slate-800/80">
-            <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-slate-800/60">
-              <span class="text-slate-400">হিসাবধারীর নাম:</span>
+          <div class="space-y-2 pt-1 border-t border-blue-400/20">
+            <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-blue-400/15">
+              <span class="text-sky-200/80">হিসাবধারীর নাম:</span>
               <strong class="text-white font-bold text-sm sm:text-base">Rejaul Karim</strong>
             </div>
-            <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-slate-800/60">
-              <span class="text-slate-400">শাখা (Branch):</span>
-              <strong class="text-emerald-300 font-semibold">Sonargaon Road, Dhaka</strong>
+            <div class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-blue-400/15">
+              <span class="text-sky-200/80">শাখা (Branch):</span>
+              <strong class="text-amber-300 font-semibold">Sonargaon Road, Dhaka</strong>
             </div>
             <div class="flex items-center justify-between text-xs sm:text-sm py-1">
-              <span class="text-slate-400">ট্রান্সফার পদ্ধতি:</span>
-              <span class="text-slate-200 font-medium text-[11px] sm:text-xs">BEFTN / NPSB / EBL Skybanking</span>
+              <span class="text-sky-200/80">ট্রান্সফার পদ্ধতি:</span>
+              <span class="text-sky-100 font-medium text-[11px] sm:text-xs">BEFTN / NPSB / EBL Skybanking</span>
             </div>
           </div>
 
