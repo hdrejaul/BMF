@@ -52,8 +52,10 @@ function getActiveApiUrl() {
 }
 
 // কার্যকর উদ্যোগ / শিট ট্যাব পাওয়া
+let previewTabName = "";
+
 function getActiveTab() {
-  return isAdmin ? (localStorage.getItem('bm_sheet_tab') || "") : "";
+  return previewTabName || "";
 }
 
 // ডাইনামিক এডমিন পিন (শুধুমাত্র কেন্দ্রীয় গুগল শিটে সেভ থাকা পিন)
@@ -128,6 +130,10 @@ function loadCachedData() {
 
 // অ্যাপ রান
 async function startApp() {
+  // রিলোড দিলে যেন সবসময় আসল ডিফল্ট ট্যাব লোড হয় (পুরানো সিলেক্ট করা ট্যাব যেন আটকে না থাকে)
+  localStorage.removeItem('bm_sheet_tab');
+  previewTabName = "";
+
   // ১. মেমোরি থেকে তাৎক্ষণিক ০.০৫ সেকেন্ডে সম্পূর্ণ ড্যাশবোর্ড রেন্ডার
   loadCachedData();
 
@@ -254,8 +260,9 @@ function setupEvents() {
     triggerAutoSync(false);
   });
 
-  // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (শুধুমাত্র প্রিভিউ, ডিফল্ট বাটনে ক্লিক না করলে রিলোডে ডিফল্ট ট্যাবেই ফিরবে)
+  // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (শুধুমাত্র প্রিভিউ, রিলোড দিলে আসল ডিফল্ট ট্যাবে ফিরবে)
   function handleTabChange(selectedTab, fromAdmin = false) {
+    previewTabName = selectedTab || "";
     const apiUrl = getActiveApiUrl();
     if (apiUrl) {
       const fullFetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(selectedTab)}`;
@@ -263,7 +270,6 @@ function setupEvents() {
       showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
 
       if (fromAdmin && isAdmin) {
-        localStorage.setItem('bm_sheet_tab', selectedTab);
         postToSheet({
           action: 'setActiveTab',
           pin: getAdminPin(),
