@@ -2781,7 +2781,10 @@ function downloadDataJson() {
   showToast('data.json ডাউনলোড সম্পন্ন হয়েছে! এটি গিটহাবে পুশ করে দিতে পারেন।');
 }
 
-// মডাল হেল্পার
+// মডাল হেল্পার (মোবাইল ব্যাক বাটন সাপোর্টসহ)
+let openModalStack = [];
+let skipNextPopstate = false;
+
 function openModal(id) {
   if (id === 'loginModal') {
     prepareLoginModal();
@@ -2791,6 +2794,12 @@ function openModal(id) {
     m.style.display = 'flex';
     m.classList.remove('hidden');
     m.classList.add('flex');
+    if (!openModalStack.includes(id)) {
+      openModalStack.push(id);
+      try {
+        history.pushState({ modal: id }, '', window.location.href);
+      } catch (e) {}
+    }
     if (id === 'loginModal') {
       const pinInp = document.getElementById('adminPinInput');
       if (pinInp) {
@@ -2800,12 +2809,21 @@ function openModal(id) {
   }
 }
 
-function closeModal(id) {
+function closeModal(id, fromPopstate = false) {
   const m = document.getElementById(id);
   if (m) {
     m.style.display = 'none';
     m.classList.add('hidden');
     m.classList.remove('flex');
+  }
+  openModalStack = openModalStack.filter(item => item !== id);
+  if (!fromPopstate && history.state && history.state.modal === id) {
+    try {
+      skipNextPopstate = true;
+      history.back();
+    } catch (e) {
+      skipNextPopstate = false;
+    }
   }
   if (id === 'loginModal' && !isAdmin && window.location.hash.toLowerCase() === '#admin') {
     try {
@@ -2969,6 +2987,15 @@ function closeDistributionPage(updateHash = true) {
 }
 
 window.addEventListener('popstate', () => {
+  if (skipNextPopstate) {
+    skipNextPopstate = false;
+    return;
+  }
+  if (openModalStack.length > 0) {
+    const topModalId = openModalStack[openModalStack.length - 1];
+    closeModal(topModalId, true);
+    return;
+  }
   if (window.location.hash === '#distributions') {
     openDistributionPage(false);
   } else if (window.location.hash === '#summary') {
