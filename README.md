@@ -4,6 +4,12 @@
   <img src="logo.png" alt="বাঁশগাড়ি মানবতার ফেরিওয়ালা লোগো" width="110" />
 </p>
 
+<p align="center">
+  <a href="https://hdrejaul.github.io/BMF/" target="_blank">
+    <strong>🌐 লাইভ ওয়েবসাইট ভিজিট করুন: https://hdrejaul.github.io/BMF/</strong>
+  </a>
+</p>
+
 **বাঁশগাড়ি মানবতার ফেরিওয়ালা** সংগঠনের জন্য নির্মিত একটি আধুনিক, মোবাইল-বান্ধব এবং ১০০% স্বচ্ছ অনলাইন হিসাব ও সহায়তা ব্যবস্থাপনা পোর্টাল। এটি সরাসরি **Google Sheets** ও **Google Apps Script**-এর সাথে রিয়েল-টাইমে যুক্ত থাকে, ফলে কোনো সার্ভার বা ডাটাবেজ খরচ ছাড়াই লাইভ হিসাব ও বন্টন পরিচালনা করা যায়।
 
 ---
@@ -83,10 +89,10 @@
 ### ২. GitHub ও GitHub Pages-এ লাইভ করা
 ```bash
 git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+git remote add origin https://github.com/hdrejaul/BMF.git
 git push -u origin main
 ```
-এরপর GitHub রিপোজিটরির **Settings > Pages**-এ গিয়ে Branch হিসেবে `main` এবং ফোল্ডার `/ (root)` সিলেক্ট করে **Save** দিলেই সাইটটি লাইভ হয়ে যাবে।
+এরপর GitHub রিপোজিটরির **Settings > Pages**-এ গিয়ে Branch হিসেবে `main` এবং ফোল্ডার `/ (root)` সিলেক্ট করে **Save** দিলেই সাইটটি **[https://hdrejaul.github.io/BMF/](https://hdrejaul.github.io/BMF/)** লিংকে লাইভ হয়ে যাবে।
 
 ---
 
