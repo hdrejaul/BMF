@@ -243,52 +243,68 @@
   </div>
 
   <!-- Main Container (Dashboard Page) -->
-  <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
+  <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-6 flex-1 w-full space-y-3 sm:space-y-6">
 
     <!-- Quick Initiative Info & Auto Summary Share Bar -->
     <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-2 text-xs text-slate-400">
+      <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>হিসাব সারসংক্ষেপ:</span>
-        <span id="dashActiveTabBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800/90 text-emerald-300 border border-slate-700 font-bold text-[11px]">Ramadan 2027</span>
+        <span id="dashActiveTabBadge" class="px-2 py-0.5 rounded-full bg-slate-800/90 text-emerald-300 border border-slate-700 font-bold text-[10px] sm:text-[11px]">Ramadan 2027</span>
       </div>
-      <button id="openSummaryBtn" type="button" onclick="openSummaryPage()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600/25 to-cyan-600/25 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
+      <button id="openSummaryBtn" type="button" onclick="openSummaryPage()" class="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-gradient-to-r from-emerald-600/25 to-cyan-600/25 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-500/40 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
         <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-400"></i>
         <span>সারসংক্ষেপ পেজ</span>
       </button>
     </div>
 
-    <!-- 3 Simple Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+    <!-- 3 Simple Summary Cards (Mobile: Ultra-Compact Side-by-Side | Desktop: Classic 3-Col) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
       
       <!-- Total Deposit -->
-      <div class="rounded-2xl p-4 sm:p-5 bg-slate-900/80 border border-slate-800">
-        <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-          <span>মোট জমা (Donations)</span>
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <div class="rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:p-5 bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3 sm:block">
+        <div class="min-w-0 sm:flex sm:items-center sm:justify-between">
+          <div class="text-xs text-slate-300 sm:text-slate-400 font-semibold sm:font-medium flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 sm:hidden"></span>
+            <span class="truncate">মোট জমা (Donations)</span>
+          </div>
+          <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <div class="text-[10px] text-slate-500 mt-0.5 sm:hidden" id="statDonorCountMobileMirror"></div>
         </div>
-        <div id="statTotalDeposit" class="text-xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1.5 sm:mt-2">৳ 0</div>
-        <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1" id="statDonorCount">০ জন শুভাকাঙ্ক্ষী</div>
+        <div class="text-right sm:text-left shrink-0">
+          <div id="statTotalDeposit" class="text-lg sm:text-3xl font-extrabold text-emerald-400 font-mono sm:mt-2 leading-tight">৳ 0</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 sm:mt-1" id="statDonorCount">০ জন শুভাকাঙ্ক্ষী</div>
+        </div>
       </div>
 
       <!-- Total Expense -->
-      <div class="rounded-2xl p-4 sm:p-5 bg-slate-900/80 border border-slate-800">
-        <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-          <span>মোট খরচ (Expenses)</span>
-          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+      <div class="rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:p-5 bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-3 sm:block">
+        <div class="min-w-0 sm:flex sm:items-center sm:justify-between">
+          <div class="text-xs text-slate-300 sm:text-slate-400 font-semibold sm:font-medium flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0 sm:hidden"></span>
+            <span class="truncate">মোট খরচ (Expenses)</span>
+          </div>
+          <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-rose-400"></span>
         </div>
-        <div id="statTotalExpense" class="text-xl sm:text-3xl font-extrabold text-rose-400 font-mono mt-1.5 sm:mt-2">৳ 0</div>
-        <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1" id="statExpenseCount">০ টি খরচ</div>
+        <div class="text-right sm:text-left shrink-0">
+          <div id="statTotalExpense" class="text-lg sm:text-3xl font-extrabold text-rose-400 font-mono sm:mt-2 leading-tight">৳ 0</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 sm:mt-1" id="statExpenseCount">০ টি খরচ</div>
+        </div>
       </div>
 
       <!-- Current Balance -->
-      <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-emerald-950/40 via-slate-900/80 to-slate-900/80 border border-emerald-500/30">
-        <div class="text-xs text-emerald-400 font-medium flex items-center justify-between">
-          <span>বর্তমান অবশিষ্ট তহবিল</span>
-          <i data-lucide="wallet" class="w-4 h-4 text-emerald-400"></i>
+      <div class="rounded-xl sm:rounded-2xl px-3.5 py-2.5 sm:p-5 bg-gradient-to-br from-emerald-950/40 via-slate-900/80 to-slate-900/80 border border-emerald-500/30 flex items-center justify-between gap-3 sm:block">
+        <div class="min-w-0 sm:flex sm:items-center sm:justify-between">
+          <div class="text-xs text-emerald-400 font-semibold sm:font-medium flex items-center gap-1.5 truncate">
+            <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400 shrink-0 sm:hidden"></i>
+            <span class="truncate">বর্তমান অবশিষ্ট তহবিল</span>
+          </div>
+          <i data-lucide="wallet" class="hidden sm:inline-block w-4 h-4 text-emerald-400"></i>
         </div>
-        <div id="statCurrentBalance" class="text-xl sm:text-3xl font-extrabold text-white font-mono mt-1.5 sm:mt-2">৳ 0</div>
-        <div class="text-[10px] sm:text-[11px] text-slate-400 mt-1">হাতে সংরক্ষিত তহবিল</div>
+        <div class="text-right sm:text-left shrink-0">
+          <div id="statCurrentBalance" class="text-lg sm:text-3xl font-extrabold text-white font-mono sm:mt-2 leading-tight">৳ 0</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-400 sm:mt-1">হাতে সংরক্ষিত তহবিল</div>
+        </div>
       </div>
 
     </div>
