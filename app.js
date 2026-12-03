@@ -2952,6 +2952,273 @@ if (window.location.hash === '#distributions') {
   setTimeout(() => openDistributionPage(false), 50);
 }
 
+// মাঠ পর্যায়ে বন্টনের জন্য প্রফেশনাল A4 প্রিন্ট শিট তৈরি
+function printDistributionList() {
+  if (!isAdmin) {
+    showToast('প্রিন্ট শিট শুধুমাত্র এডমিনদের জন্য!', true);
+    return;
+  }
+
+  const list = Array.isArray(currentData.distributions) ? currentData.distributions : [];
+  if (list.length === 0) {
+    showToast('প্রিন্ট করার জন্য বন্টন তালিকায় কোনো তথ্য নেই!', true);
+    return;
+  }
+
+  const q = (document.getElementById('distSearchInput')?.value || '').trim().toLowerCase();
+  const filtered = list.filter(d => {
+    if (!q) return true;
+    return (d.address || '').toLowerCase().includes(q) ||
+           (d.item || '').toLowerCase().includes(q) ||
+           (d.name || '').toLowerCase().includes(q);
+  });
+
+  if (filtered.length === 0) {
+    showToast('সার্চ অনুযায়ী কোনো তথ্য পাওয়া যায়নি!', true);
+    return;
+  }
+
+  // সহায়তার ধরন অনুযায়ী সারসংক্ষেপ গণনা
+  const typeCounts = {};
+  filtered.forEach(d => {
+    const k = String(d.item || 'প্যাকেজ').trim();
+    typeCounts[k] = (typeCounts[k] || 0) + 1;
+  });
+  const summaryBadges = Object.keys(typeCounts).map(k =>
+    `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;font-size:11px;font-weight:700;">${k}: ${typeCounts[k]} টি</span>`
+  ).join(' ');
+
+  const logoSrc = (typeof LOGO_BASE64 !== 'undefined' && LOGO_BASE64) ? LOGO_BASE64 : 'logo.png';
+  const initiativeName = currentData.tabName || 'চলমান উদ্যোগ';
+  const printDate = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const rowsHtml = filtered.map((row, idx) => `
+    <tr>
+      <td style="text-align:center;font-weight:700;color:#334155;">${idx + 1}</td>
+      <td style="font-weight:700;color:#0f172a;">${row.name || '—'}</td>
+      <td style="color:#334155;">${row.address || '—'}</td>
+      <td style="text-align:center;font-weight:600;color:#0f766e;">${row.item || 'প্যাকেজ'}</td>
+      <td style="text-align:center;">
+        <span style="display:inline-block;width:15px;height:15px;border:1.5px solid #475569;border-radius:3px;vertical-align:middle;"></span>
+      </td>
+      <td></td>
+    </tr>
+  `).join('');
+
+  const printWin = window.open('', '_blank', 'width=900,height=1050');
+  if (!printWin) {
+    showToast('ব্রাউজার পপ-আপ ব্লক করেছে! দয়া করে পপ-আপ অনুমতি দিন।', true);
+    return;
+  }
+
+  printWin.document.write(`
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8">
+      <title>বন্টন তালিকা প্রিন্ট শিট — ${initiativeName}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+      <style>
+        @page { size: A4 portrait; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body {
+          font-family: 'Hind Siliguri', sans-serif;
+          color: #0f172a;
+          background: #ffffff;
+          margin: 0;
+          padding: 0;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        .no-print-bar {
+          background: #0f172a;
+          color: #fff;
+          padding: 10px 16px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 13px;
+        }
+        .no-print-bar button {
+          background: #0d9488;
+          color: #fff;
+          border: none;
+          padding: 6px 16px;
+          border-radius: 8px;
+          font-weight: 700;
+          cursor: pointer;
+          font-family: inherit;
+        }
+        .sheet-wrap {
+          max-width: 190mm;
+          margin: 0 auto;
+          padding: 10px 0;
+        }
+        .doc-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border-bottom: 2.5px solid #0f766e;
+          padding-bottom: 10px;
+          margin-bottom: 12px;
+        }
+        .org-left {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .org-logo {
+          width: 52px;
+          height: 52px;
+          border-radius: 50%;
+          object-fit: contain;
+          border: 1.5px solid #cbd5e1;
+          padding: 2px;
+        }
+        .org-title {
+          font-size: 20px;
+          font-weight: 700;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.2;
+        }
+        .org-sub {
+          font-size: 12px;
+          color: #0f766e;
+          font-weight: 600;
+          margin: 2px 0 0 0;
+        }
+        .meta-right {
+          text-align: right;
+          font-size: 11px;
+          color: #334155;
+          line-height: 1.5;
+        }
+        .summary-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px;
+          background: #f8fafc;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          padding: 8px 12px;
+          margin-bottom: 12px;
+          font-size: 12px;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12px;
+        }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; break-inside: avoid; }
+        th {
+          background: #0f766e;
+          color: #ffffff;
+          font-weight: 700;
+          padding: 7px 8px;
+          border: 1px solid #0f766e;
+          text-align: left;
+          font-size: 11.5px;
+        }
+        td {
+          padding: 7px 8px;
+          border: 1px solid #cbd5e1;
+          vertical-align: middle;
+        }
+        tbody tr:nth-child(even) {
+          background: #f8fafc;
+        }
+        .sign-footer {
+          margin-top: 32px;
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+          page-break-inside: avoid;
+        }
+        .sign-box {
+          width: 30%;
+          text-align: center;
+          border-top: 1px dashed #64748b;
+          padding-top: 6px;
+          font-size: 11px;
+          color: #334155;
+          font-weight: 600;
+        }
+        .doc-note {
+          margin-top: 16px;
+          text-align: center;
+          font-size: 10px;
+          color: #64748b;
+        }
+        @media print {
+          .no-print-bar { display: none !important; }
+          .sheet-wrap { padding: 0; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="no-print-bar">
+        <span>📄 মাঠ পর্যায়ে বন্টনের প্রিন্ট প্রিভিউ (A4)</span>
+        <button onclick="window.print()">🖨️ প্রিন্ট / PDF সেভ করুন</button>
+      </div>
+      <div class="sheet-wrap">
+        <div class="doc-header">
+          <div class="org-left">
+            <img src="${logoSrc}" class="org-logo" alt="Logo" />
+            <div>
+              <h1 class="org-title">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h1>
+              <p class="org-sub">মাঠ পর্যায়ে সহায়তা বন্টন তালিকা ও স্বাক্ষরপত্র</p>
+            </div>
+          </div>
+          <div class="meta-right">
+            <div><strong>উদ্যোগ:</strong> ${initiativeName}</div>
+            <div><strong>প্রিন্টের তারিখ:</strong> ${printDate}</div>
+            <div><strong>মোট পরিবার:</strong> ${filtered.length} টি</div>
+          </div>
+        </div>
+
+        <div class="summary-bar">
+          <div><strong>বন্টন সারসংক্ষেপ:</strong> ${summaryBadges}</div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px;text-align:center;">নং</th>
+              <th style="width:24%;">প্রাপকের নাম</th>
+              <th style="width:26%;">এলাকা / ঠিকানা</th>
+              <th style="width:18%;text-align:center;">প্রদত্ত সহায়তা</th>
+              <th style="width:55px;text-align:center;">বিতরণ ✓</th>
+              <th>প্রাপকের স্বাক্ষর / টিপসই</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <div class="sign-footer">
+          <div class="sign-box">বন্টনকারীর নাম ও স্বাক্ষর</div>
+          <div class="sign-box">যাচাইকারী / সদস্য</div>
+          <div class="sign-box">দায়িত্বশীল / অনুমোদন</div>
+        </div>
+
+        <div class="doc-note">
+          বাঁশগাড়ি মানবতার ফেরিওয়ালা • ১০০% স্বচ্ছ ও মানবিক সহায়তা কার্যক্রম • স্বয়ংক্রিয়ভাবে তৈরি প্রিন্ট শিট
+        </div>
+      </div>
+      <script>
+        window.onload = function() { setTimeout(function(){ window.print(); }, 350); };
+      </script>
+    </body>
+    </html>
+  `);
+  printWin.document.close();
+}
+
 window.shareWebsite = shareWebsite;
 window.shareSitePlatform = shareSitePlatform;
 window.copySiteShareLink = copySiteShareLink;
@@ -2959,3 +3226,4 @@ window.openEditDist = openEditDist;
 window.deleteDistribution = deleteDistribution;
 window.openDistributionPage = openDistributionPage;
 window.closeDistributionPage = closeDistributionPage;
+window.printDistributionList = printDistributionList;
