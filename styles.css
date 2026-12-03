@@ -253,3 +253,60 @@ body {
 .anim-arrow {
   animation: arrowSlide 1.4s infinite ease-in-out;
 }
+
+/* Realistic Native App Modal Feel (Desktop Pop-In & Mobile Full-Screen) */
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media screen {
+  div[id$="Modal"]:not(.hidden) > div {
+    animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media screen and (max-width: 639px) {
+  div[id$="Modal"] {
+    padding: 0 !important;
+    align-items: stretch !important;
+  }
+
+  div[id$="Modal"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    overflow-y: auto !important;
+    padding: 1.25rem 1.1rem 2.5rem 1.1rem !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Thumb-friendly mobile inputs (16px prevents iOS auto-zoom) & buttons */
+  div[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]),
+  div[id$="Modal"] select,
+  div[id$="Modal"] textarea {
+    font-size: 16px !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+    border-radius: 0.85rem !important;
+  }
+
+  div[id$="Modal"] button[type="submit"] {
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.85rem !important;
+    font-size: 14px !important;
+    border-radius: 0.9rem !important;
+    margin-top: 1rem !important;
+  }
+}
