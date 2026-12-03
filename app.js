@@ -1671,6 +1671,9 @@ function render() {
     }).join('');
   }
 
+  const dashBadge = document.getElementById('dashActiveTabBadge');
+  if (dashBadge) dashBadge.textContent = currentData.tabName || 'Ramadan 2027';
+
   renderDistributions();
   updateAdminUI();
   renderInitiativeSelector();
@@ -2921,6 +2924,9 @@ function openDistributionPage(updateHash = true) {
   const distPage = document.getElementById('distributionPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.remove('hidden');
+  const dashBadge = document.getElementById('dashActiveTabBadge');
+  if (dashBadge) dashBadge.textContent = currentData.tabName || 'Ramadan 2027';
+
   renderDistributions();
   updateAdminUI();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3217,6 +3223,146 @@ function printDistributionList() {
   printWin.document.close();
 }
 
+// অটো সারসংক্ষেপ ও শেয়ার ফিচার (Auto Summary Card & Share)
+function getSummaryStats() {
+  const isTransferItem = (d) => Boolean(d.isTransfer || (d.amount < 0) || String(d.donor || '').includes('হস্তান্তর') || String(d.donor || '').toLowerCase().includes('transfer'));
+  const realDeposits = (currentData.deposits || []).filter(d => !isTransferItem(d));
+  const totalDep = (currentData.summary && typeof currentData.summary.totalDeposit === 'number')
+    ? currentData.summary.totalDeposit
+    : realDeposits.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+  const totalExp = (currentData.expenses || []).reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+  const balance = totalDep - totalExp;
+  const distCount = Array.isArray(currentData.distributions) ? currentData.distributions.length : 0;
+  return {
+    tabName: currentData.tabName || 'চলমান উদ্যোগ',
+    totalDep,
+    totalExp,
+    balance,
+    donorCount: realDeposits.length,
+    expenseCount: (currentData.expenses || []).length,
+    distCount
+  };
+}
+
+function buildSummaryShareText() {
+  const s = getSummaryStats();
+  const todayBn = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+  const siteUrl = getCleanSiteShareUrl();
+  return [
+    `🌙 বাঁশগাড়ি মানবতার ফেরিওয়ালা`,
+    `📌 উদ্যোগ: ${s.tabName}`,
+    `📅 তারিখ: ${todayBn}`,
+    ``,
+    `💰 মোট অনুদান উঠেছে: ${formatTaka(s.totalDep)} (${s.donorCount} জন শুভাকাঙ্ক্ষী)`,
+    `📉 মোট খরচ হয়েছে: ${formatTaka(s.totalExp)} (${s.expenseCount} টি খরচ)`,
+    `✅ বর্তমান ফান্ডে আছে: ${formatTaka(s.balance)}`,
+    `📦 সহায়তা প্রাপ্ত পরিবার: ${s.distCount} টি`,
+    ``,
+    `🔗 লাইভ স্বচ্ছ হিসাব দেখুন: ${siteUrl}`
+  ].join('\n');
+}
+
+function openSummaryModal() {
+  const s = getSummaryStats();
+  const todayBn = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const logoEl = document.getElementById('sumCardLogo');
+  if (logoEl && typeof LOGO_BASE64 !== 'undefined' && LOGO_BASE64) {
+    logoEl.src = LOGO_BASE64;
+  }
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('sumCardTab', s.tabName);
+  setTxt('sumCardDate', todayBn);
+  setTxt('sumCardDeposit', formatTaka(s.totalDep));
+  setTxt('sumCardExpense', formatTaka(s.totalExp));
+  setTxt('sumCardBalance', formatTaka(s.balance));
+  setTxt('sumCardDonors', `🤝 শুভাকাঙ্ক্ষী: ${s.donorCount} জন`);
+  setTxt('sumCardFamilies', `📦 সহায়তা প্রাপ্ত: ${s.distCount} পরিবার`);
+
+  openModal('summaryShareModal');
+  if (window.lucide) lucide.createIcons();
+}
+
+async function downloadSummaryCardImage(btn) {
+  const area = document.getElementById('summaryCardCaptureArea');
+  if (!area) return;
+  const orig = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>তৈরি হচ্ছে...</span>`;
+    if (window.lucide) lucide.createIcons();
+  }
+  try {
+    let dataUrl = '';
+    if (window.htmlToImage && htmlToImage.toPng) {
+      dataUrl = await htmlToImage.toPng(area, { pixelRatio: 2.5, backgroundColor: '#020617' });
+    } else if (window.html2canvas) {
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#020617', useCORS: true });
+      dataUrl = canvas.toDataURL('image/png');
+    }
+    if (dataUrl) {
+      const link = document.createElement('a');
+      link.download = `Manobota-Summary-${(currentData.tabName || 'Report').replace(/\s+/g, '-')}.png`;
+      link.href = dataUrl;
+      link.click();
+      showToast('✓ সারসংক্ষেপ কার্ড ছবি হিসেবে ডাউনলোড হয়েছে!');
+    }
+  } catch (err) {
+    showToast('ছবি ডাউনলোড করতে সমস্যা হয়েছে!', true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+      if (window.lucide) lucide.createIcons();
+    }
+  }
+}
+
+async function shareSummaryAnywhere() {
+  const text = buildSummaryShareText();
+  const siteUrl = getCleanSiteShareUrl();
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `বাঁশগাড়ি মানবতার ফেরিওয়ালা — ${currentData.tabName || 'সারসংক্ষেপ'}`,
+        text: text,
+        url: siteUrl
+      });
+      showToast('✓ সারসংক্ষেপ সফলভাবে শেয়ার হয়েছে!');
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+  }
+  copySummaryText();
+}
+
+function shareSummaryWhatsApp() {
+  const text = buildSummaryShareText();
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+}
+
+function copySummaryText(btn) {
+  const text = buildSummaryShareText();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span class="text-emerald-300">কপি হয়েছে!</span>`;
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          if (window.lucide) lucide.createIcons();
+        }, 2000);
+      }
+      showToast('✓ সারসংক্ষেপ রিপোর্ট কপি হয়েছে! এখন গ্রুপে পেস্ট করুন।');
+    }).catch(() => prompt('সারসংক্ষেপ রিপোর্ট:', text));
+  } else {
+    prompt('সারসংক্ষেপ রিপোর্ট:', text);
+  }
+}
+
 window.shareWebsite = shareWebsite;
 window.shareSitePlatform = shareSitePlatform;
 window.copySiteShareLink = copySiteShareLink;
@@ -3225,3 +3371,8 @@ window.deleteDistribution = deleteDistribution;
 window.openDistributionPage = openDistributionPage;
 window.closeDistributionPage = closeDistributionPage;
 window.printDistributionList = printDistributionList;
+window.openSummaryModal = openSummaryModal;
+window.downloadSummaryCardImage = downloadSummaryCardImage;
+window.shareSummaryAnywhere = shareSummaryAnywhere;
+window.shareSummaryWhatsApp = shareSummaryWhatsApp;
+window.copySummaryText = copySummaryText;

@@ -227,6 +227,19 @@
   <!-- Main Container (Dashboard Page) -->
   <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
 
+    <!-- Quick Initiative Info & Auto Summary Share Bar -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>হিসাব সারসংক্ষেপ:</span>
+        <span id="dashActiveTabBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800/90 text-emerald-300 border border-slate-700 font-bold text-[11px]">Ramadan 2027</span>
+      </div>
+      <button id="openSummaryBtn" type="button" onclick="openSummaryModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600/25 to-cyan-600/25 hover:from-emerald-500/35 hover:to-cyan-500/35 text-emerald-200 border border-emerald-500/40 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm">
+        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>অটো সারসংক্ষেপ ও শেয়ার</span>
+      </button>
+    </div>
+
     <!-- 3 Simple Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       
@@ -1640,6 +1653,89 @@
           <span>আপডেট করুন</span>
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- অটো সারসংক্ষেপ ও শেয়ার মডাল (Auto Summary Card Modal) -->
+  <div id="summaryShareModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeModal('summaryShareModal')">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm">ফান্ডের অটো সারসংক্ষেপ</h3>
+            <p class="text-[11px] text-slate-400">ছবি বা টেক্সট আকারে যেকোনো জায়গায় শেয়ার করুন</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('summaryShareModal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Visual Shareable Summary Card -->
+      <div id="summaryCardCaptureArea" class="rounded-2xl p-5 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950/60 border border-emerald-500/40 shadow-xl space-y-4">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <img id="sumCardLogo" src="logo.png" alt="Logo" class="w-10 h-10 rounded-full object-contain bg-white p-0.5 ring-2 ring-emerald-500/40 shrink-0">
+            <div>
+              <h4 class="font-extrabold text-white text-sm leading-tight">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h4>
+              <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">আয় ও ব্যয়ের লাইভ সারসংক্ষেপ</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="sumCardTab" class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Ramadan 2027</span>
+            <div id="sumCardDate" class="text-[10px] text-slate-400 mt-1"></div>
+          </div>
+        </div>
+
+        <!-- 3 Core Figures -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-xl p-3 bg-emerald-500/10 border border-emerald-500/30 text-center">
+            <div class="text-[11px] text-emerald-300 font-semibold">মোট অনুদান উঠেছে</div>
+            <div id="sumCardDeposit" class="text-lg font-black text-emerald-400 font-mono mt-1">৳ 0</div>
+          </div>
+          <div class="rounded-xl p-3 bg-rose-500/10 border border-rose-500/30 text-center">
+            <div class="text-[11px] text-rose-300 font-semibold">মোট খরচ হয়েছে</div>
+            <div id="sumCardExpense" class="text-lg font-black text-rose-400 font-mono mt-1">৳ 0</div>
+          </div>
+          <div class="rounded-xl p-3 bg-amber-500/10 border border-amber-400/40 text-center">
+            <div class="text-[11px] text-amber-300 font-semibold">ফান্ডে অবশিষ্ট আছে</div>
+            <div id="sumCardBalance" class="text-lg font-black text-amber-300 font-mono mt-1">৳ 0</div>
+          </div>
+        </div>
+
+        <!-- Secondary Stats Strip -->
+        <div class="flex items-center justify-between text-[11px] text-slate-300 bg-slate-950/60 border border-slate-800 rounded-xl px-3 py-2 flex-wrap gap-2">
+          <span id="sumCardDonors">🤝 শুভাকাঙ্ক্ষী: ০ জন</span>
+          <span id="sumCardFamilies">📦 সহায়তা প্রাপ্ত: ০ পরিবার</span>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-400">
+          ১০০% স্বচ্ছ হিসাব • যেকোনো সময় লাইভ যাচাইযোগ্য
+        </div>
+      </div>
+
+      <!-- Share & Download Action Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-semibold">
+        <button type="button" onclick="downloadSummaryCardImage(this)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
+          <i data-lucide="image-down" class="w-4 h-4"></i>
+          <span>ছবি ডাউনলোড</span>
+        </button>
+        <button type="button" onclick="shareSummaryAnywhere()" class="py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>সরাসরি শেয়ার</span>
+        </button>
+        <button type="button" onclick="shareSummaryWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>WhatsApp</span>
+        </button>
+        <button type="button" onclick="copySummaryText(this)" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
+          <span>রিপোর্ট কপি</span>
+        </button>
+      </div>
     </div>
   </div>
 
