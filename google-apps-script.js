@@ -1020,6 +1020,7 @@ function doPost(e) {
 
       if (delRow !== -1) {
         sheet.getRange(delRow, 24, 1, 4).clearContent();
+        styleDistributionTable(sheet);
         clearScriptCache();
         return ContentService.createTextOutput(JSON.stringify({
           status: "success",
@@ -1090,13 +1091,27 @@ function testFetchData() {
   Logger.log(json.deposits.slice(0, 3));
 }
 
-// বন্টন তালিকা টেবিল (Col W-AA) সুন্দরভাবে ফরম্যাট ও কালার করার হেল্পার
-function styleDistributionTable(sheet, lastRow) {
+// বন্টন তালিকা টেবিল (Col W-AA) সুন্দরভাবে ফরম্যাট ও কালার করার হেল্পার (শুধু যতটুকু ডাটা আছে ততটুকুই কালার হবে)
+function styleDistributionTable(sheet, targetRowOpt) {
   try {
-    var endRow = Math.max(lastRow || 4, sheet.getLastRow(), 15);
+    var sheetLast = Math.max(sheet.getLastRow(), 4);
+    var colYVals = sheet.getRange(4, 25, sheetLast - 3, 1).getValues();
+    var actualDistLastRow = 3;
+    for (var idx = 0; idx < colYVals.length; idx++) {
+      if (String(colYVals[idx][0] || "").trim() !== "") {
+        actualDistLastRow = 4 + idx;
+      }
+    }
+    if (targetRowOpt && targetRowOpt > actualDistLastRow && targetRowOpt >= 4) {
+      var checkVal = String(sheet.getRange(targetRowOpt, 25).getValue() || "").trim();
+      if (checkVal) actualDistLastRow = targetRowOpt;
+    }
+
+    var clearEnd = Math.max(sheet.getMaxRows(), sheetLast, 20);
     // Col W (23) স্পেসার কলাম পরিষ্কার সাদা রাখা
-    var spacer = sheet.getRange(2, 23, endRow - 1, 1);
-    spacer.setBackground("#ffffff").setBorder(false, false, false, false, false, false);
+    sheet.getRange(2, 23, clearEnd - 1, 1)
+      .setBackground("#ffffff")
+      .setBorder(false, false, false, false, false, false);
 
     // Row 2: Cyan সারসংক্ষেপ হেডার (মূল শিটের Total Deposit Amount-এর সাথে মিল রেখে)
     var r2Label = sheet.getRange(2, 24, 1, 3); // X2:Z2
@@ -1130,8 +1145,8 @@ function styleDistributionTable(sheet, lastRow) {
       .setVerticalAlignment("middle")
       .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
 
-    // Data rows (Row 4 to endRow): পরিষ্কার সাদা ও হালকা জেব্রা স্ট্রাইপ
-    var numRows = endRow - 3;
+    // শুধুমাত্র ডাটা থাকা রো-গুলো (Row 4 থেকে actualDistLastRow পর্যন্ত) কালার ও বর্ডার করা
+    var numRows = actualDistLastRow - 3;
     if (numRows > 0) {
       var dataRange = sheet.getRange(4, 24, numRows, 4);
       var bgs = [];
@@ -1148,6 +1163,14 @@ function styleDistributionTable(sheet, lastRow) {
       sheet.getRange(4, 24, numRows, 1).setHorizontalAlignment("center"); // SL
       sheet.getRange(4, 25, numRows, 2).setHorizontalAlignment("left");   // Name, Address
       sheet.getRange(4, 27, numRows, 1).setHorizontalAlignment("center").setFontWeight("bold"); // Item
+    }
+
+    // নিচের খালি রো-গুলো পরিষ্কার সাদা ও বর্ডারমুক্ত রাখা (নতুন ডাটা এলে তখনই কালার হবে)
+    var emptyStart = actualDistLastRow + 1;
+    if (clearEnd >= emptyStart) {
+      sheet.getRange(emptyStart, 24, clearEnd - emptyStart + 1, 4)
+        .setBackground("#ffffff")
+        .setBorder(false, false, false, false, false, false);
     }
 
     // কলামের প্রস্থ ঠিক করা
