@@ -1587,48 +1587,48 @@ function render() {
       const hasFund = bal > 0;
 
       return `
-        <div class="relative rounded-2xl p-3 sm:p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
+        <div class="relative rounded-xl sm:rounded-2xl p-2.5 sm:p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
           hasFund 
             ? `${theme.glow} shadow-md` 
             : 'border-slate-800/80 bg-slate-900/50 opacity-80'
         }">
-          <div class="flex items-center gap-3 mb-3">
+          <div class="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
             <div class="relative shrink-0">
               ${imgPath ? `
-                <img src="${imgPath}" alt="${r.name}" class="w-12 h-12 rounded-xl object-cover ring-2 ${theme.ring} shadow-md" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');">
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${theme.avatar} hidden items-center justify-center text-white font-bold text-base shadow-md">
+                <img src="${imgPath}" alt="${r.name}" class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl object-cover ring-2 ${theme.ring} shadow-md" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-tr ${theme.avatar} hidden items-center justify-center text-white font-bold text-sm sm:text-base shadow-md">
                   ${r.name.charAt(0).toUpperCase()}
                 </div>
               ` : `
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${theme.avatar} flex items-center justify-center text-white font-bold text-base shadow-md">
+                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-tr ${theme.avatar} flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-md">
                   ${r.name.charAt(0).toUpperCase()}
                 </div>
               `}
-              <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full ${hasFund ? 'bg-emerald-500 ring-2 ring-slate-900' : 'bg-slate-500 ring-2 ring-slate-900'}"></span>
+              <span class="absolute -bottom-0.5 -right-0.5 sm:-bottom-1 sm:-right-1 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full ${hasFund ? 'bg-emerald-500 ring-2 ring-slate-900' : 'bg-slate-500 ring-2 ring-slate-900'}"></span>
             </div>
 
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <h4 class="font-bold text-white text-sm truncate">${r.name}</h4>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                <h4 class="font-bold text-white text-xs sm:text-sm truncate">${r.name}</h4>
+                <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                   hasFund ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'
                 }">
                   ${hasFund ? 'তহবিল আছে' : 'শূন্য'}
                 </span>
               </div>
               <div class="flex items-center justify-between gap-1 mt-0.5">
-                <p class="text-[11px] text-slate-400">দায়িত্বশীল</p>
+                <p class="hidden sm:block text-[11px] text-slate-400">দায়িত্বশীল</p>
                 ${phone ? `
-                  <a href="tel:${rawPhone}" class="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-mono transition-colors" title="সরাসরি কল করতে ক্লিক করুন">
-                    <i data-lucide="phone" class="w-2.5 h-2.5"></i>
-                    <span>${phone}</span>
+                  <a href="tel:${rawPhone}" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-400 hover:text-emerald-300 font-mono transition-colors truncate" title="সরাসরি কল করতে ক্লিক করুন">
+                    <i data-lucide="phone" class="w-2.5 h-2.5 shrink-0"></i>
+                    <span class="truncate">${phone}</span>
                   </a>
                 ` : ''}
               </div>
             </div>
           </div>
 
-          <div class="space-y-1.5 pt-2.5 border-t border-slate-800/80 text-xs">
+          <div class="space-y-1 sm:space-y-1.5 pt-2 sm:pt-2.5 border-t border-slate-800/80 text-[11px] sm:text-xs">
             <div class="flex items-center justify-between">
               <span class="text-slate-400 text-[11px]" title="${(transferredOut > 0 || transferredIn > 0) ? 'সরাসরি দাতাদের থেকে সংগৃহীত মোট অনুদান' : 'মোট গ্রহণকৃত তহবিল'}">
                 ${(transferredOut > 0 || transferredIn > 0) ? 'সরাসরি সংগ্রহ:' : 'মোট গ্রহণ:'}

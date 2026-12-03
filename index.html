@@ -139,8 +139,9 @@
       <div class="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
 
         <!-- বন্টন তালিকা পেজ বাটন (সবার জন্য) -->
-        <button id="openDistModalBtn" onclick="openDistributionPage()" title="সহায়তা ও বন্টন তালিকা পেজে যান" class="p-1.5 sm:px-3 sm:py-2 rounded-xl bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 hover:text-teal-200 border border-teal-500/40 hover:border-teal-400 transition-colors text-xs flex items-center gap-1.5 cursor-pointer shadow-sm">
-          <i data-lucide="package-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-teal-400"></i>
+        <button id="openDistModalBtn" onclick="openDistributionPage()" title="সহায়তা ও বন্টন তালিকা পেজে যান" class="px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-teal-950/70 hover:bg-teal-900/80 text-teal-300 hover:text-teal-200 border border-teal-500/40 hover:border-teal-400 transition-colors text-xs flex items-center gap-1 sm:gap-1.5 cursor-pointer shadow-sm">
+          <i data-lucide="package-check" class="w-3.5 sm:w-4 h-3.5 sm:h-4 text-teal-400 shrink-0"></i>
+          <span class="sm:hidden font-semibold text-[11px]">বন্টন</span>
           <span class="hidden sm:inline font-semibold">বন্টন তালিকা</span>
           <span id="headerDistBadge" class="px-1.5 py-0.5 rounded-full bg-teal-500/25 text-teal-200 font-mono font-bold text-[10px] leading-none">0</span>
         </button>
@@ -411,8 +412,8 @@
         </span>
       </div>
 
-      <!-- Modern Grid of 4 Cards: Rejaul, Arman, Fayez, Faruk -->
-      <div id="receiversPills" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <!-- Modern Grid of 4 Cards: Rejaul, Arman, Fayez, Faruk (Mobile: Compact 2x2 Grid) -->
+      <div id="receiversPills" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         <!-- Rendered via JS -->
       </div>
     </div>
