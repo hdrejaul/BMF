@@ -254,9 +254,8 @@ function setupEvents() {
     triggerAutoSync(false);
   });
 
-  // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (হেডার ও এডমিন বার উভয়ের জন্য)
+  // উদ্যোগ / শিট ট্যাব পরিবর্তন হ্যান্ডলার (শুধুমাত্র প্রিভিউ, ডিফল্ট বাটনে ক্লিক না করলে রিলোডে ডিফল্ট ট্যাবেই ফিরবে)
   function handleTabChange(selectedTab, fromAdmin = false) {
-    localStorage.setItem('bm_sheet_tab', selectedTab);
     const apiUrl = getActiveApiUrl();
     if (apiUrl) {
       const fullFetchUrl = `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}tab=${encodeURIComponent(selectedTab)}`;
@@ -264,6 +263,7 @@ function setupEvents() {
       showToast(`উদ্যোগ পরিবর্তন: "${selectedTab}" লোড হচ্ছে...`);
 
       if (fromAdmin && isAdmin) {
+        localStorage.setItem('bm_sheet_tab', selectedTab);
         postToSheet({
           action: 'setActiveTab',
           pin: getAdminPin(),
@@ -288,6 +288,7 @@ function setupEvents() {
         activeTab: selectedTab
       });
       if (res && res.status === 'success') {
+        localStorage.setItem('bm_sheet_tab', selectedTab);
         currentData.defaultTab = selectedTab;
         renderInitiativeSelector();
         showToast(`✓ "${selectedTab}" এখন সবার জন্য ডিফল্ট উদ্যোগ হিসেবে সেট হয়েছে!`);
