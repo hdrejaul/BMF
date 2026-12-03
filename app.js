@@ -274,7 +274,7 @@ function setupEvents() {
   }
 
   document.getElementById('initiativeSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, false));
-  document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, true));
+  document.getElementById('adminTabSelect')?.addEventListener('change', (e) => handleTabChange(e.target.value, false));
 
   document.getElementById('setDefaultTabBtn')?.addEventListener('click', async () => {
     const selectedTab = document.getElementById('adminTabSelect')?.value || currentData.tabName;
