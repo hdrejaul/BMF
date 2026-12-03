@@ -1,0 +1,312 @@
+/* Custom Styles for বাঁশগাড়ি মানবতার ফেরিওয়ালা */
+
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+  background-color: #0b1120;
+  color: #f1f5f9;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Print styling */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm;
+  }
+
+  html, body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Receipt Specific Print */
+  body.printing-receipt * {
+    visibility: hidden !important;
+  }
+
+  body.printing-receipt #receiptModal {
+    position: static !important;
+    display: block !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    inset: auto !important;
+  }
+
+  body.printing-receipt #receiptModal > div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  body.printing-receipt #receiptPrintArea,
+  body.printing-receipt #receiptPrintArea * {
+    visibility: visible !important;
+  }
+
+  body.printing-receipt #receiptPrintArea {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Normal Page Print (When not printing receipt) */
+  body:not(.printing-receipt) #adminBar, 
+  body:not(.printing-receipt) #adminAuthBtn, 
+  body:not(.printing-receipt) #refreshBtn, 
+  body:not(.printing-receipt) #donateInfoBtn, 
+  body:not(.printing-receipt) button {
+    display: none !important;
+  }
+
+  body:not(.printing-receipt) .bg-slate-900, 
+  body:not(.printing-receipt) .bg-slate-950, 
+  body:not(.printing-receipt) .bg-slate-900\/70, 
+  body:not(.printing-receipt) .bg-slate-900\/80 {
+    background: transparent !important;
+    border: 1px solid #ddd !important;
+    color: #000 !important;
+  }
+
+  body:not(.printing-receipt) .text-white, 
+  body:not(.printing-receipt) .text-slate-200, 
+  body:not(.printing-receipt) .text-slate-300, 
+  body:not(.printing-receipt) .text-slate-400 {
+    color: #000 !important;
+  }
+}
+
+/* Authentic & Modern Hybrid Money Receipt Card Styles */
+.bmd-receipt-card {
+  border: 2px solid #059669;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif !important;
+  letter-spacing: normal !important;
+  line-height: 1.6 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.bmd-receipt-card * {
+  font-family: inherit;
+  letter-spacing: normal !important;
+}
+
+.bmd-receipt-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #059669 0%, #0284c7 50%, #dc2626 100%);
+  z-index: 2;
+}
+
+.bmd-dotted-line {
+  border-bottom: 1.5px dotted #64748b;
+  padding: 0 6px 1px 6px;
+  color: #0f172a;
+  font-weight: 700;
+  min-height: 22px;
+  display: inline-block;
+}
+
+.bmd-flex-line {
+  flex: 1;
+  border-bottom: 1.5px dotted #64748b;
+  padding: 0 8px 1px 8px;
+  color: #0f172a;
+  font-weight: 700;
+  min-height: 22px;
+}
+
+.bmd-pay-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.8px solid #059669;
+  border-radius: 4px;
+  margin-right: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  background-color: #ffffff;
+}
+
+.bmd-pay-box.checked {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+/* Modal and Admin Bar Display Assurances */
+#loginModal:not(.hidden) {
+  display: flex !important;
+}
+#loginModal.hidden {
+  display: none !important;
+}
+#adminBar:not(.hidden) {
+  display: block !important;
+}
+#adminBar.hidden {
+  display: none !important;
+}
+
+/* Permanent Sticky Top Header & Admin Features Wrapper on Scroll */
+#topStickyWrapper {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* Donation Banner & Floating CTA Animations (Design 1 & 4) */
+@keyframes autoShimmer {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  35%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes heartbeatDonate {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.25); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.18); }
+  70% { transform: scale(1); }
+}
+
+@keyframes glowPulseGold {
+  0%, 100% { box-shadow: 0 0 16px rgba(251, 191, 36, 0.35), 0 0 32px rgba(16, 185, 129, 0.12); }
+  50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.65), 0 0 46px rgba(16, 185, 129, 0.25); }
+}
+
+@keyframes gentleNudge {
+  0%, 82%, 100% { transform: translateY(0); }
+  86% { transform: translateY(-5px); }
+  90% { transform: translateY(0); }
+  94% { transform: translateY(-2px); }
+}
+
+@keyframes arrowSlide {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.anim-shimmer {
+  animation: autoShimmer 3.4s infinite ease-in-out;
+}
+
+.anim-heartbeat {
+  transform-origin: center;
+  animation: heartbeatDonate 1.6s infinite ease-in-out;
+}
+
+.anim-glow-gold {
+  animation: glowPulseGold 2.6s infinite ease-in-out;
+}
+
+.anim-nudge {
+  animation: gentleNudge 3.5s infinite ease-in-out;
+}
+
+.anim-arrow {
+  animation: arrowSlide 1.4s infinite ease-in-out;
+}
+
+/* Realistic Native App Modal Feel (Desktop Pop-In & Mobile Full-Screen) */
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media screen {
+  div[id$="Modal"]:not(.hidden) > div {
+    animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media screen and (max-width: 639px) {
+  div[id$="Modal"] {
+    padding: 0 !important;
+    align-items: stretch !important;
+  }
+
+  div[id$="Modal"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    overflow-y: auto !important;
+    padding: 1.25rem 1.1rem 2.5rem 1.1rem !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Thumb-friendly mobile inputs (16px prevents iOS auto-zoom) & buttons */
+  div[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]),
+  div[id$="Modal"] select,
+  div[id$="Modal"] textarea {
+    font-size: 16px !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+    border-radius: 0.85rem !important;
+  }
+
+  div[id$="Modal"] button[type="submit"] {
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.85rem !important;
+    font-size: 14px !important;
+    border-radius: 0.9rem !important;
+    margin-top: 1rem !important;
+  }
+}

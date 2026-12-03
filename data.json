@@ -1,0 +1,84 @@
+{
+  "status": "success",
+  "tabName": "Ramadan 2027",
+  "availableTabs": [
+    "Ramadan 2027"
+  ],
+  "adminPin": "1234",
+  "lastUpdated": "2026-11-21T21:26:00.000Z",
+  "summary": {
+    "totalDeposit": 13950,
+    "totalExpense": 0,
+    "currentBalance": 13950
+  },
+  "notice": {
+    "text": "📢 স্বাগতম! বাঁশগাড়ি মানবতার ফেরিওয়ালা সংগঠনের আয় ও ব্যয়ের স্বচ্ছ হিসাব বিবরণী।",
+    "visible": true
+  },
+  "deposits": [
+    {
+      "id": 1,
+      "date": "19 Oct 2026",
+      "donor": "Alamin",
+      "method": "Bkash",
+      "receiver": "Rejaul",
+      "amount": 5100
+    },
+    {
+      "id": 2,
+      "date": "3 Nov 2026",
+      "donor": "Rahmatullah",
+      "method": "Bkash",
+      "receiver": "Rejaul",
+      "amount": 3000
+    },
+    {
+      "id": 3,
+      "date": "19 Nov 2026",
+      "donor": "Hridoy",
+      "method": "Bkash",
+      "receiver": "Rejaul",
+      "amount": 3150
+    },
+    {
+      "id": 4,
+      "date": "19 Nov 2026",
+      "donor": "Amir",
+      "method": "Bkash",
+      "receiver": "Arman",
+      "amount": 2700
+    }
+  ],
+  "expenses": [],
+  "receivers": [
+    {
+      "sl": 1,
+      "name": "Rejaul",
+      "received": 11250,
+      "expense": 0,
+      "balance": 11250
+    },
+    {
+      "sl": 2,
+      "name": "Arman",
+      "received": 2700,
+      "expense": 0,
+      "balance": 2700
+    },
+    {
+      "sl": 3,
+      "name": "Fayez",
+      "received": 0,
+      "expense": 0,
+      "balance": 0
+    },
+    {
+      "sl": 4,
+      "name": "Faruk",
+      "received": 0,
+      "expense": 0,
+      "balance": 0
+    }
+  ],
+  "transfers": []
+}
