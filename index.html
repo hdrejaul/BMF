@@ -365,17 +365,17 @@
         </div>
 
         <!-- Table with all sheet columns: SL, Date, Spender, Description, Per kg, KG/Box, Amount -->
-        <div class="overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+        <div class="overflow-x-auto flex-1 max-h-[340px] sm:max-h-[520px] overflow-y-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="sticky top-0 bg-slate-900 border-b border-slate-800 z-10 text-slate-400 font-medium whitespace-nowrap">
               <tr>
-                <th class="py-2.5 px-2.5 w-8">SL</th>
-                <th class="py-2.5 px-2.5">Date</th>
-                <th class="py-2.5 px-2.5">খরচকারী</th>
-                <th class="py-2.5 px-2.5">Description</th>
-                <th class="py-2.5 px-2 text-right">Per kg</th>
-                <th class="py-2.5 px-2 text-right">KG/Box</th>
-                <th class="py-2.5 px-2.5 text-right">Amount</th>
+                <th class="hidden sm:table-cell py-2.5 px-2.5 w-8">SL</th>
+                <th class="py-2 sm:py-2.5 px-2 sm:px-2.5">Date</th>
+                <th class="py-2 sm:py-2.5 px-2 sm:px-2.5">খরচকারী</th>
+                <th class="py-2 sm:py-2.5 px-2 sm:px-2.5">Description</th>
+                <th class="hidden sm:table-cell py-2.5 px-2 text-right">Per kg</th>
+                <th class="py-2 sm:py-2.5 px-1.5 sm:px-2 text-right">KG/Box</th>
+                <th class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-right">Amount</th>
                 <th class="py-2.5 px-2 text-center admin-action-col hidden">অ্যাকশন</th>
               </tr>
             </thead>
@@ -412,7 +412,7 @@
       </div>
 
       <!-- Modern Grid of 4 Cards: Rejaul, Arman, Fayez, Faruk -->
-      <div id="receiversPills" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div id="receiversPills" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <!-- Rendered via JS -->
       </div>
     </div>
@@ -1829,7 +1829,7 @@
   </div>
 
   <!-- Design 4: ভাসমান "দান করুন" ফ্লোটিং বাটন (ব্যানার ১ স্ক্রল হয়ে হাইড হলে দৃশ্যমান হবে) -->
-  <button id="floatingDonateBtn" class="fixed bottom-5 right-5 z-40 anim-nudge px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 ring-2 ring-amber-200/80 flex items-center gap-2 cursor-pointer active:scale-95 transition-all duration-300 opacity-0 scale-90 pointer-events-none print:hidden" title="অনুদান পাঠাতে ক্লিক করুন">
+  <button id="floatingDonateBtn" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 anim-nudge px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 ring-2 ring-amber-200/80 flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all duration-300 opacity-0 scale-90 pointer-events-none print:hidden" title="অনুদান পাঠাতে ক্লিক করুন">
     <span class="text-base anim-heartbeat inline-block">❤️</span>
     <span>দান করুন</span>
   </button>

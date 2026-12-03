@@ -1365,8 +1365,8 @@ function render() {
         if (isTrans) {
           return `
             <tr class="bg-indigo-950/45 hover:bg-indigo-900/50 transition-colors border-l-4 border-indigo-500 shadow-sm">
-              <td class="py-3 px-3 text-indigo-400 font-mono text-[11px] font-bold">${idx + 1}</td>
-              <td class="py-3 px-3 text-xs">
+              <td class="hidden sm:table-cell py-3 px-3 text-indigo-400 font-mono text-[11px] font-bold">${idx + 1}</td>
+              <td class="py-2.5 sm:py-3 px-2.5 sm:px-3 text-xs">
                 <div class="flex flex-col gap-0.5">
                   <span class="text-indigo-200 font-bold flex items-center gap-1.5">
                     <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
