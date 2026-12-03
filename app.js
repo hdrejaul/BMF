@@ -1428,15 +1428,15 @@ function render() {
 
         return `
           <tr class="hover:bg-slate-800/30 transition-colors">
-            <td class="py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
-            <td class="py-2.5 px-3 text-xs">${displayName}</td>
-            <td class="py-2.5 px-3 text-xs">
+            <td class="hidden sm:table-cell py-2.5 px-3 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
+            <td class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-xs">${displayName}</td>
+            <td class="py-2 sm:py-2.5 px-2 sm:px-3 text-xs">
               <span class="px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 text-[11px] border border-teal-500/20">${item.receiver || '—'}</span>
             </td>
-            <td class="py-2.5 px-2.5 text-xs">
+            <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-xs">
               ${methodBadge}
             </td>
-            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
+            <td class="py-2 sm:py-2.5 px-2.5 sm:px-3 text-right font-mono font-bold text-emerald-400 text-xs">${formatTaka(item.amount)}</td>
             <!-- রশিদ কলাম (শুধুমাত্র এডমিনদের জন্য দৃশ্যমান) -->
             ${isAdmin ? `
               <td class="py-2.5 px-2 text-center admin-action-col">
@@ -1468,15 +1468,15 @@ function render() {
       expTbody.innerHTML = currentData.expenses.map((item, idx) => {
         return `
           <tr class="hover:bg-slate-800/30 transition-colors whitespace-nowrap">
-            <td class="py-2.5 px-2.5 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
-            <td class="py-2.5 px-2.5 text-slate-400 text-[11px]">${formatDateDisplay(item.date)}</td>
-            <td class="py-2.5 px-2.5 text-xs font-semibold text-white">
+            <td class="hidden sm:table-cell py-2.5 px-2.5 text-slate-500 font-mono text-[11px]">${idx + 1}</td>
+            <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-slate-400 text-[11px]">${formatDateDisplay(item.date)}</td>
+            <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-xs font-semibold text-white">
               <span class="px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 text-[11px]">${item.spender || '—'}</span>
             </td>
-            <td class="py-2.5 px-2.5 text-xs text-slate-200 max-w-[150px] truncate" title="${item.description}">${item.description}</td>
-            <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
-            <td class="py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.kgBox || '—'}</td>
-            <td class="py-2.5 px-2.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
+            <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-xs text-slate-200 max-w-[130px] sm:max-w-[150px] truncate" title="${item.description}">${item.description}</td>
+            <td class="hidden sm:table-cell py-2.5 px-2 text-right text-slate-400 font-mono text-[11px]">${item.perKg ? formatTaka(item.perKg) : '—'}</td>
+            <td class="py-2 sm:py-2.5 px-1.5 sm:px-2 text-right text-slate-400 font-mono text-[11px]">${item.kgBox || '—'}</td>
+            <td class="py-2 sm:py-2.5 px-2 sm:px-2.5 text-right font-mono font-bold text-rose-400 text-xs">${formatTaka(item.amount)}</td>
             <!-- Admin Feature 3: শুধুমাত্র এডিট বাটন (ডিলিট অপশন থাকবে না) -->
             ${isAdmin ? `
               <td class="py-2.5 px-2 text-center admin-action-col">
@@ -1587,7 +1587,7 @@ function render() {
       const hasFund = bal > 0;
 
       return `
-        <div class="relative rounded-2xl p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
+        <div class="relative rounded-2xl p-3 sm:p-4 border transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl ${
           hasFund 
             ? `${theme.glow} shadow-md` 
             : 'border-slate-800/80 bg-slate-900/50 opacity-80'
