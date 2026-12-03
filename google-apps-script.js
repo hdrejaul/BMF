@@ -1028,12 +1028,31 @@ function doPost(e) {
       }
 
       if (delRow !== -1) {
-        sheet.getRange(delRow, 24, 1, 4).clearContent();
+        // রো মুছে ফেলার পর নিচের সব ডাটা উপরে তুলে আনা এবং SL নতুন করে ১, ২, ৩... সাজানো
+        var lastDistCheck = Math.max(sheet.getLastRow(), delRow);
+        var remainRows = [];
+        for (var r = 3; r < lastDistCheck; r++) {
+          if ((r + 1) === delRow) continue;
+          var rName = sheet.getRange(r + 1, 25).getValue();
+          var rAddr = sheet.getRange(r + 1, 26).getValue();
+          var rItem = sheet.getRange(r + 1, 27).getValue();
+          if (String(rName || "").trim() !== "") {
+            remainRows.push([remainRows.length + 1, rName, rAddr, rItem]);
+          }
+        }
+
+        // Row 4 থেকে পুরোনো অংশ পরিষ্কার করে নতুন সাজানো ডাটা বসানো
+        var clearCount = Math.max(1, lastDistCheck - 3);
+        sheet.getRange(4, 24, clearCount, 4).clearContent();
+        if (remainRows.length > 0) {
+          sheet.getRange(4, 24, remainRows.length, 4).setValues(remainRows);
+        }
+
         styleDistributionTable(sheet);
         clearScriptCache();
         return ContentService.createTextOutput(JSON.stringify({
           status: "success",
-          message: "বন্টন এন্ট্রি মুছে ফেলা হয়েছে!"
+          message: "বন্টন এন্ট্রি মুছে ফেলা হয়েছে এবং ক্রমিক সমন্বয় করা হয়েছে!"
         })).setMimeType(ContentService.MimeType.JSON);
       }
 
@@ -1218,14 +1237,31 @@ function styleNewInitiativeSheet(sheet) {
   } catch (errNewStyle) {}
 }
 
-// বর্তমান সক্রিয় শিটের বন্টন টেবিল (Col W-AA) ১ ক্লিকে সুন্দর ফরম্যাট করার ফাংশন (Apps Script থেকে Run দিন)
+// বর্তমান সক্রিয় শিটের বন্টন টেবিল (Col W-AA) ১ ক্লিকে সুন্দর ফরম্যাট ও ক্রমিক (1,2,3...) ঠিক করার ফাংশন (Apps Script থেকে Run দিন)
 function formatCurrentSheetDesign() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var configs = getAllConfigs(ss);
   var sheet = configs.ACTIVE_TAB ? ss.getSheetByName(configs.ACTIVE_TAB) : ss.getActiveSheet();
   if (!sheet) sheet = ss.getSheets()[0];
-  styleDistributionTable(sheet, sheet.getLastRow());
-  Logger.log("Formatted distribution table on sheet: " + sheet.getName());
+
+  var lastR = Math.max(sheet.getLastRow(), 4);
+  if (lastR >= 4) {
+    var vals = sheet.getRange(4, 24, lastR - 3, 4).getValues();
+    var compacted = [];
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][1] || "").trim() !== "") {
+        compacted.push([compacted.length + 1, vals[i][1], vals[i][2], vals[i][3]]);
+      }
+    }
+    sheet.getRange(4, 24, lastR - 3, 4).clearContent();
+    if (compacted.length > 0) {
+      sheet.getRange(4, 24, compacted.length, 4).setValues(compacted);
+    }
+  }
+
+  styleDistributionTable(sheet);
+  clearScriptCache();
+  Logger.log("Formatted and compacted distribution table on sheet: " + sheet.getName());
 }
 
 // ২. তহবিল স্থানান্তর টেস্ট

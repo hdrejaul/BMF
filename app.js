@@ -1789,7 +1789,9 @@ async function deleteDistribution(id) {
 
   const entry = (currentData.distributions || []).find(d => String(d.id) === String(id));
   const oldName = entry ? entry.name : '';
-  currentData.distributions = (currentData.distributions || []).filter(d => String(d.id) !== String(id));
+  currentData.distributions = (currentData.distributions || [])
+    .filter(d => String(d.id) !== String(id))
+    .map((d, i) => ({ ...d, id: i + 1 }));
   render();
   saveLocal();
 
