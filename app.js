@@ -2781,7 +2781,7 @@ function downloadDataJson() {
   showToast('data.json ডাউনলোড সম্পন্ন হয়েছে! এটি গিটহাবে পুশ করে দিতে পারেন।');
 }
 
-// মডাল হেল্পার (মোবাইল ব্যাক বাটন সাপোর্টসহ)
+// মডাল হেল্পার (মোবাইল ব্যাক বাটন সাপোর্টসহ — রিয়েল হ্যাশ হিস্ট্রি ব্যবহার করে)
 let openModalStack = [];
 let skipNextPopstate = false;
 
@@ -2797,7 +2797,7 @@ function openModal(id) {
     if (!openModalStack.includes(id)) {
       openModalStack.push(id);
       try {
-        history.pushState({ modal: id }, '', window.location.href);
+        history.pushState({ modal: id }, '', '#' + id);
       } catch (e) {}
     }
     if (id === 'loginModal') {
@@ -2817,7 +2817,7 @@ function closeModal(id, fromPopstate = false) {
     m.classList.remove('flex');
   }
   openModalStack = openModalStack.filter(item => item !== id);
-  if (!fromPopstate && history.state && history.state.modal === id) {
+  if (!fromPopstate && window.location.hash === '#' + id) {
     try {
       skipNextPopstate = true;
       history.back();
