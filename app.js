@@ -667,7 +667,7 @@ function setupEvents() {
       date: today
     };
 
-    currentData.deposits.unshift(newDep);
+    currentData.deposits.push(newDep);
     updateReceiver(receiver, amount, 0);
     render();
     saveLocal();
@@ -733,7 +733,7 @@ function setupEvents() {
       amount
     };
 
-    currentData.expenses.unshift(newExp);
+    currentData.expenses.push(newExp);
     updateReceiver(spender, 0, amount);
     render();
     saveLocal();
@@ -2605,10 +2605,11 @@ function checkDataChanged(oldData, newData) {
 // অটো ব্যাকগ্রাউন্ড সিঙ্ক ইঞ্জিন (Auto Background Sync without Page Refresh)
 let autoSyncTimer = null;
 let isSyncing = false;
+let syncPauseUntil = 0;
 const AUTO_SYNC_INTERVAL = 12000; // প্রতি ১২ সেকেন্ড পর পর ব্যাকগ্রাউন্ড লাইভ চেক
 
 async function triggerAutoSync(isSilent = true) {
-  if (isSyncing) return;
+  if (isSyncing || (isSilent && Date.now() < syncPauseUntil)) return;
   const apiUrl = getActiveApiUrl();
   if (!apiUrl) return;
 
@@ -2733,6 +2734,9 @@ async function postToSheet(payload) {
     if (activeTab) payload.tab = activeTab;
   }
 
+  // শিটে ডাটা সেভ হওয়ার সময় ব্যাকগ্রাউন্ড সিঙ্ক সাময়িক বিরতি রাখা (যাতে নতুন এন্ট্রি গায়েব না হয়ে যায়)
+  syncPauseUntil = Date.now() + 12000;
+
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -2748,6 +2752,8 @@ async function postToSheet(payload) {
   } catch (e) {
     console.warn('Post error:', e);
     return null;
+  } finally {
+    syncPauseUntil = Date.now() + 1500;
   }
 }
 
