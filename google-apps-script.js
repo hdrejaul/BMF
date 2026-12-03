@@ -121,7 +121,15 @@ function doGet(e) {
     var targetTabName = tabParam || (configs.ACTIVE_TAB || "");
     var sheet = targetTabName ? ss.getSheetByName(targetTabName) : null;
     if (!sheet) {
-      sheet = ss.getActiveSheet() || ss.getSheets()[0];
+      var fallbackSheets = ss.getSheets();
+      for (var k = 0; k < fallbackSheets.length; k++) {
+        var fName = fallbackSheets[k].getName();
+        if (fName !== "Config" && fName !== "Notice" && fName !== "Transfers") {
+          sheet = fallbackSheets[k];
+          break;
+        }
+      }
+      if (!sheet) sheet = ss.getSheets()[0];
     }
     
     var data = sheet.getDataRange().getValues();

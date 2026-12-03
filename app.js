@@ -331,7 +331,7 @@ function setupEvents() {
         makeDefault
       });
       if (res && res.status === 'success') {
-        localStorage.setItem('bm_sheet_tab', tabName);
+        previewTabName = tabName;
         if (!currentData.availableTabs) currentData.availableTabs = [];
         if (!currentData.availableTabs.includes(tabName)) currentData.availableTabs.push(tabName);
         if (makeDefault) currentData.defaultTab = tabName;
@@ -618,8 +618,9 @@ function setupEvents() {
     }
     localStorage.setItem(STORAGE_KEY_URL, url);
     if (tabName) {
-      localStorage.setItem('bm_sheet_tab', tabName);
+      previewTabName = tabName;
     } else {
+      previewTabName = '';
       localStorage.removeItem('bm_sheet_tab');
     }
     closeModal('sheetModal');
