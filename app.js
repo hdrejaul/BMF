@@ -3001,7 +3001,6 @@ function printDistributionList() {
       <td style="text-align:center;">
         <span style="display:inline-block;width:15px;height:15px;border:1.5px solid #475569;border-radius:3px;vertical-align:middle;"></span>
       </td>
-      <td></td>
     </tr>
   `).join('');
 
@@ -3170,7 +3169,7 @@ function printDistributionList() {
             <img src="${logoSrc}" class="org-logo" alt="Logo" />
             <div>
               <h1 class="org-title">বাঁশগাড়ি মানবতার ফেরিওয়ালা</h1>
-              <p class="org-sub">মাঠ পর্যায়ে সহায়তা বন্টন তালিকা ও স্বাক্ষরপত্র</p>
+              <p class="org-sub">মাঠ পর্যায়ে সহায়তা বন্টন তালিকা</p>
             </div>
           </div>
           <div class="meta-right">
@@ -3187,12 +3186,11 @@ function printDistributionList() {
         <table>
           <thead>
             <tr>
-              <th style="width:36px;text-align:center;">নং</th>
-              <th style="width:24%;">প্রাপকের নাম</th>
-              <th style="width:26%;">এলাকা / ঠিকানা</th>
-              <th style="width:18%;text-align:center;">প্রদত্ত সহায়তা</th>
-              <th style="width:55px;text-align:center;">বিতরণ ✓</th>
-              <th>প্রাপকের স্বাক্ষর / টিপসই</th>
+              <th style="width:42px;text-align:center;">নং</th>
+              <th style="width:30%;">প্রাপকের নাম</th>
+              <th style="width:34%;">এলাকা / ঠিকানা</th>
+              <th style="width:22%;text-align:center;">প্রদত্ত সহায়তা</th>
+              <th style="width:65px;text-align:center;">বিতরণ ✓</th>
             </tr>
           </thead>
           <tbody>
