@@ -597,149 +597,150 @@
   <div id="donateModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl relative">
       <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <img src="logo.png" alt="Logo" class="w-8 h-8 rounded-xl object-contain bg-white p-0.5 border border-slate-700/80 shrink-0">
+        <div class="flex items-center gap-3">
+          <img src="logo.png" alt="Logo" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl object-contain bg-white p-0.5 border border-slate-700/80 shrink-0 shadow">
           <div>
-            <h3 class="font-bold text-white text-sm sm:text-base">আমাদের সাথে শরিক হোন</h3>
-            <p class="text-[11px] text-slate-400">বাঁশগাড়ি মানবতার ফেরিওয়ালা কল্যাণ তহবিল</p>
+            <h3 class="font-bold text-white text-base">আমাদের সাথে শরিক হোন</h3>
+            <p class="text-xs sm:text-[11px] text-slate-400">বাঁশগাড়ি মানবতার ফেরিওয়ালা কল্যাণ তহবিল</p>
           </div>
         </div>
-        <button id="closeDonateModal" class="p-1 rounded-lg text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button id="closeDonateModal" class="p-2 rounded-xl bg-slate-800/70 sm:bg-transparent text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5 sm:w-4 sm:h-4"></i>
         </button>
       </div>
 
-      <div class="py-4 space-y-3">
-        
-        <!-- Feature 3: Inspirational Banner & Quote -->
-        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-teal-950/60 border border-emerald-500/30 text-xs text-emerald-200 leading-relaxed shadow-lg space-y-1.5">
-          <div class="flex items-center gap-2 text-emerald-300 font-bold text-xs sm:text-[13px]">
-            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span>"আপনার সামান্য অংশীদারিত্বই হতে পারে একজন অসহায় মানুষের মুখে হাসি ফোটানোর উসিলা।"</span>
+      <div class="py-4 space-y-3.5 sm:space-y-3 flex-1 flex flex-col justify-between">
+        <div class="space-y-3.5 sm:space-y-3">
+          <!-- Feature 3: Inspirational Banner & Quote -->
+          <div class="p-4 sm:p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-teal-950/60 border border-emerald-500/30 text-emerald-200 leading-relaxed shadow-lg space-y-2 sm:space-y-1.5">
+            <div class="flex items-start gap-2.5 text-emerald-300 font-bold text-sm sm:text-[13px] leading-snug">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <span>"আপনার সামান্য অংশীদারিত্বই হতে পারে একজন অসহায় মানুষের মুখে হাসি ফোটানোর উসিলা।"</span>
+            </div>
+            <p class="text-xs sm:text-[11px] text-slate-300 leading-relaxed">
+              আমাদের চলমান মানবিক উদ্যোগে শরিক হতে নিচের যেকোনো নম্বরে <strong class="text-emerald-400 font-semibold">Send Money (পার্সোনাল)</strong> করে আপনার অনুদান পাঠাতে পারেন।
+            </p>
           </div>
-          <p class="text-[11px] text-slate-300 leading-normal">
-            আমাদের চলমান মানবিক উদ্যোগে শরিক হতে নিচের যেকোনো নম্বরে <strong class="text-emerald-400 font-semibold">Send Money (পার্সোনাল)</strong> করে আপনার অনুদান পাঠাতে পারেন।
-          </p>
-        </div>
 
-        <!-- Rejaul -->
-        <div class="p-3 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-2.5">
-          <!-- Mobile MFS Row -->
-          <div class="flex items-center justify-between gap-1.5 sm:gap-2.5">
-            <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-              <img src="rejaul.jpeg" alt="Rejaul" class="w-10 h-10 rounded-xl object-cover ring-2 ring-emerald-500/40 shrink-0" onerror="this.classList.add('hidden');">
+          <!-- Rejaul -->
+          <div class="p-3.5 sm:p-3 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-3 sm:space-y-2.5">
+            <!-- Mobile MFS Row -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="rejaul.jpeg" alt="Rejaul" class="w-12 h-12 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-emerald-500/40 shrink-0" onerror="this.classList.add('hidden');">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-nowrap whitespace-nowrap">
+                    <span class="text-sm sm:text-xs font-extrabold text-white shrink-0">Rejaul</span>
+                    <!-- bKash Logo Badge -->
+                    <span class="inline-flex items-center gap-1 text-[10px] sm:text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
+                      <svg class="w-3 h-3 shrink-0 stroke-[#FF5CA8] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M22.9814,8.6317s-4.1632,14.704-3.8089,14.704,16.4755,2.923,16.4755,2.923Z"/><polyline points="22.981 8.632 6.329 6.152 19.172 23.336 21.387 33.522 35.648 26.259 39.368 17.445 30.393 18.946"/><polyline points="37.929 20.855 43 20.855 39.368 17.445"/><polyline points="21.387 33.522 21.741 35.427 13.725 41.848 19.172 23.336"/><polyline points="35.648 26.259 35.117 29.138 22.848 32.778"/><polyline points="8.455 8.997 5 8.997 16.044 19.15"/></svg>
+                      <span>বিকাশ</span>
+                    </span>
+                    <!-- Nagad Logo Badge -->
+                    <span class="inline-flex items-center gap-1 text-[10px] sm:text-[9px] px-1.5 py-0.5 rounded-md bg-[#F7931E]/20 text-[#FFA94D] border border-[#F7931E]/40 font-bold shrink-0">
+                      <svg class="w-3 h-3 shrink-0 stroke-[#FFA94D] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M18.8808,6.3975A19.3468,19.3468,0,1,0,42.3963,19.3847"/><path d="M14.9194,25.893C14.8584,21.68,17.4842,13.8021,26.4,9.955L22.7968,3.5432C17.4231,6.169,10.2174,15.2066,14.9194,25.893Z"/><path d="M22.136,12.4087a16.7784,16.7784,0,0,0-2.9215,8.8424c1.8394-3.7912,7.7259-9.6477,17.4192-9.0767l-.3362-7.347A17.9936,17.9936,0,0,0,25.6848,8.683"/><path d="M34.4651,12.1527A16.506,16.506,0,0,0,23.896,20.28c3.3473-2.56,11.238-5.1453,19.64-.2781l3.0022-6.7141a17.7464,17.7464,0,0,0-9.9239-1.5322"/><path d="M13.4377,20.0692a11.6039,11.6039,0,1,0,19.0467-2.7711"/></svg>
+                      <span>নগদ</span>
+                    </span>
+                  </div>
+                  <div class="text-sm font-mono font-extrabold text-emerald-400 mt-1 whitespace-nowrap">01517-824188</div>
+                </div>
+              </div>
+              <!-- Actions: Call, WhatsApp, Copy -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="tel:01517824188" class="p-2 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
+                  <i data-lucide="phone" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-emerald-400"></i>
+                </a>
+                <a href="https://wa.me/8801517824188?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 sm:p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
+                  <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
+                </a>
+                <button onclick="copyToClipboard('01517824188', this)" class="px-2.5 sm:px-2.5 py-2 sm:py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition-colors">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
+                  <span>কপি</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bank Option Modal Trigger -->
+            <div class="pt-2.5 sm:pt-2 border-t border-slate-800/80">
+              <button type="button" onclick="openBankModal()" class="w-full py-2.5 sm:py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/40 hover:from-emerald-900/50 hover:to-teal-900/50 border border-emerald-500/30 text-xs text-emerald-300 hover:text-emerald-200 font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-sm">
+                <span class="flex items-center gap-2">
+                  <span class="w-7 h-7 sm:w-6 sm:h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 group-hover:scale-110 transition-transform">
+                    <i data-lucide="landmark" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                  </span>
+                  <span class="underline decoration-emerald-500/40 underline-offset-4">ব্যাংকে দিতে চাইলে এখানে ক্লিক করুন</span>
+                </span>
+                <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform bg-emerald-500/15 px-2.5 py-1 sm:px-2 sm:py-0.5 rounded-lg border border-emerald-500/30">
+                  <span>বিস্তারিত</span>
+                  <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Arman -->
+          <div class="p-3.5 sm:p-3 rounded-2xl bg-slate-950 border border-cyan-500/30 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="arman.jpg" alt="Arman" class="w-12 h-12 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-cyan-500/40 shrink-0" onerror="this.classList.add('hidden');">
               <div class="min-w-0">
-                <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap whitespace-nowrap">
-                  <span class="text-xs font-bold text-white shrink-0">Rejaul</span>
-                  <!-- bKash Logo Badge -->
-                  <span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
+                <div class="flex items-center gap-1.5 flex-nowrap whitespace-nowrap">
+                  <span class="text-sm sm:text-xs font-extrabold text-white shrink-0">Arman</span>
+                  <span class="inline-flex items-center gap-1 text-[10px] sm:text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
                     <svg class="w-3 h-3 shrink-0 stroke-[#FF5CA8] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M22.9814,8.6317s-4.1632,14.704-3.8089,14.704,16.4755,2.923,16.4755,2.923Z"/><polyline points="22.981 8.632 6.329 6.152 19.172 23.336 21.387 33.522 35.648 26.259 39.368 17.445 30.393 18.946"/><polyline points="37.929 20.855 43 20.855 39.368 17.445"/><polyline points="21.387 33.522 21.741 35.427 13.725 41.848 19.172 23.336"/><polyline points="35.648 26.259 35.117 29.138 22.848 32.778"/><polyline points="8.455 8.997 5 8.997 16.044 19.15"/></svg>
                     <span>বিকাশ</span>
                   </span>
-                  <!-- Nagad Logo Badge -->
-                  <span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-md bg-[#F7931E]/20 text-[#FFA94D] border border-[#F7931E]/40 font-bold shrink-0">
-                    <svg class="w-3 h-3 shrink-0 stroke-[#FFA94D] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M18.8808,6.3975A19.3468,19.3468,0,1,0,42.3963,19.3847"/><path d="M14.9194,25.893C14.8584,21.68,17.4842,13.8021,26.4,9.955L22.7968,3.5432C17.4231,6.169,10.2174,15.2066,14.9194,25.893Z"/><path d="M22.136,12.4087a16.7784,16.7784,0,0,0-2.9215,8.8424c1.8394-3.7912,7.7259-9.6477,17.4192-9.0767l-.3362-7.347A17.9936,17.9936,0,0,0,25.6848,8.683"/><path d="M34.4651,12.1527A16.506,16.506,0,0,0,23.896,20.28c3.3473-2.56,11.238-5.1453,19.64-.2781l3.0022-6.7141a17.7464,17.7464,0,0,0-9.9239-1.5322"/><path d="M13.4377,20.0692a11.6039,11.6039,0,1,0,19.0467-2.7711"/></svg>
-                    <span>নগদ</span>
-                  </span>
                 </div>
-                <div class="text-xs sm:text-sm font-mono font-bold text-emerald-400 mt-0.5 whitespace-nowrap">01517-824188</div>
+                <div class="text-sm font-mono font-extrabold text-cyan-400 mt-1 whitespace-nowrap">01331-086671</div>
               </div>
             </div>
-            <!-- Actions: Call, WhatsApp, Copy (Feature 5) -->
-            <div class="flex items-center gap-1 shrink-0">
-              <a href="tel:01517824188" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
-                <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <!-- Actions: Call, WhatsApp, Copy -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="tel:01331086671" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
+                <i data-lucide="phone" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-cyan-400"></i>
               </a>
-              <a href="https://wa.me/8801517824188?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-1.5 sm:p-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
+              <a href="https://wa.me/8801331086671?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
+                <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
               </a>
-              <button onclick="copyToClipboard('01517824188', this)" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition-colors">
-                <i data-lucide="copy" class="w-3 h-3"></i>
+              <button onclick="copyToClipboard('01331086671', this)" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
                 <span>কপি</span>
               </button>
             </div>
           </div>
 
-          <!-- Bank Option Modal Trigger -->
-          <div class="pt-2 border-t border-slate-800/80">
-            <button type="button" onclick="openBankModal()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/40 hover:from-emerald-900/50 hover:to-teal-900/50 border border-emerald-500/30 text-xs text-emerald-300 hover:text-emerald-200 font-semibold flex items-center justify-between transition-all group cursor-pointer shadow-sm">
-              <span class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 group-hover:scale-110 transition-transform">
-                  <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
-                </span>
-                <span class="underline decoration-emerald-500/40 underline-offset-4">ব্যাংকে দিতে চাইলে এখানে ক্লিক করুন</span>
-              </span>
-              <span class="text-[11px] font-bold text-emerald-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform bg-emerald-500/15 px-2 py-0.5 rounded-lg border border-emerald-500/30">
-                <span>বিস্তারিত</span>
-                <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Arman -->
-        <div class="p-3 rounded-2xl bg-slate-950 border border-cyan-500/30 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="arman.jpg" alt="Arman" class="w-10 h-10 rounded-xl object-cover ring-2 ring-cyan-500/40 shrink-0" onerror="this.classList.add('hidden');">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap whitespace-nowrap">
-                <span class="text-xs font-bold text-white shrink-0">Arman</span>
-                <span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
-                  <svg class="w-3 h-3 shrink-0 stroke-[#FF5CA8] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M22.9814,8.6317s-4.1632,14.704-3.8089,14.704,16.4755,2.923,16.4755,2.923Z"/><polyline points="22.981 8.632 6.329 6.152 19.172 23.336 21.387 33.522 35.648 26.259 39.368 17.445 30.393 18.946"/><polyline points="37.929 20.855 43 20.855 39.368 17.445"/><polyline points="21.387 33.522 21.741 35.427 13.725 41.848 19.172 23.336"/><polyline points="35.648 26.259 35.117 29.138 22.848 32.778"/><polyline points="8.455 8.997 5 8.997 16.044 19.15"/></svg>
-                  <span>বিকাশ</span>
-                </span>
+          <!-- Fayez -->
+          <div class="p-3.5 sm:p-3 rounded-2xl bg-slate-950 border border-amber-500/30 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="fayez.jpg" alt="Fayez" class="w-12 h-12 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-amber-500/40 shrink-0" onerror="this.classList.add('hidden');">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-nowrap whitespace-nowrap">
+                  <span class="text-sm sm:text-xs font-extrabold text-white shrink-0">Fayez</span>
+                  <span class="inline-flex items-center gap-1 text-[10px] sm:text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
+                    <svg class="w-3 h-3 shrink-0 stroke-[#FF5CA8] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M22.9814,8.6317s-4.1632,14.704-3.8089,14.704,16.4755,2.923,16.4755,2.923Z"/><polyline points="22.981 8.632 6.329 6.152 19.172 23.336 21.387 33.522 35.648 26.259 39.368 17.445 30.393 18.946"/><polyline points="37.929 20.855 43 20.855 39.368 17.445"/><polyline points="21.387 33.522 21.741 35.427 13.725 41.848 19.172 23.336"/><polyline points="35.648 26.259 35.117 29.138 22.848 32.778"/><polyline points="8.455 8.997 5 8.997 16.044 19.15"/></svg>
+                    <span>বিকাশ</span>
+                  </span>
+                </div>
+                <div class="text-sm font-mono font-extrabold text-amber-400 mt-1 whitespace-nowrap">01762-098200</div>
               </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-cyan-400 mt-0.5 whitespace-nowrap">01331-086671</div>
             </div>
-          </div>
-          <!-- Actions: Call, WhatsApp, Copy (Feature 5) -->
-          <div class="flex items-center gap-1 shrink-0">
-            <a href="tel:01331086671" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
-              <i data-lucide="phone" class="w-3.5 h-3.5 text-cyan-400"></i>
-            </a>
-            <a href="https://wa.me/8801331086671?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
-            </a>
-            <button onclick="copyToClipboard('01331086671', this)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition-colors">
-              <i data-lucide="copy" class="w-3 h-3"></i>
-              <span>কপি</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Fayez -->
-        <div class="p-3 rounded-2xl bg-slate-950 border border-amber-500/30 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="fayez.jpg" alt="Fayez" class="w-10 h-10 rounded-xl object-cover ring-2 ring-amber-500/40 shrink-0" onerror="this.classList.add('hidden');">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap whitespace-nowrap">
-                <span class="text-xs font-bold text-white shrink-0">Fayez</span>
-                <span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-md bg-[#E2136E]/20 text-[#FF5CA8] border border-[#E2136E]/40 font-bold shrink-0">
-                  <svg class="w-3 h-3 shrink-0 stroke-[#FF5CA8] fill-none stroke-[2.8] stroke-linecap-round stroke-linejoin-round" viewBox="0 0 48 48"><path d="M22.9814,8.6317s-4.1632,14.704-3.8089,14.704,16.4755,2.923,16.4755,2.923Z"/><polyline points="22.981 8.632 6.329 6.152 19.172 23.336 21.387 33.522 35.648 26.259 39.368 17.445 30.393 18.946"/><polyline points="37.929 20.855 43 20.855 39.368 17.445"/><polyline points="21.387 33.522 21.741 35.427 13.725 41.848 19.172 23.336"/><polyline points="35.648 26.259 35.117 29.138 22.848 32.778"/><polyline points="8.455 8.997 5 8.997 16.044 19.15"/></svg>
-                  <span>বিকাশ</span>
-                </span>
-              </div>
-              <div class="text-xs sm:text-sm font-mono font-bold text-amber-400 mt-0.5 whitespace-nowrap">01762-098200</div>
+            <!-- Actions: Call, WhatsApp, Copy -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="tel:01762098200" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
+                <i data-lucide="phone" class="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-400"></i>
+              </a>
+              <a href="https://wa.me/8801762098200?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
+                <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
+              </a>
+              <button onclick="copyToClipboard('01762098200', this)" class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
+                <span>কপি</span>
+              </button>
             </div>
-          </div>
-          <!-- Actions: Call, WhatsApp, Copy (Feature 5) -->
-          <div class="flex items-center gap-1 shrink-0">
-            <a href="tel:01762098200" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors" title="সরাসরি কল করুন">
-              <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-400"></i>
-            </a>
-            <a href="https://wa.me/8801762098200?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%AC%E0%A6%A4%E0%A6%BE%E0%A6%B0%20%E0%A6%AB%E0%A7%87%E0%A6%B0%E0%A6%BF%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%E0%A6%BE%20%E0%A6%A4%E0%A6%B9%E0%A6%AC%E0%A6%BF%E0%A6%B2%E0%A7%87%20%E0%A6%85%E0%A6%A8%E0%A7%81%E0%A6%A6%E0%A6%BE%E0%A6%A8%20%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87%E0%A6%9B%E0%A6%BF%E0%A7%A4" target="_blank" rel="noopener noreferrer" class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 transition-colors" title="হোয়াটসঅ্যাপে মেসেজ / স্ক্রিনশট পাঠান">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.64c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/></svg>
-            </a>
-            <button onclick="copyToClipboard('01762098200', this)" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition-colors">
-              <i data-lucide="copy" class="w-3 h-3"></i>
-              <span>কপি</span>
-            </button>
           </div>
         </div>
 
         <!-- Special Note & Trust Guarantee -->
-        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 space-y-1.5 shadow-sm">
-          <div class="flex items-center gap-1.5 font-bold text-amber-300">
+        <div class="p-4 sm:p-3 rounded-2xl bg-slate-950/90 border border-slate-800 text-xs sm:text-[11px] text-slate-300 space-y-2 sm:space-y-1.5 shadow-sm">
+          <div class="flex items-center gap-1.5 font-bold text-amber-300 text-sm sm:text-xs">
             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
             <span>স্বচ্ছতা ও গোপনীয়তার অঙ্গীকার:</span>
           </div>
