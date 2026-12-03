@@ -505,6 +505,7 @@ function doPost(e) {
       if (body.makeDefault !== false) {
         setStoredConfig(ss, "ACTIVE_TAB", newTabName);
       }
+      styleNewInitiativeSheet(newSheet);
       clearScriptCache();
 
       return ContentService.createTextOutput(JSON.stringify({
@@ -935,6 +936,7 @@ function doPost(e) {
       sheet.getRange(targetRow, 26).setValue(dAddress);
       sheet.getRange(targetRow, 27).setValue(dItem);
 
+      styleDistributionTable(sheet, targetRow);
       clearScriptCache();
 
       return ContentService.createTextOutput(JSON.stringify({
@@ -976,6 +978,7 @@ function doPost(e) {
         if (body.address !== undefined) sheet.getRange(editRow, 26).setValue(String(body.address).trim());
         if (body.item) sheet.getRange(editRow, 27).setValue(String(body.item).trim());
 
+        styleDistributionTable(sheet, editRow);
         clearScriptCache();
         return ContentService.createTextOutput(JSON.stringify({
           status: "success",
@@ -1085,6 +1088,108 @@ function testFetchData() {
   Logger.log(json.receivers);
   Logger.log("=== জমার তালিকা (প্রথম ৩টি) ===");
   Logger.log(json.deposits.slice(0, 3));
+}
+
+// বন্টন তালিকা টেবিল (Col W-AA) সুন্দরভাবে ফরম্যাট ও কালার করার হেল্পার
+function styleDistributionTable(sheet, lastRow) {
+  try {
+    var endRow = Math.max(lastRow || 4, sheet.getLastRow(), 15);
+    // Col W (23) স্পেসার কলাম পরিষ্কার সাদা রাখা
+    var spacer = sheet.getRange(2, 23, endRow - 1, 1);
+    spacer.setBackground("#ffffff").setBorder(false, false, false, false, false, false);
+
+    // Row 2: Cyan সারসংক্ষেপ হেডার (মূল শিটের Total Deposit Amount-এর সাথে মিল রেখে)
+    var r2Label = sheet.getRange(2, 24, 1, 3); // X2:Z2
+    try { r2Label.breakApart(); } catch (e) {}
+    r2Label.merge()
+      .setValue("Total Distribution")
+      .setBackground("#00ffff")
+      .setFontColor("#000000")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle")
+      .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+    var r2Count = sheet.getRange(2, 27); // AA2
+    r2Count.setFormula('=COUNTA(Y4:Y)')
+      .setNumberFormat('0" পরিবার"')
+      .setBackground("#00ffff")
+      .setFontColor("#000000")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle")
+      .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+    // Row 3: টেবিল হেডার (Soft Coral/Rose, মূল শিটের হেডারের সাথে মিল রেখে)
+    var r3Header = sheet.getRange(3, 24, 1, 4); // X3:AA3
+    r3Header.setValues([["SL", "Beneficiary Name", "Address", "Item"]])
+      .setBackground("#ea9999")
+      .setFontColor("#000000")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle")
+      .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+    // Data rows (Row 4 to endRow): পরিষ্কার সাদা ও হালকা জেব্রা স্ট্রাইপ
+    var numRows = endRow - 3;
+    if (numRows > 0) {
+      var dataRange = sheet.getRange(4, 24, numRows, 4);
+      var bgs = [];
+      for (var i = 0; i < numRows; i++) {
+        var rowBg = (i % 2 === 0) ? "#ffffff" : "#fff2cc";
+        bgs.push([rowBg, rowBg, rowBg, rowBg]);
+      }
+      dataRange.setBackgrounds(bgs)
+        .setFontColor("#000000")
+        .setFontWeight("normal")
+        .setVerticalAlignment("middle")
+        .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+      sheet.getRange(4, 24, numRows, 1).setHorizontalAlignment("center"); // SL
+      sheet.getRange(4, 25, numRows, 2).setHorizontalAlignment("left");   // Name, Address
+      sheet.getRange(4, 27, numRows, 1).setHorizontalAlignment("center").setFontWeight("bold"); // Item
+    }
+
+    // কলামের প্রস্থ ঠিক করা
+    sheet.setColumnWidth(23, 25);  // W spacer
+    sheet.setColumnWidth(24, 48);  // X SL
+    sheet.setColumnWidth(25, 165); // Y Beneficiary Name
+    sheet.setColumnWidth(26, 155); // Z Address
+    sheet.setColumnWidth(27, 130); // AA Item
+  } catch (errStyle) {}
+}
+
+// নতুন উদ্যোগের ট্যাব তৈরি হলে পুরো শিটটি সুন্দরভাবে ডিজাইন করা
+function styleNewInitiativeSheet(sheet) {
+  try {
+    // Row 2 Totals Styling
+    sheet.getRange(2, 2, 1, 4).merge().setBackground("#00ffff").setFontColor("#000000").setFontWeight("bold").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(2, 6).setBackground("#00ffff").setFontColor("#000000").setFontWeight("bold").setNumberFormat("৳#,##0.00").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(2, 11, 1, 3).merge().setBackground("#00ffff").setFontColor("#000000").setFontWeight("bold").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(2, 14).setBackground("#00ffff").setFontColor("#000000").setFontWeight("bold").setNumberFormat("৳#,##0.00").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+    // Row 3 Headers
+    sheet.getRange(3, 1, 1, 6).setBackground("#ea9999").setFontColor("#000000").setFontWeight("bold").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(3, 8, 1, 7).setBackground("#ea9999").setFontColor("#000000").setFontWeight("bold").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(3, 18, 1, 5).setBackground("#ea9999").setFontColor("#000000").setFontWeight("bold").setHorizontalAlignment("center").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+
+    // Receivers rows 4-7
+    sheet.getRange(4, 18, 4, 5).setFontColor("#000000").setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(4, 20, 4, 3).setNumberFormat("৳#,##0.00");
+
+    // Distribution table styling
+    styleDistributionTable(sheet, 15);
+  } catch (errNewStyle) {}
+}
+
+// বর্তমান সক্রিয় শিটের বন্টন টেবিল (Col W-AA) ১ ক্লিকে সুন্দর ফরম্যাট করার ফাংশন (Apps Script থেকে Run দিন)
+function formatCurrentSheetDesign() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var configs = getAllConfigs(ss);
+  var sheet = configs.ACTIVE_TAB ? ss.getSheetByName(configs.ACTIVE_TAB) : ss.getActiveSheet();
+  if (!sheet) sheet = ss.getSheets()[0];
+  styleDistributionTable(sheet, sheet.getLastRow());
+  Logger.log("Formatted distribution table on sheet: " + sheet.getName());
 }
 
 // ২. তহবিল স্থানান্তর টেস্ট
