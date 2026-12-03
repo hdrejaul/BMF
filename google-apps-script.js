@@ -390,9 +390,18 @@ function clearScriptCache() {
   } catch (e) {}
 }
 
-// গুগল শিটে কেউ সরাসরি কোনো সেল পরিবর্তন বা এডিট করলে স্বয়ংক্রিয়ভাবে ক্যাশ মুছে যাবে
+// গুগল শিটে কেউ সরাসরি কোনো সেল পরিবর্তন বা এডিট করলে স্বয়ংক্রিয়ভাবে ক্যাশ মুছে যাবে এবং বন্টন টেবিল পরিষ্কার থাকবে
 function onEdit(e) {
   clearScriptCache();
+  try {
+    if (e && e.range) {
+      var col = e.range.getColumn();
+      var lastCol = e.range.getLastColumn();
+      if (lastCol >= 24 && col <= 27 && e.range.getLastRow() >= 4) {
+        styleDistributionTable(e.range.getSheet());
+      }
+    }
+  } catch (errOnEdit) {}
 }
 
 // ২. ডাটা যোগ ও পরিবর্তন করার ফাংশন (Write API)
@@ -1108,9 +1117,9 @@ function styleDistributionTable(sheet, targetRowOpt) {
     }
 
     var clearEnd = Math.max(sheet.getMaxRows(), sheetLast, 20);
-    // Col W (23) স্পেসার কলাম পরিষ্কার সাদা রাখা
+    // Col W (23) স্পেসার কলাম পরিষ্কার ডিফল্ট রাখা
     sheet.getRange(2, 23, clearEnd - 1, 1)
-      .setBackground("#ffffff")
+      .setBackground(null)
       .setBorder(false, false, false, false, false, false);
 
     // Row 2: Cyan সারসংক্ষেপ হেডার (মূল শিটের Total Deposit Amount-এর সাথে মিল রেখে)
@@ -1148,28 +1157,32 @@ function styleDistributionTable(sheet, targetRowOpt) {
     // শুধুমাত্র ডাটা থাকা রো-গুলো (Row 4 থেকে actualDistLastRow পর্যন্ত) কালার ও বর্ডার করা
     var numRows = actualDistLastRow - 3;
     if (numRows > 0) {
-      var dataRange = sheet.getRange(4, 24, numRows, 4);
-      var bgs = [];
+      var rowVals = sheet.getRange(4, 25, numRows, 1).getValues();
       for (var i = 0; i < numRows; i++) {
-        var rowBg = (i % 2 === 0) ? "#ffffff" : "#fff2cc";
-        bgs.push([rowBg, rowBg, rowBg, rowBg]);
+        var rCellRange = sheet.getRange(4 + i, 24, 1, 4);
+        var hasVal = String(rowVals[i][0] || "").trim() !== "";
+        if (hasVal) {
+          var rowBg = (i % 2 === 0) ? "#ffffff" : "#fff2cc";
+          rCellRange.setBackground(rowBg)
+            .setFontColor("#000000")
+            .setFontWeight("normal")
+            .setVerticalAlignment("middle")
+            .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
+          sheet.getRange(4 + i, 24).setHorizontalAlignment("center");
+          sheet.getRange(4 + i, 25, 1, 2).setHorizontalAlignment("left");
+          sheet.getRange(4 + i, 27).setHorizontalAlignment("center").setFontWeight("bold");
+        } else {
+          rCellRange.setBackground(null)
+            .setBorder(false, false, false, false, false, false);
+        }
       }
-      dataRange.setBackgrounds(bgs)
-        .setFontColor("#000000")
-        .setFontWeight("normal")
-        .setVerticalAlignment("middle")
-        .setBorder(true, true, true, true, true, true, "#000000", SpreadsheetApp.BorderStyle.SOLID);
-
-      sheet.getRange(4, 24, numRows, 1).setHorizontalAlignment("center"); // SL
-      sheet.getRange(4, 25, numRows, 2).setHorizontalAlignment("left");   // Name, Address
-      sheet.getRange(4, 27, numRows, 1).setHorizontalAlignment("center").setFontWeight("bold"); // Item
     }
 
-    // নিচের খালি রো-গুলো পরিষ্কার সাদা ও বর্ডারমুক্ত রাখা (নতুন ডাটা এলে তখনই কালার হবে)
+    // নিচের খালি রো-গুলো পরিষ্কার ডিফল্ট ও বর্ডারমুক্ত রাখা (শুধু হেডিং থাকবে যতক্ষণ না ডাটা যোগ হয়)
     var emptyStart = actualDistLastRow + 1;
     if (clearEnd >= emptyStart) {
       sheet.getRange(emptyStart, 24, clearEnd - emptyStart + 1, 4)
-        .setBackground("#ffffff")
+        .setBackground(null)
         .setBorder(false, false, false, false, false, false);
     }
 
