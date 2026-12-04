@@ -1346,14 +1346,11 @@ function updateAdminUI() {
       adminBar.classList.add('hidden');
     }
     const trialEntry = document.getElementById('adminTrialInitiativesEntry');
-    if (trialEntry) {
-      trialEntry.classList.remove('hidden');
-      updateInitiativeEntryMeta();
-    }
+    if (trialEntry) trialEntry.classList.add('hidden');
     document.querySelectorAll('.admin-init-only').forEach(el => el.classList.add('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
-      renderAdminTrialInitiatives();
+      goHomePage(false);
     }
     if (quickBtn) quickBtn.classList.add('hidden');
     if (privacyBadge) {
@@ -4154,6 +4151,7 @@ function jumpInitiativeLightbox(idx) {
 window.jumpInitiativeLightbox = jumpInitiativeLightbox;
 
 function openInitiativesPage(updateHash = true) {
+  if (!isAdmin) return;
   const dash = document.getElementById('dashboardView');
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
