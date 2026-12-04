@@ -82,7 +82,10 @@
                 el.style.whiteSpace = '';
                 el.style.display = '';
                 if (boxWidth > 0 && textWidth <= boxWidth - 16) {
-                  el.style.setProperty('--marquee-dist', (boxWidth - textWidth) + 'px');
+                  var dist = boxWidth - textWidth;
+                  var duration = Math.max(14, Math.round(dist / 20) + 6);
+                  el.style.setProperty('--marquee-dist', dist + 'px');
+                  el.style.setProperty('--marquee-duration', duration + 's');
                   el.classList.add('notice-marquee-active');
                 }
               }

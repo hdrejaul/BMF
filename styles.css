@@ -327,7 +327,7 @@ body {
 .notice-marquee-active {
   display: inline-block;
   white-space: nowrap;
-  animation: noticeSlide 8s ease-in-out infinite;
+  animation: noticeSlide var(--marquee-duration, 20s) ease-in-out infinite;
   will-change: transform;
 }
 
