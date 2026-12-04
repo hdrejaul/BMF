@@ -4174,8 +4174,7 @@ function updateInitiativeEntryMeta() {
   const metaEl = document.getElementById('trialInitiativesEntryMeta');
   if (!metaEl) return;
   const all = getTrialInitiatives();
-  const photoCount = all.filter(i => Array.isArray(i.photos) && i.photos.length > 0).length;
-  metaEl.textContent = `এ পর্যন্ত মোট ${all.length.toLocaleString('bn-BD')}টি উদ্যোগ • ${photoCount.toLocaleString('bn-BD')}টি ছবিসহ — বিস্তারিত ও গ্যালারি দেখুন`;
+  metaEl.textContent = `এ পর্যন্ত মোট ${all.length.toLocaleString('bn-BD')}টি উদ্যোগ — বিস্তারিত ও গ্যালারি দেখুন`;
 }
 
 window.openInitiativesPage = openInitiativesPage;
