@@ -291,7 +291,30 @@
   </div>
 
   <!-- Main Container (Dashboard Page) -->
-  <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-6 flex-1 w-full space-y-3 sm:space-y-6">
+  <main id="dashboardView" class="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-6 flex-1 w-full space-y-3 sm:space-y-5">
+
+    <!-- Public Entry Button: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ (ডোনেশন ব্যানারের ঠিক নিচে) -->
+    <div id="adminTrialInitiativesEntry">
+      <button type="button" onclick="openInitiativesPage()" class="w-full group rounded-2xl bg-emerald-950/55 hover:bg-emerald-950/80 border border-emerald-500/45 border-l-4 border-l-emerald-400 p-2.5 sm:p-3.5 shadow-lg shadow-emerald-950/40 ring-1 ring-emerald-500/20 transition-all cursor-pointer text-left">
+        <div class="flex items-center justify-between gap-2.5 sm:gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
+              <i data-lucide="award" class="w-4.5 h-4.5 sm:w-5 sm:h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-white text-xs sm:text-sm">আমাদের পূর্বের ও চলমান উদ্যোগসমূহ</span>
+              </div>
+              <p id="trialInitiativesEntryMeta" class="text-[10px] sm:text-xs text-emerald-200/80 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 shrink-0 shadow transition-colors">
+            <span>সব দেখুন</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
+          </span>
+        </div>
+      </button>
+    </div>
 
     <!-- Quick Initiative Info & Auto Summary Share Bar -->
     <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -461,29 +484,6 @@
       <div id="receiversPills" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         <!-- Rendered via JS -->
       </div>
-    </div>
-
-    <!-- Public Entry Button: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
-    <div id="adminTrialInitiativesEntry">
-      <button type="button" onclick="openInitiativesPage()" class="w-full group rounded-2xl bg-emerald-950/55 hover:bg-emerald-950/80 border border-emerald-500/45 border-l-4 border-l-emerald-400 p-3.5 sm:p-4 shadow-lg shadow-emerald-950/40 ring-1 ring-emerald-500/20 transition-all cursor-pointer text-left">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
-              <i data-lucide="award" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-white text-sm sm:text-base">আমাদের পূর্বের ও চলমান উদ্যোগসমূহ</span>
-              </div>
-              <p id="trialInitiativesEntryMeta" class="text-[11px] sm:text-xs text-emerald-200/80 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
-            </div>
-          </div>
-          <span class="px-3.5 py-2 rounded-xl bg-emerald-500 group-hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1 shrink-0 shadow transition-colors">
-            <span>সব দেখুন</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
-          </span>
-        </div>
-      </button>
     </div>
 
   </main>
