@@ -2900,10 +2900,10 @@ function showToast(msg, isError = false) {
   const t = document.getElementById('toast');
   if (!t) return;
   t.innerText = msg;
-  t.className = `fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all ${
+  t.className = `fixed bottom-4 right-4 z-[100] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all ${
     isError 
-      ? 'bg-rose-950 border-rose-500/50 text-rose-200' 
-      : 'bg-emerald-950 border-emerald-500/50 text-emerald-200'
+      ? 'bg-rose-900 border-rose-400/60 text-white' 
+      : 'bg-emerald-900 border-emerald-400/60 text-white'
   }`;
   t.classList.remove('hidden');
   setTimeout(() => t.classList.add('hidden'), 3000);
@@ -3768,6 +3768,8 @@ function openInitiativeTrialModal(editId) {
   const fileEl = document.getElementById('inpInitPhotos');
 
   if (fileEl) fileEl.value = '';
+  const alertEl = document.getElementById('initModalAlert');
+  if (alertEl) alertEl.classList.add('hidden');
   const all = getTrialInitiatives();
   const existing = editId ? all.find(i => i.id === editId) : null;
 
@@ -3897,6 +3899,16 @@ async function saveInitiativeTrial(e) {
   if (!title || !date) return;
 
   const btn = document.getElementById('saveInitiativeSubmitBtn');
+  const alertEl = document.getElementById('initModalAlert');
+  if (alertEl) alertEl.classList.add('hidden');
+  const showModalAlert = (msg) => {
+    if (alertEl) {
+      alertEl.textContent = msg;
+      alertEl.className = 'rounded-xl px-3 py-2 text-xs font-semibold border bg-rose-950/90 border-rose-500/50 text-rose-200';
+      alertEl.classList.remove('hidden');
+    }
+    showToast(msg, true);
+  };
   const origText = btn ? btn.textContent : 'সংরক্ষণ ও লাইভ করুন';
   if (btn) {
     btn.disabled = true;
@@ -3947,12 +3959,12 @@ async function saveInitiativeTrial(e) {
         if (btn) { btn.disabled = false; btn.textContent = origText; }
         return;
       } else {
-        showToast('⚠ ' + (resData?.message || 'Apps Script আপডেট করা হয়নি!'), true);
+        showModalAlert('⚠ ' + (resData?.message || 'Apps Script আপডেট করা হয়নি!'));
         if (btn) { btn.disabled = false; btn.textContent = origText; }
         return;
       }
     } catch (err) {
-      showToast('⚠ সার্ভারে সংযোগ ব্যর্থ! Apps Script Deploy হয়েছে কি না চেক করুন।', true);
+      showModalAlert('⚠ সার্ভারে সংযোগ ব্যর্থ! Apps Script Deploy হয়েছে কি না চেক করুন।');
       if (btn) { btn.disabled = false; btn.textContent = origText; }
       return;
     }
