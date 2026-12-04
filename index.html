@@ -459,23 +459,23 @@
       </div>
     </div>
 
-    <!-- Admin Trial Unique Entry Button (শুধু এডমিনদের জন্য ড্যাশবোর্ডে ইউনিক বাটন) -->
+    <!-- Admin Trial Unique Entry Button (শুধু এডমিনদের জন্য ড্যাশবোর্ডে পরিষ্কার বাটন) -->
     <div id="adminTrialInitiativesEntry" class="hidden">
-      <button type="button" onclick="openInitiativesPage()" class="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-sky-500/15 hover:from-amber-500/25 hover:via-emerald-500/15 hover:to-sky-500/25 border border-amber-500/35 hover:border-amber-400/60 p-3.5 sm:p-4 shadow-xl transition-all duration-300 cursor-pointer text-left">
+      <button type="button" onclick="openInitiativesPage()" class="w-full group rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-emerald-500/40 p-3.5 sm:p-4 shadow-lg transition-all cursor-pointer text-left">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/25 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
               <i data-lucide="award" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-white text-sm sm:text-base">আমাদের পূর্বের ও চলমান উদ্যোগসমূহ</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">ADMIN TRIAL</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">TRIAL</span>
               </div>
-              <p id="trialInitiativesEntryMeta" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
+              <p id="trialInitiativesEntryMeta" class="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
             </div>
           </div>
-          <span class="px-3 py-1.5 rounded-xl bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 shrink-0 shadow-md transition-colors">
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1 shrink-0 transition-colors">
             <span>দেখুন</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
           </span>
@@ -495,8 +495,8 @@
       </button>
 
       <div class="flex items-center gap-2">
-        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">ADMIN TRIAL</span>
-        <button type="button" onclick="openInitiativeTrialModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer">
+        <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">ADMIN TRIAL</span>
+        <button type="button" onclick="openInitiativeTrialModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition-colors cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>নতুন উদ্যোগ যোগ</span>
         </button>
@@ -504,9 +504,9 @@
     </div>
 
     <!-- Initiatives Content Card -->
-    <section class="bg-gradient-to-br from-slate-900/90 via-slate-900/75 to-slate-950 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 shadow-inner">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
           <i data-lucide="award" class="w-4.5 h-4.5"></i>
         </div>
         <div>
@@ -516,18 +516,10 @@
       </div>
 
       <!-- Gratitude Message Banner -->
-      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950/85 via-slate-900/95 to-amber-950/60 border border-emerald-400/35 px-4 py-3.5 shadow-lg shadow-emerald-500/10">
-        <div class="flex items-start sm:items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500/25 to-amber-500/25 border border-emerald-400/40 flex items-center justify-center text-lg shrink-0 shadow-inner">
-            🤲
-          </div>
-          <div class="space-y-0.5">
-            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">কৃতজ্ঞতা ও ভালোবাসা</span>
-            <p class="text-[13px] sm:text-sm font-semibold leading-relaxed text-slate-100">
-              <span class="text-amber-300 font-bold">সবাইকে অসংখ্য ধন্যবাদ</span> — আপনারা সহযোগিতা করেছেন বলেই আজ আমরা এই পর্যন্ত আসতে পেরেছি।
-            </p>
-          </div>
-        </div>
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 border-l-4 border-l-emerald-500 px-4 py-3">
+        <p class="text-xs sm:text-sm font-medium leading-relaxed text-slate-200">
+          <span class="text-emerald-400 font-bold">সবাইকে অসংখ্য ধন্যবাদ</span> — আপনারা সহযোগিতা করেছেন বলেই আজ আমরা এই পর্যন্ত আসতে পেরেছি।
+        </p>
       </div>
 
       <!-- Professional 4-KPI Summary Strip -->
