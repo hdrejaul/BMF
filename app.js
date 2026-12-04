@@ -3908,6 +3908,7 @@ function openInitiativePhotoList(id) {
   const titleEl = document.getElementById('photoListInitTitle');
   const badgeEl = document.getElementById('photoListInitBadge');
   const descEl = document.getElementById('photoListInitDesc');
+  const statsEl = document.getElementById('photoListInitStats');
   const subEl = document.getElementById('photoListInitSubtitle');
   const gridEl = document.getElementById('initiativePhotoListGrid');
 
@@ -3927,7 +3928,25 @@ function openInitiativePhotoList(id) {
       descEl.classList.add('hidden');
     }
   }
-  if (subEl) subEl.textContent = `মোট ${photos.length.toLocaleString('bn-BD')}টি ডকুমেন্টেশন ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন`;
+  if (statsEl) {
+    let benDisplay = '';
+    if (item.families) {
+      const f = String(item.families).trim();
+      benDisplay = /(জন|পরিবার)/.test(f) ? f : `${f} ${item.beneficiaryUnit || 'জন'}`;
+    }
+    if (item.raised || item.expense || item.fund || benDisplay) {
+      statsEl.innerHTML = `
+        ${item.raised ? `<div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5"><div class="text-[10px] text-emerald-300/80">মোট উঠেছে</div><div class="text-xs font-bold text-emerald-300">৳ ${escapeHtmlSafe(item.raised)}</div></div>` : ''}
+        ${item.expense ? `<div class="rounded-xl bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5"><div class="text-[10px] text-rose-300/80">মোট খরচ</div><div class="text-xs font-bold text-rose-300">৳ ${escapeHtmlSafe(item.expense)}</div></div>` : ''}
+        ${item.fund ? `<div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1.5"><div class="text-[10px] text-cyan-300/80">ফান্ডে আছে</div><div class="text-xs font-bold text-cyan-300">৳ ${escapeHtmlSafe(item.fund)}</div></div>` : ''}
+        ${benDisplay ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5"><div class="text-[10px] text-amber-300/80">সহায়তা পেয়েছে</div><div class="text-xs font-bold text-amber-300">${escapeHtmlSafe(benDisplay)}</div></div>` : ''}
+      `;
+      statsEl.classList.remove('hidden');
+    } else {
+      statsEl.classList.add('hidden');
+    }
+  }
+  if (subEl) subEl.innerHTML = `<i data-lucide="camera" class="w-3.5 h-3.5"></i><span>মোট ${photos.length.toLocaleString('bn-BD')}টি ডকুমেন্টেশন ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন</span>`;
 
   if (gridEl) {
     gridEl.innerHTML = photos.map((p, idx) => {
