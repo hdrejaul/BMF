@@ -3548,7 +3548,10 @@ function getTrialInitiatives() {
       title: 'মাহে রমজান ইফতার ও খাদ্যসামগ্রী বিতরণ',
       date: 'রমজান ২০২৬',
       status: 'ongoing',
-      impact: 'চলমান তহবিল সংগ্রহ',
+      raised: '১৪,৯৫০',
+      expense: '৮৭৩',
+      fund: '১৪,০৭৭',
+      families: 'চলমান বন্টন',
       desc: 'অসহায় ও দুস্থ পরিবারের মাঝে পবিত্র মাহে রমজানের ইফতার ও খাদ্যসামগ্রী পৌঁছে দেওয়ার উদ্যোগ।',
       tabName: '',
       photos: []
@@ -3558,8 +3561,11 @@ function getTrialInitiatives() {
       title: 'শীতবস্ত্র ও মানবিক সহায়তা (নমুনা)',
       date: 'শীত ২০২৫',
       status: 'completed',
-      impact: 'সফলভাবে সম্পন্ন',
-      desc: 'এডিট বাটনে ক্লিক করে এখানে আপনার আসল উদ্যোগের তথ্য ও কাজের ছবি যোগ করে ট্রায়াল দেখতে পারেন।',
+      raised: '৪৫,০০০',
+      expense: '৪২,৫০০',
+      fund: '২,৫০০',
+      families: '৬০টি পরিবার',
+      desc: 'এডিট বাটনে ক্লিক করে এখানে আপনার আসল উদ্যোগের হিসাব ও কাজের ছবি যোগ করে ট্রায়াল দেখতে পারেন।',
       tabName: '',
       photos: []
     }
@@ -3630,24 +3636,21 @@ function renderAdminTrialInitiatives() {
       : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">⏳ চলমান</span>`;
 
     const photoIndicator = hasPhotos
-      ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold flex items-center gap-1"><i data-lucide="camera" class="w-3 h-3"></i> ${photos.length.toLocaleString('bn-BD')}টি ছবি</span>`
+      ? `<button type="button" onclick="openInitiativeLightbox('${item.id}', 0)" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors" title="ক্লিক করে ছবি দেখুন"><i data-lucide="camera" class="w-3 h-3"></i> ছবি দেখুন (${photos.length.toLocaleString('bn-BD')}টি)</button>`
       : '';
 
-    let photoStripHtml = '';
-    if (hasPhotos) {
-      const visible = photos.slice(0, 4);
-      const extraCount = photos.length - 4;
-      photoStripHtml = `
-        <div class="grid grid-cols-4 gap-1.5 pt-1">
-          ${visible.map((src, idx) => {
-            const isLastExtra = (idx === 3 && extraCount > 0);
-            return `
-              <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="relative aspect-square rounded-xl overflow-hidden border border-slate-700/80 hover:border-sky-400 transition-all group cursor-pointer bg-slate-950">
-                <img src="${src}" alt="উদ্যোগের ছবি" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                ${isLastExtra ? `<div class="absolute inset-0 bg-black/65 flex items-center justify-center text-white font-bold text-xs">+${extraCount.toLocaleString('bn-BD')}</div>` : ''}
-              </button>`;
-          }).join('')}
+    const hasSummary = item.raised || item.expense || item.fund || item.families || item.impact;
+    let summaryHtml = '';
+    if (item.raised || item.expense || item.fund || item.families) {
+      summaryHtml = `
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          ${item.raised ? `<div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5"><div class="text-[10px] text-emerald-300/80">মোট উঠেছে</div><div class="text-xs font-bold text-emerald-300">৳ ${escapeHtmlSafe(item.raised)}</div></div>` : ''}
+          ${item.expense ? `<div class="rounded-xl bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5"><div class="text-[10px] text-rose-300/80">মোট খরচ</div><div class="text-xs font-bold text-rose-300">৳ ${escapeHtmlSafe(item.expense)}</div></div>` : ''}
+          ${item.fund ? `<div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1.5"><div class="text-[10px] text-cyan-300/80">ফান্ডে আছে</div><div class="text-xs font-bold text-cyan-300">৳ ${escapeHtmlSafe(item.fund)}</div></div>` : ''}
+          ${item.families ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5"><div class="text-[10px] text-amber-300/80">সহায়তা পেয়েছে</div><div class="text-xs font-bold text-amber-300">${escapeHtmlSafe(item.families)}</div></div>` : ''}
         </div>`;
+    } else if (hasSummary && item.impact) {
+      summaryHtml = `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>`;
     }
 
     const tabBtn = item.tabName
@@ -3669,13 +3672,15 @@ function renderAdminTrialInitiatives() {
           </div>
 
           <h4 class="font-bold text-white text-sm sm:text-base leading-snug">${escapeHtmlSafe(item.title)}</h4>
-          ${item.impact ? `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>` : ''}
+          ${summaryHtml}
           ${item.desc ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtmlSafe(item.desc)}</p>` : ''}
-          ${photoStripHtml}
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-          <div>${tabBtn}</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${tabBtn}
+            ${hasPhotos ? `<button type="button" onclick="openInitiativeLightbox('${item.id}', 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"><i data-lucide="images" class="w-3 h-3"></i><span>ছবি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : ''}
+          </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
               <i data-lucide="pencil" class="w-3 h-3 text-amber-400"></i>
@@ -3716,7 +3721,10 @@ function openInitiativeTrialModal(editId) {
   const titleEl = document.getElementById('inpInitTitle');
   const dateEl = document.getElementById('inpInitDate');
   const statusEl = document.getElementById('inpInitStatus');
-  const impactEl = document.getElementById('inpInitImpact');
+  const raisedEl = document.getElementById('inpInitRaised');
+  const expenseEl = document.getElementById('inpInitExpense');
+  const fundEl = document.getElementById('inpInitFund');
+  const familiesEl = document.getElementById('inpInitFamilies');
   const descEl = document.getElementById('inpInitDesc');
   const fileEl = document.getElementById('inpInitPhotos');
 
@@ -3730,7 +3738,10 @@ function openInitiativeTrialModal(editId) {
     titleEl.value = existing.title || '';
     dateEl.value = existing.date || '';
     statusEl.value = existing.status || 'completed';
-    impactEl.value = existing.impact || '';
+    if (raisedEl) raisedEl.value = existing.raised || '';
+    if (expenseEl) expenseEl.value = existing.expense || '';
+    if (fundEl) fundEl.value = existing.fund || '';
+    if (familiesEl) familiesEl.value = existing.families || '';
     descEl.value = existing.desc || '';
     editingInitiativePhotos = Array.isArray(existing.photos) ? [...existing.photos] : [];
     populateInitiativeTabOptions(existing.tabName || '');
@@ -3740,7 +3751,10 @@ function openInitiativeTrialModal(editId) {
     titleEl.value = '';
     dateEl.value = '';
     statusEl.value = 'completed';
-    impactEl.value = '';
+    if (raisedEl) raisedEl.value = '';
+    if (expenseEl) expenseEl.value = '';
+    if (fundEl) fundEl.value = '';
+    if (familiesEl) familiesEl.value = '';
     descEl.value = '';
     editingInitiativePhotos = [];
     populateInitiativeTabOptions('');
@@ -3819,7 +3833,10 @@ function saveInitiativeTrial(e) {
   const title = document.getElementById('inpInitTitle').value.trim();
   const date = document.getElementById('inpInitDate').value.trim();
   const status = document.getElementById('inpInitStatus').value;
-  const impact = document.getElementById('inpInitImpact').value.trim();
+  const raised = document.getElementById('inpInitRaised')?.value.trim() || '';
+  const expense = document.getElementById('inpInitExpense')?.value.trim() || '';
+  const fund = document.getElementById('inpInitFund')?.value.trim() || '';
+  const families = document.getElementById('inpInitFamilies')?.value.trim() || '';
   const desc = document.getElementById('inpInitDesc').value.trim();
   const tabName = document.getElementById('inpInitTab').value;
 
@@ -3831,7 +3848,10 @@ function saveInitiativeTrial(e) {
     title,
     date,
     status,
-    impact,
+    raised,
+    expense,
+    fund,
+    families,
     desc,
     tabName,
     photos: [...editingInitiativePhotos]
