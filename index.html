@@ -49,8 +49,8 @@
           <span class="hidden sm:inline tracking-wide">সর্বশেষ ঘোষণা</span>
         </div>
 
-        <!-- Readable Wrapped Notice (No marquee bounce/repeat so full context stays clear on mobile) -->
-        <div class="flex-1 min-w-0">
+        <!-- Smart Notice: Marquee when text fits in display, wrapped static text when longer -->
+        <div id="noticeTextContainer" class="flex-1 min-w-0 overflow-hidden">
           <p id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-[11px] sm:text-sm leading-relaxed">🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।</p>
           <script>
             (function(){
@@ -68,6 +68,38 @@
                   }
                 }
               } catch(e){}
+
+              function updateNoticeMarquee() {
+                var box = document.getElementById('noticeTextContainer');
+                var el = document.getElementById('noticeBannerText');
+                if (!box || !el) return;
+                el.classList.remove('notice-marquee-active');
+                el.style.removeProperty('--marquee-dist');
+                el.style.whiteSpace = 'nowrap';
+                el.style.display = 'inline-block';
+                var textWidth = el.scrollWidth;
+                var boxWidth = box.clientWidth;
+                el.style.whiteSpace = '';
+                el.style.display = '';
+                if (boxWidth > 0 && textWidth <= boxWidth - 16) {
+                  el.style.setProperty('--marquee-dist', (boxWidth - textWidth) + 'px');
+                  el.classList.add('notice-marquee-active');
+                }
+              }
+
+              updateNoticeMarquee();
+              window.addEventListener('resize', updateNoticeMarquee);
+              if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateNoticeMarquee);
+              }
+              var noticeEl = document.getElementById('noticeBannerText');
+              if (noticeEl && typeof MutationObserver !== 'undefined') {
+                new MutationObserver(updateNoticeMarquee).observe(noticeEl, {
+                  childList: true,
+                  characterData: true,
+                  subtree: true
+                });
+              }
             })();
           </script>
         </div>

@@ -310,3 +310,27 @@ body {
     margin-top: 1rem !important;
   }
 }
+
+/* Smart Notice Marquee: only active when text fits inside the display width */
+@keyframes noticeSlide {
+  0%, 15% {
+    transform: translateX(0);
+  }
+  50%, 65% {
+    transform: translateX(var(--marquee-dist, 0px));
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.notice-marquee-active {
+  display: inline-block;
+  white-space: nowrap;
+  animation: noticeSlide 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.notice-marquee-active:hover {
+  animation-play-state: paused;
+}
