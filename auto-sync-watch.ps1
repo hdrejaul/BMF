@@ -7,7 +7,7 @@ Set-Location $repoPath
 Write-Host "==================================================" -ForegroundColor Cyan
 Write-Host "  Manobota (BMF) Auto-Sync Watcher Active" -ForegroundColor Green
 Write-Host "  Watching: $repoPath" -ForegroundColor Gray
-Write-Host "  Target:   https://hdrejaul.github.io/BMF/" -ForegroundColor Gray
+Write-Host "  Target:   https://hdrejaul.github.io/Bashgari.Manobotar.Feriwala/" -ForegroundColor Gray
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor Yellow
 Write-Host "==================================================" -ForegroundColor Cyan
 

@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://hdrejaul.github.io/BMF/" target="_blank">
-    <strong>🌐 লাইভ ওয়েবসাইট ভিজিট করুন: https://hdrejaul.github.io/BMF/</strong>
+  <a href="https://hdrejaul.github.io/Bashgari.Manobotar.Feriwala/" target="_blank">
+    <strong>🌐 লাইভ ওয়েবসাইট ভিজিট করুন: https://hdrejaul.github.io/Bashgari.Manobotar.Feriwala/</strong>
   </a>
   <br />
   <sub>অফিসিয়াল ইউজারনেম: <strong>@Bashgari.Manobotar.Feriwala</strong></sub>
@@ -91,10 +91,10 @@
 ### ২. GitHub ও GitHub Pages-এ লাইভ করা
 ```bash
 git branch -M main
-git remote add origin https://github.com/hdrejaul/BMF.git
+git remote add origin https://github.com/hdrejaul/Bashgari.Manobotar.Feriwala.git
 git push -u origin main
 ```
-এরপর GitHub রিপোজিটরির **Settings > Pages**-এ গিয়ে Branch হিসেবে `main` এবং ফোল্ডার `/ (root)` সিলেক্ট করে **Save** দিলেই সাইটটি **[https://hdrejaul.github.io/BMF/](https://hdrejaul.github.io/BMF/)** লিংকে লাইভ হয়ে যাবে।
+এরপর GitHub রিপোজিটরির **Settings > Pages**-এ গিয়ে Branch হিসেবে `main` এবং ফোল্ডার `/ (root)` সিলেক্ট করে **Save** দিলেই সাইটটি **[https://hdrejaul.github.io/Bashgari.Manobotar.Feriwala/](https://hdrejaul.github.io/Bashgari.Manobotar.Feriwala/)** লিংকে লাইভ হয়ে যাবে।
 
 ---
 
