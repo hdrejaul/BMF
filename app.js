@@ -3640,14 +3640,26 @@ function renderAdminTrialInitiatives() {
       : '';
 
     const hasSummary = item.raised || item.expense || item.fund || item.families || item.impact;
+    let beneficiaryDisplay = '';
+    if (item.families) {
+      const famStr = String(item.families).trim();
+      const unit = item.beneficiaryUnit || '';
+      if (/(জন|পরিবার)/.test(famStr)) {
+        beneficiaryDisplay = famStr;
+      } else if (unit) {
+        beneficiaryDisplay = `${famStr} ${unit}`;
+      } else {
+        beneficiaryDisplay = `${famStr} জন`;
+      }
+    }
     let summaryHtml = '';
-    if (item.raised || item.expense || item.fund || item.families) {
+    if (item.raised || item.expense || item.fund || beneficiaryDisplay) {
       summaryHtml = `
         <div class="grid grid-cols-2 gap-1.5 pt-0.5">
           ${item.raised ? `<div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1.5"><div class="text-[10px] text-emerald-300/80">মোট উঠেছে</div><div class="text-xs font-bold text-emerald-300">৳ ${escapeHtmlSafe(item.raised)}</div></div>` : ''}
           ${item.expense ? `<div class="rounded-xl bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5"><div class="text-[10px] text-rose-300/80">মোট খরচ</div><div class="text-xs font-bold text-rose-300">৳ ${escapeHtmlSafe(item.expense)}</div></div>` : ''}
           ${item.fund ? `<div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1.5"><div class="text-[10px] text-cyan-300/80">ফান্ডে আছে</div><div class="text-xs font-bold text-cyan-300">৳ ${escapeHtmlSafe(item.fund)}</div></div>` : ''}
-          ${item.families ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5"><div class="text-[10px] text-amber-300/80">সহায়তা পেয়েছে</div><div class="text-xs font-bold text-amber-300">${escapeHtmlSafe(item.families)}</div></div>` : ''}
+          ${beneficiaryDisplay ? `<div class="rounded-xl bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5"><div class="text-[10px] text-amber-300/80">সহায়তা পেয়েছে</div><div class="text-xs font-bold text-amber-300">${escapeHtmlSafe(beneficiaryDisplay)}</div></div>` : ''}
         </div>`;
     } else if (hasSummary && item.impact) {
       summaryHtml = `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>`;
@@ -3699,6 +3711,7 @@ function openInitiativeTrialModal(editId) {
   const expenseEl = document.getElementById('inpInitExpense');
   const fundEl = document.getElementById('inpInitFund');
   const familiesEl = document.getElementById('inpInitFamilies');
+  const unitEl = document.getElementById('inpInitBeneficiaryUnit');
   const descEl = document.getElementById('inpInitDesc');
   const fileEl = document.getElementById('inpInitPhotos');
 
@@ -3716,6 +3729,7 @@ function openInitiativeTrialModal(editId) {
     if (expenseEl) expenseEl.value = existing.expense || '';
     if (fundEl) fundEl.value = existing.fund || '';
     if (familiesEl) familiesEl.value = existing.families || '';
+    if (unitEl) unitEl.value = existing.beneficiaryUnit || (String(existing.families || '').includes('পরিবার') ? 'পরিবার' : 'জন');
     descEl.value = existing.desc || '';
     editingInitiativePhotos = Array.isArray(existing.photos) ? [...existing.photos] : [];
   } else {
@@ -3728,6 +3742,7 @@ function openInitiativeTrialModal(editId) {
     if (expenseEl) expenseEl.value = '';
     if (fundEl) fundEl.value = '';
     if (familiesEl) familiesEl.value = '';
+    if (unitEl) unitEl.value = 'জন';
     descEl.value = '';
     editingInitiativePhotos = [];
   }
@@ -3809,6 +3824,7 @@ function saveInitiativeTrial(e) {
   const expense = document.getElementById('inpInitExpense')?.value.trim() || '';
   const fund = document.getElementById('inpInitFund')?.value.trim() || '';
   const families = document.getElementById('inpInitFamilies')?.value.trim() || '';
+  const beneficiaryUnit = document.getElementById('inpInitBeneficiaryUnit')?.value || 'জন';
   const desc = document.getElementById('inpInitDesc').value.trim();
 
   if (!title || !date) return;
@@ -3823,6 +3839,7 @@ function saveInitiativeTrial(e) {
     expense,
     fund,
     families,
+    beneficiaryUnit,
     desc,
     photos: [...editingInitiativePhotos]
   };

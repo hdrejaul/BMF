@@ -1975,7 +1975,13 @@
           </div>
           <div>
             <label class="text-[11px] text-slate-400 block mb-1">সহায়তা পেয়েছে (জন / পরিবার)</label>
-            <input type="text" id="inpInitFamilies" placeholder="যেমন: ৬০টি পরিবার বা ২৫ জন" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+            <div class="flex gap-1.5">
+              <input type="text" id="inpInitFamilies" placeholder="যেমন: ১১ বা ৬০" class="w-full min-w-0 bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <select id="inpInitBeneficiaryUnit" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2.5 text-xs text-amber-300 font-semibold focus:outline-none focus:border-amber-500 shrink-0">
+                <option value="জন">জন</option>
+                <option value="পরিবার">পরিবার</option>
+              </select>
+            </div>
           </div>
         </div>
 
