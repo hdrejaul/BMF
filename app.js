@@ -3939,7 +3939,7 @@ async function saveInitiativeTrial(e) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'saveInitiative',
-          pin: getStoredPin(),
+          pin: getAdminPin(),
           ...entry
         })
       });
@@ -3997,7 +3997,7 @@ async function deleteInitiativeTrial(id) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'deleteInitiative',
-          pin: getStoredPin(),
+          pin: getAdminPin(),
           id
         })
       });
