@@ -138,7 +138,7 @@ function doGet(e) {
     var availableTabs = [];
     for (var i = 0; i < allSheets.length; i++) {
       var sName = allSheets[i].getName();
-      if (sName !== "Notice" && sName !== "Transfers" && sName !== "Config") {
+      if (sName !== "Notice" && sName !== "Transfers" && sName !== "Config" && sName !== "Initiatives") {
         availableTabs.push(sName);
       }
     }
@@ -190,7 +190,8 @@ function doGet(e) {
       expenses: [],
       receivers: [],
       transfers: [],
-      distributions: []
+      distributions: [],
+      initiatives: getInitiativesList(ss)
     };
     
     // ==========================================
@@ -1070,6 +1071,116 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    // ঝ) উদ্যোগ ও গ্যালারি সংরক্ষণ (Save / Update Initiative + Google Drive Photo Upload)
+    if (body.action === "saveInitiative") {
+      var initSheet = getOrCreateInitiativesSheet(ss);
+      var initId = body.id ? String(body.id).trim() : ("init_" + new Date().getTime());
+      var rawPhotos = Array.isArray(body.photos) ? body.photos : [];
+      var savedPhotos = [];
+      var driveFolder = null;
+
+      for (var pIdx = 0; pIdx < rawPhotos.length; pIdx++) {
+        var pItem = rawPhotos[pIdx];
+        var pSrc = (typeof pItem === "string") ? pItem : (pItem && pItem.src ? String(pItem.src) : "");
+        var pTitle = (pItem && typeof pItem === "object" && pItem.title) ? String(pItem.title).trim() : "";
+        var pFileId = (pItem && typeof pItem === "object" && pItem.fileId) ? String(pItem.fileId).trim() : "";
+
+        if (!pSrc) continue;
+        if (pSrc.indexOf("data:image/") === 0) {
+          if (!driveFolder) driveFolder = getOrCreateInitiativesDriveFolder();
+          var uploaded = uploadBase64PhotoToDrive(driveFolder, pSrc, initId + "_" + (pIdx + 1) + ".jpg");
+          if (uploaded && uploaded.src) {
+            savedPhotos.push({ src: uploaded.src, fileId: uploaded.fileId, title: pTitle });
+          }
+        } else {
+          savedPhotos.push({ src: pSrc, fileId: pFileId, title: pTitle });
+        }
+      }
+
+      var rowValues = [
+        initId,
+        String(body.title || "").trim(),
+        String(body.date || "").trim(),
+        String(body.status || "completed").trim(),
+        String(body.raised || "").trim(),
+        String(body.expense || "").trim(),
+        String(body.fund || "").trim(),
+        String(body.families || "").trim(),
+        String(body.beneficiaryUnit || "জন").trim(),
+        String(body.desc || "").trim(),
+        JSON.stringify(savedPhotos)
+      ];
+
+      var initData = initSheet.getDataRange().getValues();
+      var foundRow = -1;
+      for (var ir = 1; ir < initData.length; ir++) {
+        if (String(initData[ir][0] || "").trim() === initId) {
+          foundRow = ir + 1;
+          break;
+        }
+      }
+
+      if (foundRow !== -1) {
+        initSheet.getRange(foundRow, 1, 1, 11).setValues([rowValues]);
+      } else {
+        // নতুন উদ্যোগ সবার উপরে (Row 2) অথবা শেষে যোগ করুন — এখানে Row 2-এ ইনসার্ট করে নতুনটা সবার আগে রাখা হলো
+        initSheet.insertRowBefore(2);
+        initSheet.getRange(2, 1, 1, 11).setValues([rowValues]);
+      }
+
+      clearScriptCache();
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        initiative: {
+          id: rowValues[0],
+          title: rowValues[1],
+          date: rowValues[2],
+          status: rowValues[3],
+          raised: rowValues[4],
+          expense: rowValues[5],
+          fund: rowValues[6],
+          families: rowValues[7],
+          beneficiaryUnit: rowValues[8],
+          desc: rowValues[9],
+          photos: savedPhotos
+        },
+        message: "উদ্যোগ ও ছবিগুলো Google Drive ও Google Sheet-এ সেভ হয়েছে!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // ঞ) উদ্যোগ ও তার ড্রাইভ ফাইল মুছে ফেলা (Delete Initiative)
+    if (body.action === "deleteInitiative") {
+      var delInitId = String(body.id || "").trim();
+      var initSheetDel = ss.getSheetByName("Initiatives");
+      if (initSheetDel && delInitId) {
+        var delData = initSheetDel.getDataRange().getValues();
+        for (var dr = 1; dr < delData.length; dr++) {
+          if (String(delData[dr][0] || "").trim() === delInitId) {
+            try {
+              var oldPhotos = JSON.parse(String(delData[dr][10] || "[]"));
+              if (Array.isArray(oldPhotos)) {
+                for (var op = 0; op < oldPhotos.length; op++) {
+                  if (oldPhotos[op] && oldPhotos[op].fileId) {
+                    try { DriveApp.getFileById(oldPhotos[op].fileId).setTrashed(true); } catch (errTrash) {}
+                  }
+                }
+              }
+            } catch (errParseDel) {}
+            initSheetDel.deleteRow(dr + 1);
+            clearScriptCache();
+            return ContentService.createTextOutput(JSON.stringify({
+              status: "success",
+              message: "উদ্যোগটি মুছে ফেলা হয়েছে!"
+            })).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "error",
+        message: "উদ্যোগটি খুঁজে পাওয়া যায়নি!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({
       status: "error",
       message: "অজানা অ্যাকশন!"
@@ -1273,6 +1384,81 @@ function formatCurrentSheetDesign() {
   styleDistributionTable(sheet);
   clearScriptCache();
   Logger.log("Formatted and compacted distribution table on sheet: " + sheet.getName());
+}
+
+function getOrCreateInitiativesSheet(ss) {
+  var sh = ss.getSheetByName("Initiatives");
+  if (!sh) {
+    sh = ss.insertSheet("Initiatives", ss.getNumSheets());
+    sh.getRange(1, 1, 1, 11).setValues([["ID", "Title", "Date", "Status", "Raised", "Expense", "Fund", "Families", "Unit", "Desc", "PhotosJSON"]]);
+    sh.getRange(1, 1, 1, 11).setFontWeight("bold").setBackground("#d1fae5");
+  }
+  return sh;
+}
+
+function getInitiativesList(ss) {
+  try {
+    var sh = ss.getSheetByName("Initiatives");
+    if (!sh || sh.getLastRow() < 2) return [];
+    var rows = sh.getDataRange().getValues();
+    var list = [];
+    for (var i = 1; i < rows.length; i++) {
+      var id = String(rows[i][0] || "").trim();
+      var title = String(rows[i][1] || "").trim();
+      if (!id && !title) continue;
+      var photos = [];
+      try {
+        var parsed = JSON.parse(String(rows[i][10] || "[]"));
+        if (Array.isArray(parsed)) photos = parsed;
+      } catch (e) {}
+      list.push({
+        id: id || ("init_" + i),
+        title: title,
+        date: String(rows[i][2] || "").trim(),
+        status: String(rows[i][3] || "completed").trim(),
+        raised: String(rows[i][4] || "").trim(),
+        expense: String(rows[i][5] || "").trim(),
+        fund: String(rows[i][6] || "").trim(),
+        families: String(rows[i][7] || "").trim(),
+        beneficiaryUnit: String(rows[i][8] || "জন").trim(),
+        desc: String(rows[i][9] || "").trim(),
+        photos: photos
+      });
+    }
+    return list;
+  } catch (e) {
+    return [];
+  }
+}
+
+function getOrCreateInitiativesDriveFolder() {
+  var folderName = "BMF_Initiatives_Photos";
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  try {
+    folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {}
+  return folder;
+}
+
+function uploadBase64PhotoToDrive(folder, dataUrl, fileName) {
+  try {
+    var parts = dataUrl.split(",");
+    if (parts.length < 2) return null;
+    var mimeMatch = parts[0].match(/data:([^;]+);/);
+    var mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+    var bytes = Utilities.base64Decode(parts[1]);
+    var blob = Utilities.newBlob(bytes, mimeType, fileName || ("photo_" + new Date().getTime() + ".jpg"));
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    var fid = file.getId();
+    return {
+      fileId: fid,
+      src: "https://lh3.googleusercontent.com/d/" + fid + "=w1200"
+    };
+  } catch (e) {
+    return null;
+  }
 }
 
 // ২. তহবিল স্থানান্তর টেস্ট

@@ -1324,6 +1324,7 @@ function updateAdminUI() {
       trialEntry.classList.remove('hidden');
       updateInitiativeEntryMeta();
     }
+    document.querySelectorAll('.admin-init-only').forEach(el => el.classList.remove('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
       renderAdminTrialInitiatives();
@@ -1345,10 +1346,14 @@ function updateAdminUI() {
       adminBar.classList.add('hidden');
     }
     const trialEntry = document.getElementById('adminTrialInitiativesEntry');
-    if (trialEntry) trialEntry.classList.add('hidden');
+    if (trialEntry) {
+      trialEntry.classList.remove('hidden');
+      updateInitiativeEntryMeta();
+    }
+    document.querySelectorAll('.admin-init-only').forEach(el => el.classList.add('hidden'));
     const initPage = document.getElementById('initiativesPageView');
     if (initPage && !initPage.classList.contains('hidden')) {
-      goHomePage(false);
+      renderAdminTrialInitiatives();
     }
     if (quickBtn) quickBtn.classList.add('hidden');
     if (privacyBadge) {
@@ -2761,6 +2766,9 @@ async function fetchData(url, isSilent = false) {
       } catch (eCache) {}
 
       // ডাটা পরিবর্তন হলে বা ম্যানুয়াল রিফ্রেশে রেন্ডার হবে
+      if (Array.isArray(data.initiatives)) {
+        syncLiveInitiativesFromServer(data.initiatives);
+      }
       if (hasChanged || !isSilent) {
         initNotice();
         render();
@@ -3559,6 +3567,16 @@ function normalizeInitPhoto(p) {
 }
 
 function getTrialInitiatives() {
+  if (currentData && Array.isArray(currentData.initiatives) && currentData.initiatives.length > 0) {
+    return currentData.initiatives;
+  }
+  try {
+    const rawLive = localStorage.getItem('bm_live_initiatives_v1');
+    if (rawLive) {
+      const parsedLive = JSON.parse(rawLive);
+      if (Array.isArray(parsedLive) && parsedLive.length > 0) return parsedLive;
+    }
+  } catch (e) {}
   try {
     const raw = localStorage.getItem(TRIAL_INITIATIVES_KEY);
     if (raw) {
@@ -3566,7 +3584,7 @@ function getTrialInitiatives() {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {}
-  const defaults = [
+  return [
     {
       id: 'init_sample_1',
       title: 'মাহে রমজান ইফতার ও খাদ্যসামগ্রী বিতরণ',
@@ -3577,25 +3595,21 @@ function getTrialInitiatives() {
       fund: '১৪,০৭৭',
       families: 'চলমান বন্টন',
       desc: 'অসহায় ও দুস্থ পরিবারের মাঝে পবিত্র মাহে রমজানের ইফতার ও খাদ্যসামগ্রী পৌঁছে দেওয়ার উদ্যোগ।',
-      tabName: '',
-      photos: []
-    },
-    {
-      id: 'init_sample_2',
-      title: 'শীতবস্ত্র ও মানবিক সহায়তা (নমুনা)',
-      date: 'শীত ২০২৫',
-      status: 'completed',
-      raised: '৪৫,০০০',
-      expense: '৪২,৫০০',
-      fund: '২,৫০০',
-      families: '৬০টি পরিবার',
-      desc: 'এডিট বাটনে ক্লিক করে এখানে আপনার আসল উদ্যোগের হিসাব ও কাজের ছবি যোগ করে ট্রায়াল দেখতে পারেন।',
-      tabName: '',
       photos: []
     }
   ];
-  saveTrialInitiatives(defaults);
-  return defaults;
+}
+
+function syncLiveInitiativesFromServer(serverList) {
+  if (!Array.isArray(serverList)) return;
+  try {
+    localStorage.setItem('bm_live_initiatives_v1', JSON.stringify(serverList));
+  } catch (e) {}
+  updateInitiativeEntryMeta();
+  const initPage = document.getElementById('initiativesPageView');
+  if (initPage && !initPage.classList.contains('hidden')) {
+    renderAdminTrialInitiatives();
+  }
 }
 
 function saveTrialInitiatives(list) {
@@ -3620,7 +3634,6 @@ function setInitiativeTrialFilter(filter) {
 }
 
 function renderAdminTrialInitiatives() {
-  if (!isAdmin) return;
   updateInitiativeEntryMeta();
   const grid = document.getElementById('adminTrialInitiativesGrid');
   const statsEl = document.getElementById('trialInitiativesStats');
@@ -3724,7 +3737,7 @@ function renderAdminTrialInitiatives() {
           <div class="flex items-center gap-1.5 flex-wrap">
             ${hasPhotos ? `<button type="button" onclick="openInitiativePhotoList('${item.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>ছবি গ্যালারি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : '<span class="text-[11px] text-slate-500 italic">সংক্ষিপ্ত হিসাব</span>'}
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 ${isAdmin ? '' : 'hidden'}">
             <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
               <i data-lucide="pencil" class="w-3 h-3 text-amber-400"></i>
               <span>এডিট</span>
@@ -3759,7 +3772,7 @@ function openInitiativeTrialModal(editId) {
   const existing = editId ? all.find(i => i.id === editId) : null;
 
   if (existing) {
-    if (modalTitle) modalTitle.querySelector('span').textContent = 'উদ্যোগ এডিট করুন (ট্রায়াল)';
+    if (modalTitle) modalTitle.querySelector('span').textContent = 'উদ্যোগ এডিট করুন';
     idEl.value = existing.id;
     titleEl.value = existing.title || '';
     dateEl.value = existing.date || '';
@@ -3772,7 +3785,7 @@ function openInitiativeTrialModal(editId) {
     descEl.value = existing.desc || '';
     editingInitiativePhotos = Array.isArray(existing.photos) ? existing.photos.map(normalizeInitPhoto).filter(p => p.src) : [];
   } else {
-    if (modalTitle) modalTitle.querySelector('span').textContent = 'নতুন উদ্যোগ যোগ করুন (ট্রায়াল)';
+    if (modalTitle) modalTitle.querySelector('span').textContent = 'নতুন উদ্যোগ যোগ করুন';
     idEl.value = '';
     titleEl.value = '';
     dateEl.value = '';
@@ -3867,8 +3880,9 @@ async function handleInitiativePhotoFiles(fileList) {
   renderInitiativePhotoPreviews();
 }
 
-function saveInitiativeTrial(e) {
+async function saveInitiativeTrial(e) {
   e.preventDefault();
+  if (!isAdmin) return;
   const id = document.getElementById('inpInitId').value.trim();
   const title = document.getElementById('inpInitTitle').value.trim();
   const date = document.getElementById('inpInitDate').value.trim();
@@ -3882,7 +3896,15 @@ function saveInitiativeTrial(e) {
 
   if (!title || !date) return;
 
-  const list = getTrialInitiatives();
+  const btn = document.getElementById('saveInitiativeSubmitBtn');
+  const origText = btn ? btn.textContent : 'সংরক্ষণ ও লাইভ করুন';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = editingInitiativePhotos.some(p => normalizeInitPhoto(p).src.startsWith('data:'))
+      ? 'Google Drive-এ ছবি আপলোড হচ্ছে...'
+      : 'সংরক্ষণ হচ্ছে...';
+  }
+
   const entry = {
     id: id || ('init_' + Date.now()),
     title,
@@ -3894,9 +3916,49 @@ function saveInitiativeTrial(e) {
     families,
     beneficiaryUnit,
     desc,
-    photos: [...editingInitiativePhotos]
+    photos: editingInitiativePhotos.map(normalizeInitPhoto)
   };
 
+  const apiUrl = getActiveApiUrl();
+  if (apiUrl) {
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveInitiative',
+          pin: getStoredPin(),
+          ...entry
+        })
+      });
+      const resData = await res.json();
+      if (resData && resData.status === 'success') {
+        const saved = resData.initiative || entry;
+        const baseList = [...getTrialInitiatives()];
+        const idx = baseList.findIndex(i => i.id === saved.id);
+        if (idx >= 0) baseList[idx] = saved;
+        else baseList.unshift(saved);
+        if (!currentData) currentData = {};
+        currentData.initiatives = baseList;
+        syncLiveInitiativesFromServer(baseList);
+        closeModal('initiativeTrialModal');
+        renderAdminTrialInitiatives();
+        showToast('✓ উদ্যোগ ও ছবি Google Drive-এ সেভ হয়ে সবার জন্য লাইভ হয়েছে!');
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        return;
+      } else {
+        showToast('⚠ ' + (resData?.message || 'Apps Script আপডেট করা হয়নি!'), true);
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        return;
+      }
+    } catch (err) {
+      showToast('⚠ সার্ভারে সংযোগ ব্যর্থ! Apps Script Deploy হয়েছে কি না চেক করুন।', true);
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+      return;
+    }
+  }
+
+  const list = getTrialInitiatives();
   if (id) {
     const idx = list.findIndex(i => i.id === id);
     if (idx >= 0) list[idx] = entry;
@@ -3904,16 +3966,48 @@ function saveInitiativeTrial(e) {
   } else {
     list.unshift(entry);
   }
-
-  if (saveTrialInitiatives(list)) {
-    closeModal('initiativeTrialModal');
-    renderAdminTrialInitiatives();
-    showToast('✓ উদ্যোগটি ট্রায়াল তালিকায় সংরক্ষণ হয়েছে!');
-  }
+  saveTrialInitiatives(list);
+  closeModal('initiativeTrialModal');
+  renderAdminTrialInitiatives();
+  showToast('✓ লোকালি সেভ হয়েছে!');
+  if (btn) { btn.disabled = false; btn.textContent = origText; }
 }
 
-function deleteInitiativeTrial(id) {
-  if (!confirm('এই উদ্যোগটি তালিকা থেকে মুছে ফেলতে চান?')) return;
+async function deleteInitiativeTrial(id) {
+  if (!isAdmin) return;
+  if (!confirm('এই উদ্যোগটি তালিকা ও Google Drive থেকে মুছে ফেলতে চান?')) return;
+
+  const apiUrl = getActiveApiUrl();
+  if (apiUrl) {
+    try {
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'deleteInitiative',
+          pin: getStoredPin(),
+          id
+        })
+      });
+      const resData = await res.json();
+      if (resData && resData.status === 'success') {
+        const list = getTrialInitiatives().filter(i => i.id !== id);
+        if (!currentData) currentData = {};
+        currentData.initiatives = list;
+        syncLiveInitiativesFromServer(list);
+        renderAdminTrialInitiatives();
+        showToast('✓ উদ্যোগটি মুছে ফেলা হয়েছে।');
+        return;
+      } else {
+        showToast('⚠ ' + (resData?.message || 'মুছতে ব্যর্থ হয়েছে!'), true);
+        return;
+      }
+    } catch (err) {
+      showToast('⚠ সার্ভারে সংযোগ ব্যর্থ!', true);
+      return;
+    }
+  }
+
   const list = getTrialInitiatives().filter(i => i.id !== id);
   saveTrialInitiatives(list);
   renderAdminTrialInitiatives();
@@ -4047,7 +4141,6 @@ function jumpInitiativeLightbox(idx) {
 window.jumpInitiativeLightbox = jumpInitiativeLightbox;
 
 function openInitiativesPage(updateHash = true) {
-  if (!isAdmin) return;
   const dash = document.getElementById('dashboardView');
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');

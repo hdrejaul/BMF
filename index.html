@@ -254,10 +254,10 @@
           <span>নোটিশ</span>
         </button>
 
-        <!-- Admin Trial: উদ্যোগ ও ছবি ব্যবস্থাপনা -->
-        <button id="openInitiativesTrialBtn" onclick="openInitiativesPage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1 cursor-pointer" title="উদ্যোগ ও কাজের ছবি পেজ খুলুন (Admin Trial)">
-          <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>উদ্যোগ (ট্রায়াল)</span>
+        <!-- Admin: উদ্যোগ ও ছবি ব্যবস্থাপনা -->
+        <button id="openInitiativesTrialBtn" onclick="openInitiativesPage()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1 cursor-pointer" title="উদ্যোগ ও কাজের ছবি পেজ খুলুন">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>উদ্যোগসমূহ</span>
         </button>
 
         <!-- Admin Feature 1: এক্সেল রিপোর্ট ডাউনলোড -->
@@ -459,8 +459,8 @@
       </div>
     </div>
 
-    <!-- Admin Trial Unique Entry Button (শুধু এডমিনদের জন্য ড্যাশবোর্ডে আলাদাভাবে চোখে পড়ার মতো বাটন) -->
-    <div id="adminTrialInitiativesEntry" class="hidden">
+    <!-- Public Entry Button: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
+    <div id="adminTrialInitiativesEntry">
       <button type="button" onclick="openInitiativesPage()" class="w-full group rounded-2xl bg-emerald-950/55 hover:bg-emerald-950/80 border border-emerald-500/45 border-l-4 border-l-emerald-400 p-3.5 sm:p-4 shadow-lg shadow-emerald-950/40 ring-1 ring-emerald-500/20 transition-all cursor-pointer text-left">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -470,7 +470,6 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-white text-sm sm:text-base">আমাদের পূর্বের ও চলমান উদ্যোগসমূহ</span>
-                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold">TRIAL</span>
               </div>
               <p id="trialInitiativesEntryMeta" class="text-[11px] sm:text-xs text-emerald-200/80 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
             </div>
@@ -485,7 +484,7 @@
 
   </main>
 
-  <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ (Admin Trial Page) -->
+  <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
   <main id="initiativesPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-5">
     <!-- Page Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
@@ -495,8 +494,7 @@
       </button>
 
       <div class="flex items-center gap-2">
-        <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">ADMIN TRIAL</span>
-        <button type="button" onclick="openInitiativeTrialModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition-colors cursor-pointer">
+        <button type="button" onclick="openInitiativeTrialModal()" class="admin-init-only hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition-colors cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>নতুন উদ্যোগ যোগ</span>
         </button>
@@ -2045,8 +2043,8 @@
           <div id="initPhotoPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"></div>
         </div>
 
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-colors cursor-pointer">
-          সংরক্ষণ করুন
+        <button type="submit" id="saveInitiativeSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition-colors cursor-pointer">
+          সংরক্ষণ ও লাইভ করুন
         </button>
       </form>
     </div>
