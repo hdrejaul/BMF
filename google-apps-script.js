@@ -495,7 +495,7 @@ function doPost(e) {
         })).setMimeType(ContentService.MimeType.JSON);
       }
 
-      var newSheet = ss.insertSheet(newTabName);
+      var newSheet = ss.insertSheet(newTabName, ss.getNumSheets());
       // Row 2 Totals & Formulas
       newSheet.getRange(2, 2).setValue("Total Deposit Amount");
       newSheet.getRange(2, 6).setFormula('=SUMIF(C4:C, "<>*Transfer*", F4:F)');
