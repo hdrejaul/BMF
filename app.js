@@ -3845,7 +3845,7 @@ function compressInitiativeImage(file) {
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 880;
+        const maxDim = 720;
         let w = img.width;
         let h = img.height;
         if (w > maxDim || h > maxDim) {
@@ -3862,7 +3862,7 @@ function compressInitiativeImage(file) {
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.72));
+        resolve(canvas.toDataURL('image/jpeg', 0.68));
       };
       img.onerror = () => resolve(null);
       img.src = ev.target.result;
@@ -3943,15 +3943,7 @@ async function saveInitiativeTrial(e) {
           ...entry
         })
       });
-      const rawText = await res.text();
-      let resData = null;
-      try {
-        resData = JSON.parse(rawText);
-      } catch (parseErr) {
-        showModalAlert('⚠ সার্ভার থেকে সঠিক JSON আসেনি (HTTP ' + res.status + ')। Apps Script-এ ড্রাইভ পারমিশন (authorizeDriveAccess) অনুমোদন করা হয়েছে কি না চেক করুন।');
-        if (btn) { btn.disabled = false; btn.textContent = origText; }
-        return;
-      }
+      const resData = await res.json().catch(() => null);
       if (resData && resData.status === 'success') {
         const saved = resData.initiative || entry;
         const baseList = [...getTrialInitiatives()];
@@ -3972,7 +3964,7 @@ async function saveInitiativeTrial(e) {
         return;
       }
     } catch (err) {
-      showModalAlert('⚠ সার্ভারে সংযোগ ব্যর্থ! Apps Script Deploy হয়েছে কি না চেক করুন।');
+      showModalAlert('⚠ সংযোগ ব্যর্থ (' + (err?.message || 'Network/CORS') + ')। Apps Script Deploy ও Drive পারমিশন চেক করুন।');
       if (btn) { btn.disabled = false; btn.textContent = origText; }
       return;
     }
@@ -4009,15 +4001,7 @@ async function deleteInitiativeTrial(id) {
           id
         })
       });
-      const rawText = await res.text();
-      let resData = null;
-      try {
-        resData = JSON.parse(rawText);
-      } catch (parseErr) {
-        showModalAlert('⚠ সার্ভার থেকে সঠিক JSON আসেনি (HTTP ' + res.status + ')। Apps Script-এ ড্রাইভ পারমিশন (authorizeDriveAccess) অনুমোদন করা হয়েছে কি না চেক করুন।');
-        if (btn) { btn.disabled = false; btn.textContent = origText; }
-        return;
-      }
+      const resData = await res.json().catch(() => null);
       if (resData && resData.status === 'success') {
         const list = getTrialInitiatives().filter(i => i.id !== id);
         if (!currentData) currentData = {};
