@@ -164,8 +164,46 @@ async function startApp() {
   // স্বয়ংক্রিয় ব্যাকগ্রাউন্ড অটো-সিঙ্ক ইঞ্জিন চালু (কোনো রিফ্রেশ ছাড়াই রিয়েল-টাইম আপডেট)
   initAutoSync();
 
+  // আজকের দৈনিক ভিজিটর গণনা ও এডমিন ব্যাজ আপডেট
+  trackAndFetchDailyVisitors();
+
   // যদি ক্যাশে আগে থেকেই থাকে, তবে তাৎক্ষণিক রিসিট ওপেন হবে
   checkUrlReceipt();
+}
+
+let cachedDailyVisitors = null;
+
+async function trackAndFetchDailyVisitors(forceReadOnly = false) {
+  try {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+    const storageKey = 'bm_visited_day';
+    const alreadyCountedToday = localStorage.getItem(storageKey) === today;
+    const action = (!forceReadOnly && !alreadyCountedToday) ? 'hit' : 'get';
+    const url = `https://abacus.jasoncameron.dev/${action}/bashgari-manobotar-feriwala/daily-${today}`;
+
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (typeof data.value === 'number') {
+      cachedDailyVisitors = data.value;
+      if (action === 'hit') {
+        localStorage.setItem(storageKey, today);
+      }
+      renderDailyVisitorBadge();
+    }
+  } catch (err) {
+    // নেটওয়ার্ক না থাকলে নীরব থাকবে
+  }
+}
+
+function renderDailyVisitorBadge() {
+  const countEl = document.getElementById('adminDailyVisitorCount');
+  if (!countEl || cachedDailyVisitors === null) return;
+  try {
+    countEl.textContent = Number(cachedDailyVisitors).toLocaleString('bn-BD') + ' জন';
+  } catch (e) {
+    countEl.textContent = String(cachedDailyVisitors) + ' জন';
+  }
 }
 
 if (document.readyState === 'loading') {
@@ -1279,6 +1317,8 @@ function updateAdminUI() {
       adminBar.style.display = 'block';
       adminBar.classList.remove('hidden');
     }
+    renderDailyVisitorBadge();
+    trackAndFetchDailyVisitors(true);
     if (quickBtn) quickBtn.classList.remove('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
