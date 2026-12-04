@@ -197,13 +197,15 @@ async function trackAndFetchDailyVisitors(forceReadOnly = false) {
 }
 
 function renderDailyVisitorBadge() {
-  const countEl = document.getElementById('adminDailyVisitorCount');
+  const wrapEl = document.getElementById('footerDailyVisitor');
+  const countEl = document.getElementById('footerDailyVisitorCount');
   if (!countEl || cachedDailyVisitors === null) return;
   try {
     countEl.textContent = Number(cachedDailyVisitors).toLocaleString('bn-BD') + ' জন';
   } catch (e) {
     countEl.textContent = String(cachedDailyVisitors) + ' জন';
   }
+  if (wrapEl) wrapEl.classList.remove('hidden');
 }
 
 if (document.readyState === 'loading') {
@@ -1317,8 +1319,6 @@ function updateAdminUI() {
       adminBar.style.display = 'block';
       adminBar.classList.remove('hidden');
     }
-    renderDailyVisitorBadge();
-    trackAndFetchDailyVisitors(true);
     if (quickBtn) quickBtn.classList.remove('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
