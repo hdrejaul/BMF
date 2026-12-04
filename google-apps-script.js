@@ -1418,6 +1418,12 @@ function uploadBase64PhotoToDrive(folder, dataUrl, fileName) {
   }
 }
 
+// ড্রাইভ পারমিশন একবার অনুমোদন করার জন্য Apps Script থেকে এই ফাংশনটি Run দিন
+function authorizeDriveAccess() {
+  var folder = getOrCreateInitiativesDriveFolder();
+  Logger.log("Drive folder ready: " + folder.getName());
+}
+
 // ২. তহবিল স্থানান্তর টেস্ট
 function testTransferSimulation() {
   var fakeEvent = {

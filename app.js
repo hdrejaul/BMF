@@ -3943,7 +3943,15 @@ async function saveInitiativeTrial(e) {
           ...entry
         })
       });
-      const resData = await res.json();
+      const rawText = await res.text();
+      let resData = null;
+      try {
+        resData = JSON.parse(rawText);
+      } catch (parseErr) {
+        showModalAlert('⚠ সার্ভার থেকে সঠিক JSON আসেনি (HTTP ' + res.status + ')। Apps Script-এ ড্রাইভ পারমিশন (authorizeDriveAccess) অনুমোদন করা হয়েছে কি না চেক করুন।');
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        return;
+      }
       if (resData && resData.status === 'success') {
         const saved = resData.initiative || entry;
         const baseList = [...getTrialInitiatives()];
@@ -4001,7 +4009,15 @@ async function deleteInitiativeTrial(id) {
           id
         })
       });
-      const resData = await res.json();
+      const rawText = await res.text();
+      let resData = null;
+      try {
+        resData = JSON.parse(rawText);
+      } catch (parseErr) {
+        showModalAlert('⚠ সার্ভার থেকে সঠিক JSON আসেনি (HTTP ' + res.status + ')। Apps Script-এ ড্রাইভ পারমিশন (authorizeDriveAccess) অনুমোদন করা হয়েছে কি না চেক করুন।');
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+        return;
+      }
       if (resData && resData.status === 'success') {
         const list = getTrialInitiatives().filter(i => i.id !== id);
         if (!currentData) currentData = {};
