@@ -311,23 +311,20 @@ body {
   }
 }
 
-/* Smart Notice Marquee: only active when text fits inside the display width */
-@keyframes noticeSlide {
-  0%, 15% {
-    transform: translateX(0);
-  }
-  50%, 65% {
-    transform: translateX(var(--marquee-dist, 0px));
+/* Smart Notice Marquee: TV news-style ticker when text fits inside the display width */
+@keyframes noticeNewsTicker {
+  0% {
+    transform: translateX(var(--marquee-start, 100%));
   }
   100% {
-    transform: translateX(0);
+    transform: translateX(var(--marquee-end, -100%));
   }
 }
 
 .notice-marquee-active {
   display: inline-block;
   white-space: nowrap;
-  animation: noticeSlide var(--marquee-duration, 20s) ease-in-out infinite;
+  animation: noticeNewsTicker var(--marquee-duration, 16s) linear infinite;
   will-change: transform;
 }
 

@@ -74,7 +74,9 @@
                 var el = document.getElementById('noticeBannerText');
                 if (!box || !el) return;
                 el.classList.remove('notice-marquee-active');
-                el.style.removeProperty('--marquee-dist');
+                el.style.removeProperty('--marquee-start');
+                el.style.removeProperty('--marquee-end');
+                el.style.removeProperty('--marquee-duration');
                 el.style.whiteSpace = 'nowrap';
                 el.style.display = 'inline-block';
                 var textWidth = el.scrollWidth;
@@ -82,9 +84,9 @@
                 el.style.whiteSpace = '';
                 el.style.display = '';
                 if (boxWidth > 0 && textWidth <= boxWidth - 16) {
-                  var dist = boxWidth - textWidth;
-                  var duration = Math.max(14, Math.round(dist / 20) + 6);
-                  el.style.setProperty('--marquee-dist', dist + 'px');
+                  var duration = Math.max(12, Math.round((boxWidth + textWidth) / 35));
+                  el.style.setProperty('--marquee-start', boxWidth + 'px');
+                  el.style.setProperty('--marquee-end', (-textWidth) + 'px');
                   el.style.setProperty('--marquee-duration', duration + 's');
                   el.classList.add('notice-marquee-active');
                 }
