@@ -39,21 +39,19 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
 
-  <!-- Public Announcement / News Ticker Banner (Scrolls away on scroll) -->
-  <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-4 text-xs text-emerald-300 flex items-center justify-between gap-3 shadow-inner">
-      <div class="max-w-6xl mx-auto w-full flex items-center gap-3">
+  <!-- Public Announcement Banner (Scrolls away on scroll) -->
+  <div id="noticeBanner" class="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/30 py-2 px-3 sm:px-4 text-xs text-emerald-300 flex items-center justify-between gap-2.5 sm:gap-3 shadow-inner">
+      <div class="max-w-6xl mx-auto w-full flex items-start sm:items-center gap-2.5 sm:gap-3">
         <!-- News Heading Badge (Mobile: Icon Only | PC: Full Text) -->
-        <div class="flex items-center gap-1.5 px-2 py-1 sm:px-2.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 border border-emerald-500/30 shadow-sm" title="সর্বশেষ ঘোষণা">
+        <div class="flex items-center gap-1.5 px-2 py-1 sm:px-2.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 border border-emerald-500/30 shadow-sm mt-0.5 sm:mt-0" title="সর্বশেষ ঘোষণা">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
           <i data-lucide="megaphone" class="w-3.5 h-3.5 text-emerald-400"></i>
           <span class="hidden sm:inline tracking-wide">সর্বশেষ ঘোষণা</span>
         </div>
 
-        <!-- Marquee Ticker (Alternate: এক পাশ থেকে অন্য পাশে দুলবে, স্ক্রিনের বাইরে যাবে না) -->
-        <div class="flex-1 overflow-hidden relative">
-          <marquee behavior="alternate" direction="left" scrollamount="1" scrolldelay="25" onmouseover="this.stop();" onmouseout="this.start();" class="block w-full cursor-pointer" title="মাউস রাখলে থামবে">
-            <span id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-xs sm:text-sm py-0.5">🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।</span>
-          </marquee>
+        <!-- Readable Wrapped Notice (No marquee bounce/repeat so full context stays clear on mobile) -->
+        <div class="flex-1 min-w-0">
+          <p id="noticeBannerText" class="font-medium text-emerald-200 tracking-wide text-[11px] sm:text-sm leading-relaxed">🌙 আসন্ন পবিত্র মাহে রমজান উপলক্ষে অসহায় পরিবারের মাঝে ইফতার ও খাদ্যসামগ্রী বিতরণের উদ্যোগ নেওয়া হয়েছে — যারা এই মহৎ কাজে শরিক হতে চান, আমাদের সাথে শরিক হতে পারেন।</p>
           <script>
             (function(){
               try {
