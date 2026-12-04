@@ -1319,9 +1319,13 @@ function updateAdminUI() {
       adminBar.style.display = 'block';
       adminBar.classList.remove('hidden');
     }
-    const trialSec = document.getElementById('adminTrialInitiativesSection');
-    if (trialSec) {
-      trialSec.classList.remove('hidden');
+    const trialEntry = document.getElementById('adminTrialInitiativesEntry');
+    if (trialEntry) {
+      trialEntry.classList.remove('hidden');
+      updateInitiativeEntryMeta();
+    }
+    const initPage = document.getElementById('initiativesPageView');
+    if (initPage && !initPage.classList.contains('hidden')) {
       renderAdminTrialInitiatives();
     }
     if (quickBtn) quickBtn.classList.remove('hidden');
@@ -1340,8 +1344,12 @@ function updateAdminUI() {
       adminBar.style.display = 'none';
       adminBar.classList.add('hidden');
     }
-    const trialSec = document.getElementById('adminTrialInitiativesSection');
-    if (trialSec) trialSec.classList.add('hidden');
+    const trialEntry = document.getElementById('adminTrialInitiativesEntry');
+    if (trialEntry) trialEntry.classList.add('hidden');
+    const initPage = document.getElementById('initiativesPageView');
+    if (initPage && !initPage.classList.contains('hidden')) {
+      goHomePage(false);
+    }
     if (quickBtn) quickBtn.classList.add('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
@@ -3005,8 +3013,10 @@ function openDistributionPage(updateHash = true) {
   const dash = document.getElementById('dashboardView');
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
   if (dash) dash.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
+  if (initPage) initPage.classList.add('hidden');
   if (distPage) distPage.classList.remove('hidden');
   renderDistributions();
   updateAdminUI();
@@ -3020,11 +3030,13 @@ function goHomePage(updateHash = true) {
   const dash = document.getElementById('dashboardView');
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
   if (distPage) distPage.classList.add('hidden');
   if (sumPage) sumPage.classList.add('hidden');
+  if (initPage) initPage.classList.add('hidden');
   if (dash) dash.classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary')) {
+  if (updateHash && (window.location.hash === '#distributions' || window.location.hash === '#summary' || window.location.hash === '#initiatives')) {
     history.pushState({ page: 'dashboard' }, '', window.location.pathname + window.location.search);
   }
 }
@@ -3047,6 +3059,8 @@ window.addEventListener('popstate', () => {
     openDistributionPage(false);
   } else if (window.location.hash === '#summary') {
     openSummaryPage(false);
+  } else if (window.location.hash === '#initiatives') {
+    openInitiativesPage(false);
   } else {
     goHomePage(false);
   }
@@ -3056,6 +3070,8 @@ if (window.location.hash === '#distributions') {
   setTimeout(() => openDistributionPage(false), 50);
 } else if (window.location.hash === '#summary') {
   setTimeout(() => openSummaryPage(false), 50);
+} else if (window.location.hash === '#initiatives') {
+  setTimeout(() => openInitiativesPage(false), 50);
 }
 
 // মাঠ পর্যায়ে বন্টনের জন্য প্রফেশনাল A4 প্রিন্ট শিট তৈরি
@@ -3412,8 +3428,10 @@ function openSummaryPage(updateHash = true) {
   const dash = document.getElementById('dashboardView');
   const distPage = document.getElementById('distributionPageView');
   const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
   if (dash) dash.classList.add('hidden');
   if (distPage) distPage.classList.add('hidden');
+  if (initPage) initPage.classList.add('hidden');
   if (sumPage) sumPage.classList.remove('hidden');
 
   renderSummaryPageContent();
@@ -3603,6 +3621,7 @@ function setInitiativeTrialFilter(filter) {
 
 function renderAdminTrialInitiatives() {
   if (!isAdmin) return;
+  updateInitiativeEntryMeta();
   const grid = document.getElementById('adminTrialInitiativesGrid');
   const statsEl = document.getElementById('trialInitiativesStats');
   if (!grid || !statsEl) return;
@@ -4027,6 +4046,33 @@ function jumpInitiativeLightbox(idx) {
 
 window.jumpInitiativeLightbox = jumpInitiativeLightbox;
 
+function openInitiativesPage(updateHash = true) {
+  if (!isAdmin) return;
+  const dash = document.getElementById('dashboardView');
+  const distPage = document.getElementById('distributionPageView');
+  const sumPage = document.getElementById('summaryPageView');
+  const initPage = document.getElementById('initiativesPageView');
+  if (dash) dash.classList.add('hidden');
+  if (distPage) distPage.classList.add('hidden');
+  if (sumPage) sumPage.classList.add('hidden');
+  if (initPage) initPage.classList.remove('hidden');
+  renderAdminTrialInitiatives();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (window.lucide) lucide.createIcons();
+  if (updateHash && window.location.hash !== '#initiatives') {
+    history.pushState({ page: 'initiatives' }, '', '#initiatives');
+  }
+}
+
+function updateInitiativeEntryMeta() {
+  const metaEl = document.getElementById('trialInitiativesEntryMeta');
+  if (!metaEl) return;
+  const all = getTrialInitiatives();
+  const photoCount = all.filter(i => Array.isArray(i.photos) && i.photos.length > 0).length;
+  metaEl.textContent = `এ পর্যন্ত মোট ${all.length.toLocaleString('bn-BD')}টি উদ্যোগ • ${photoCount.toLocaleString('bn-BD')}টি ছবিসহ — বিস্তারিত ও গ্যালারি দেখুন`;
+}
+
+window.openInitiativesPage = openInitiativesPage;
 window.setInitiativeTrialFilter = setInitiativeTrialFilter;
 window.openInitiativeTrialModal = openInitiativeTrialModal;
 window.removeEditingInitiativePhoto = removeEditingInitiativePhoto;

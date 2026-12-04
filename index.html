@@ -255,8 +255,8 @@
         </button>
 
         <!-- Admin Trial: উদ্যোগ ও ছবি ব্যবস্থাপনা -->
-        <button id="openInitiativesTrialBtn" onclick="openInitiativeTrialModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1" title="উদ্যোগ ও কাজের ছবি যোগ করুন (Admin Trial)">
-          <i data-lucide="images" class="w-3.5 h-3.5 text-amber-400"></i>
+        <button id="openInitiativesTrialBtn" onclick="openInitiativesPage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1 cursor-pointer" title="উদ্যোগ ও কাজের ছবি পেজ খুলুন (Admin Trial)">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i>
           <span>উদ্যোগ (ট্রায়াল)</span>
         </button>
 
@@ -459,28 +459,60 @@
       </div>
     </div>
 
-    <!-- Admin Trial Section: আমাদের উদ্যোগ ও কার্যক্রম (শুধু এডমিনদের জন্য ট্রায়াল) -->
-    <section id="adminTrialInitiativesSection" class="hidden bg-gradient-to-br from-slate-900/90 via-slate-900/75 to-slate-950 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 shadow-inner">
-              <i data-lucide="award" class="w-4.5 h-4.5"></i>
+    <!-- Admin Trial Unique Entry Button (শুধু এডমিনদের জন্য ড্যাশবোর্ডে ইউনিক বাটন) -->
+    <div id="adminTrialInitiativesEntry" class="hidden">
+      <button type="button" onclick="openInitiativesPage()" class="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/10 to-sky-500/15 hover:from-amber-500/25 hover:via-emerald-500/15 hover:to-sky-500/25 border border-amber-500/35 hover:border-amber-400/60 p-3.5 sm:p-4 shadow-xl transition-all duration-300 cursor-pointer text-left">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/25 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+              <i data-lucide="award" class="w-5 h-5"></i>
             </div>
-            <div>
+            <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="font-bold text-white text-sm sm:text-base">আমাদের উদ্যোগ ও কার্যক্রম</h3>
-                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold tracking-wide">ADMIN TRIAL</span>
+                <span class="font-bold text-white text-sm sm:text-base">আমাদের পূর্বের ও চলমান উদ্যোগসমূহ</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">ADMIN TRIAL</span>
               </div>
-              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">প্রতিটি মানবিক উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি</p>
+              <p id="trialInitiativesEntryMeta" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 truncate">সব উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি দেখতে ক্লিক করুন</p>
             </div>
           </div>
+          <span class="px-3 py-1.5 rounded-xl bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 shrink-0 shadow-md transition-colors">
+            <span>দেখুন</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
+          </span>
         </div>
+      </button>
+    </div>
 
-        <button type="button" onclick="openInitiativeTrialModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer shrink-0">
+  </main>
+
+  <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ (Admin Trial Page) -->
+  <main id="initiativesPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-5">
+    <!-- Page Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
+      <button type="button" onclick="goHomePage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i>
+        <span>হোমে ফিরুন</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">ADMIN TRIAL</span>
+        <button type="button" onclick="openInitiativeTrialModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all active:scale-95 cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>নতুন উদ্যোগ যোগ</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Initiatives Content Card -->
+    <section class="bg-gradient-to-br from-slate-900/90 via-slate-900/75 to-slate-950 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 shadow-inner">
+          <i data-lucide="award" class="w-4.5 h-4.5"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-white text-base sm:text-lg">আমাদের উদ্যোগ ও কার্যক্রম</h2>
+          <p class="text-[11px] sm:text-xs text-slate-400">প্রতিটি মানবিক উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি</p>
+        </div>
       </div>
 
       <!-- Gratitude Message Banner -->
@@ -515,7 +547,6 @@
       <!-- Initiative Cards Grid -->
       <div id="adminTrialInitiativesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
     </section>
-
   </main>
 
   <!-- Separate Page View: সহায়তা ও বন্টন তালিকা (Distribution List Page) -->
