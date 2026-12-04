@@ -2004,7 +2004,7 @@
             <span>ছবি সিলেক্ট করুন (একাধিক দেওয়া যাবে)</span>
             <input type="file" id="inpInitPhotos" accept="image/*" multiple class="hidden" onchange="handleInitiativePhotoFiles(this.files)">
           </label>
-          <div id="initPhotoPreviewGrid" class="grid grid-cols-4 gap-2 mt-2"></div>
+          <div id="initPhotoPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"></div>
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-colors cursor-pointer">
@@ -2014,19 +2014,23 @@
     </div>
   </div>
 
-  <!-- Photo List Modal (ক্লিক করলে ছবির তালিকা আসবে, সেখান থেকে পছন্দমতো ছবি বড় করে দেখা যাবে) -->
+  <!-- Photo List Modal (ক্লিক করলে ছবির তালিকা আসবে, প্রতিটি ছবির টাইটেলসহ) -->
   <div id="initiativePhotoListModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-sky-500/30 w-full max-w-xl rounded-3xl p-4 sm:p-5 shadow-2xl my-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div>
-          <h3 id="photoListInitTitle" class="font-bold text-white text-sm sm:text-base"></h3>
-          <p id="photoListInitSubtitle" class="text-[11px] text-sky-300 mt-0.5">যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন</p>
+    <div class="bg-slate-900 border border-sky-500/30 w-full max-w-2xl rounded-3xl p-4 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="photoListInitTitle" class="font-bold text-white text-sm sm:text-base"></h3>
+            <span id="photoListInitBadge" class="hidden"></span>
+          </div>
+          <p id="photoListInitDesc" class="text-[11px] text-slate-400 leading-relaxed hidden"></p>
+          <p id="photoListInitSubtitle" class="text-[11px] text-sky-300 font-medium"></p>
         </div>
-        <button type="button" onclick="closeModal('initiativePhotoListModal')" class="text-slate-400 hover:text-white p-1.5 rounded-full bg-slate-800/80 cursor-pointer">
+        <button type="button" onclick="closeModal('initiativePhotoListModal')" class="text-slate-400 hover:text-white p-1.5 rounded-full bg-slate-800/80 cursor-pointer shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="initiativePhotoListGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-4 max-h-[65vh] overflow-y-auto"></div>
+      <div id="initiativePhotoListGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 max-h-[65vh] overflow-y-auto pr-0.5"></div>
     </div>
   </div>
 

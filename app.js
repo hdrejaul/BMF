@@ -3534,6 +3534,12 @@ function escapeHtmlSafe(str) {
     .replace(/"/g, '&quot;');
 }
 
+function normalizeInitPhoto(p) {
+  if (typeof p === 'string') return { src: p, title: '' };
+  if (p && typeof p === 'object') return { src: p.src || '', title: p.title || '' };
+  return { src: '', title: '' };
+}
+
 function getTrialInitiatives() {
   try {
     const raw = localStorage.getItem(TRIAL_INITIATIVES_KEY);
@@ -3745,7 +3751,7 @@ function openInitiativeTrialModal(editId) {
     if (familiesEl) familiesEl.value = existing.families || '';
     if (unitEl) unitEl.value = existing.beneficiaryUnit || (String(existing.families || '').includes('পরিবার') ? 'পরিবার' : 'জন');
     descEl.value = existing.desc || '';
-    editingInitiativePhotos = Array.isArray(existing.photos) ? [...existing.photos] : [];
+    editingInitiativePhotos = Array.isArray(existing.photos) ? existing.photos.map(normalizeInitPhoto).filter(p => p.src) : [];
   } else {
     if (modalTitle) modalTitle.querySelector('span').textContent = 'নতুন উদ্যোগ যোগ করুন (ট্রায়াল)';
     idEl.value = '';
@@ -3772,12 +3778,26 @@ function renderInitiativePhotoPreviews() {
     grid.innerHTML = '';
     return;
   }
-  grid.innerHTML = editingInitiativePhotos.map((src, idx) => `
-    <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
-      <img src="${src}" alt="প্রিভিউ" class="w-full h-full object-cover">
-      <button type="button" onclick="removeEditingInitiativePhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow cursor-pointer" title="ছবিটি সরান">&times;</button>
-    </div>
-  `).join('');
+  grid.innerHTML = editingInitiativePhotos.map((raw, idx) => {
+    const p = normalizeInitPhoto(raw);
+    return `
+      <div class="flex items-center gap-2 p-2 rounded-xl border border-slate-700 bg-slate-950/90 relative">
+        <img src="${p.src}" alt="প্রিভিউ" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-800">
+        <div class="flex-1 min-w-0">
+          <div class="text-[10px] text-slate-400 mb-0.5">ছবি ${(idx + 1).toLocaleString('bn-BD')} এর শিরোনাম</div>
+          <input type="text" value="${escapeHtmlSafe(p.title)}" oninput="updateEditingPhotoTitle(${idx}, this.value)" placeholder="যেমন: কম্বল বিতরণ মুহূর্ত" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white focus:outline-none focus:border-sky-500">
+        </div>
+        <button type="button" onclick="removeEditingInitiativePhoto(${idx})" class="w-5 h-5 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs flex items-center justify-center shadow cursor-pointer shrink-0" title="ছবিটি সরান">&times;</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateEditingPhotoTitle(idx, val) {
+  if (!editingInitiativePhotos[idx]) return;
+  const norm = normalizeInitPhoto(editingInitiativePhotos[idx]);
+  norm.title = String(val || '');
+  editingInitiativePhotos[idx] = norm;
 }
 
 function removeEditingInitiativePhoto(idx) {
@@ -3823,7 +3843,7 @@ async function handleInitiativePhotoFiles(fileList) {
   const files = Array.from(fileList).slice(0, 8);
   for (const file of files) {
     const dataUrl = await compressInitiativeImage(file);
-    if (dataUrl) editingInitiativePhotos.push(dataUrl);
+    if (dataUrl) editingInitiativePhotos.push({ src: dataUrl, title: '' });
   }
   renderInitiativePhotoPreviews();
 }
@@ -3884,18 +3904,48 @@ function deleteInitiativeTrial(id) {
 function openInitiativePhotoList(id) {
   const item = getTrialInitiatives().find(i => i.id === id);
   if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
+  const photos = item.photos.map(normalizeInitPhoto).filter(p => p.src);
   const titleEl = document.getElementById('photoListInitTitle');
+  const badgeEl = document.getElementById('photoListInitBadge');
+  const descEl = document.getElementById('photoListInitDesc');
   const subEl = document.getElementById('photoListInitSubtitle');
   const gridEl = document.getElementById('initiativePhotoListGrid');
+
   if (titleEl) titleEl.textContent = item.title || 'উদ্যোগের ছবিসমূহ';
-  if (subEl) subEl.textContent = `মোট ${item.photos.length.toLocaleString('bn-BD')}টি ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন`;
+  if (badgeEl) {
+    const isDone = item.status === 'completed';
+    badgeEl.className = isDone
+      ? 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold'
+      : 'px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold';
+    badgeEl.textContent = (isDone ? '✓ সম্পন্ন' : '⏳ চলমান') + (item.date ? ' • ' + item.date : '');
+  }
+  if (descEl) {
+    if (item.desc) {
+      descEl.textContent = item.desc;
+      descEl.classList.remove('hidden');
+    } else {
+      descEl.classList.add('hidden');
+    }
+  }
+  if (subEl) subEl.textContent = `মোট ${photos.length.toLocaleString('bn-BD')}টি ডকুমেন্টেশন ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন`;
+
   if (gridEl) {
-    gridEl.innerHTML = item.photos.map((src, idx) => `
-      <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="group relative aspect-square rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400 bg-slate-950 transition-all cursor-pointer shadow">
-        <img src="${src}" alt="ছবি ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-        <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-semibold">ছবি ${(idx + 1).toLocaleString('bn-BD')}</span>
-      </button>
-    `).join('');
+    gridEl.innerHTML = photos.map((p, idx) => {
+      const caption = p.title ? escapeHtmlSafe(p.title) : `ছবি ${(idx + 1).toLocaleString('bn-BD')}`;
+      return `
+        <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="group rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400 bg-slate-950 transition-all cursor-pointer shadow-lg flex flex-col text-left">
+          <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
+            <img src="${p.src}" alt="${caption}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/65 text-slate-200 text-[10px] font-mono">#${idx + 1}</span>
+            <span class="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/65 text-sky-300 opacity-0 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div class="px-2.5 py-2 border-t border-slate-800/80 bg-slate-950/90 w-full">
+            <div class="text-xs font-semibold text-slate-100 truncate">${caption}</div>
+          </div>
+        </button>`;
+    }).join('');
   }
   openModal('initiativePhotoListModal');
   if (window.lucide) lucide.createIcons();
@@ -3904,10 +3954,11 @@ function openInitiativePhotoList(id) {
 function openInitiativeLightbox(id, startIdx) {
   const item = getTrialInitiatives().find(i => i.id === id);
   if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
+  const photos = item.photos.map(normalizeInitPhoto).filter(p => p.src);
   lightboxState = {
     title: item.title,
-    photos: item.photos,
-    index: Math.max(0, Math.min(startIdx || 0, item.photos.length - 1))
+    photos,
+    index: Math.max(0, Math.min(startIdx || 0, photos.length - 1))
   };
   updateInitiativeLightboxView();
   openModal('initiativeLightboxModal');
@@ -3928,18 +3979,24 @@ function updateInitiativeLightboxView() {
   const nextBtn = document.getElementById('lightboxNextBtn');
   const stripEl = document.getElementById('lightboxThumbStrip');
   const len = lightboxState.photos.length;
+  const current = normalizeInitPhoto(lightboxState.photos[lightboxState.index]);
 
   if (titleEl) titleEl.textContent = lightboxState.title || '';
-  if (counterEl) counterEl.textContent = `ছবি ${(lightboxState.index + 1).toLocaleString('bn-BD')} / ${len.toLocaleString('bn-BD')}`;
-  if (imgEl) imgEl.src = lightboxState.photos[lightboxState.index] || '';
+  if (counterEl) {
+    const base = `ছবি ${(lightboxState.index + 1).toLocaleString('bn-BD')} / ${len.toLocaleString('bn-BD')}`;
+    counterEl.textContent = current.title ? `${base} — ${current.title}` : base;
+  }
+  if (imgEl) imgEl.src = current.src || '';
   if (prevBtn) prevBtn.style.display = len > 1 ? '' : 'none';
   if (nextBtn) nextBtn.style.display = len > 1 ? '' : 'none';
   if (stripEl) {
-    stripEl.innerHTML = len > 1 ? lightboxState.photos.map((src, i) => `
-      <button type="button" onclick="jumpInitiativeLightbox(${i})" class="w-11 h-11 rounded-lg overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${i === lightboxState.index ? 'border-sky-400 scale-105' : 'border-slate-700 opacity-60 hover:opacity-100'}">
-        <img src="${src}" alt="" class="w-full h-full object-cover">
-      </button>
-    `).join('') : '';
+    stripEl.innerHTML = len > 1 ? lightboxState.photos.map((raw, i) => {
+      const p = normalizeInitPhoto(raw);
+      return `
+        <button type="button" onclick="jumpInitiativeLightbox(${i})" class="w-11 h-11 rounded-lg overflow-hidden border-2 transition-all cursor-pointer shrink-0 ${i === lightboxState.index ? 'border-sky-400 scale-105' : 'border-slate-700 opacity-60 hover:opacity-100'}">
+          <img src="${p.src}" alt="" class="w-full h-full object-cover">
+        </button>`;
+    }).join('') : '';
   }
 }
 
@@ -3954,6 +4011,7 @@ window.jumpInitiativeLightbox = jumpInitiativeLightbox;
 window.setInitiativeTrialFilter = setInitiativeTrialFilter;
 window.openInitiativeTrialModal = openInitiativeTrialModal;
 window.removeEditingInitiativePhoto = removeEditingInitiativePhoto;
+window.updateEditingPhotoTitle = updateEditingPhotoTitle;
 window.handleInitiativePhotoFiles = handleInitiativePhotoFiles;
 window.saveInitiativeTrial = saveInitiativeTrial;
 window.deleteInitiativeTrial = deleteInitiativeTrial;
