@@ -1242,6 +1242,9 @@ function styleNewInitiativeSheet(sheet) {
 
     // Distribution table styling
     styleDistributionTable(sheet, 15);
+
+    // ফাঁকা গ্যাপ কলাম (Col O-Q = 15-17) স্বয়ংক্রিয়ভাবে লুকিয়ে রাখুন
+    sheet.hideColumns(15, 3);
   } catch (errNewStyle) {}
 }
 
