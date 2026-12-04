@@ -254,6 +254,12 @@
           <span>নোটিশ</span>
         </button>
 
+        <!-- Admin Trial: উদ্যোগ ও ছবি ব্যবস্থাপনা -->
+        <button id="openInitiativesTrialBtn" onclick="openInitiativeTrialModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1" title="উদ্যোগ ও কাজের ছবি যোগ করুন (Admin Trial)">
+          <i data-lucide="images" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>উদ্যোগ (ট্রায়াল)</span>
+        </button>
+
         <!-- Admin Feature 1: এক্সেল রিপোর্ট ডাউনলোড -->
         <button id="exportCsvBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1" title="এক্সেল (CSV) ডাউনলোড করুন">
           <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -452,6 +458,41 @@
         <!-- Rendered via JS -->
       </div>
     </div>
+
+    <!-- Admin Trial Section: আমাদের উদ্যোগ ও কার্যক্রম (শুধু এডমিনদের জন্য ট্রায়াল) -->
+    <section id="adminTrialInitiativesSection" class="hidden bg-slate-900/60 border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-white text-sm sm:text-base">আমাদের উদ্যোগ ও কার্যক্রম</h3>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold tracking-wide">ADMIN TRIAL</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1">এ পর্যন্ত সম্পন্ন ও চলমান উদ্যোগসমূহ — যেগুলোতে ছবি আছে, কার্ডেই ছবি দেখাবে</p>
+        </div>
+
+        <button type="button" onclick="openInitiativeTrialModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 transition-colors cursor-pointer shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>নতুন উদ্যোগ যোগ</span>
+        </button>
+      </div>
+
+      <!-- Summary Stats & Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+        <div id="trialInitiativesStats" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+        <div id="trialInitiativesFilters" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button type="button" onclick="setInitiativeTrialFilter('all')" data-filter="all" class="init-filter-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer">সব</button>
+          <button type="button" onclick="setInitiativeTrialFilter('photos')" data-filter="photos" class="init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer">📷 ছবিসহ</button>
+          <button type="button" onclick="setInitiativeTrialFilter('completed')" data-filter="completed" class="init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer">✓ সম্পন্ন</button>
+          <button type="button" onclick="setInitiativeTrialFilter('ongoing')" data-filter="ongoing" class="init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer">⏳ চলমান</button>
+        </div>
+      </div>
+
+      <!-- Initiative Cards Grid -->
+      <div id="adminTrialInitiativesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+    </section>
 
   </main>
 
@@ -1884,6 +1925,100 @@
     <span class="text-base anim-heartbeat inline-block">❤️</span>
     <span>দান করুন</span>
   </button>
+
+  <!-- Admin Trial Modal: উদ্যোগ যোগ / এডিট ও ছবি আপলোড -->
+  <div id="initiativeTrialModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 id="initiativeTrialModalTitle" class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+          <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+          <span>নতুন উদ্যোগ যোগ করুন (ট্রায়াল)</span>
+        </h3>
+        <button type="button" onclick="closeModal('initiativeTrialModal')" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="initiativeTrialForm" onsubmit="saveInitiativeTrial(event)" class="py-4 space-y-3">
+        <input type="hidden" id="inpInitId">
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">উদ্যোগের শিরোনাম *</label>
+          <input type="text" id="inpInitTitle" required placeholder="যেমন: শীতবস্ত্র বিতরণ ২০২৫" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">সময় / সাল *</label>
+            <input type="text" id="inpInitDate" required placeholder="যেমন: ডিসেম্বর ২০২৫" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">অবস্থা (Status)</label>
+            <select id="inpInitStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="completed">সম্পন্ন ✓</option>
+              <option value="ongoing">চলমান ⏳</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">সংক্ষিপ্ত ফলাফল (ঐচ্ছিক)</label>
+            <input type="text" id="inpInitImpact" placeholder="যেমন: ৬০টি পরিবার • ৳৪৫,০০০" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">শিট ট্যাব লিংক (ঐচ্ছিক)</label>
+            <select id="inpInitTab" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+              <option value="">কোনো ট্যাব নেই</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">বিস্তারিত বিবরণ (ঐচ্ছিক)</label>
+          <textarea id="inpInitDesc" rows="2" placeholder="কাজটি সম্পর্কে ২-১ লাইন লিখুন..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">কাজের ছবি যোগ করুন (ঐচ্ছিক — না দিলেও চলবে)</label>
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-sky-500/40 bg-sky-500/5 hover:bg-sky-500/10 text-sky-300 text-xs font-semibold cursor-pointer transition-colors">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>ছবি সিলেক্ট করুন (একাধিক দেওয়া যাবে)</span>
+            <input type="file" id="inpInitPhotos" accept="image/*" multiple class="hidden" onchange="handleInitiativePhotoFiles(this.files)">
+          </label>
+          <div id="initPhotoPreviewGrid" class="grid grid-cols-4 gap-2 mt-2"></div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition-colors cursor-pointer">
+          সংরক্ষণ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-screen Lightbox for Initiative Photos -->
+  <div id="initiativeLightboxModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
+    <div class="relative w-full max-w-3xl flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between text-white px-1">
+        <div>
+          <h4 id="lightboxInitTitle" class="font-bold text-sm sm:text-base"></h4>
+          <p id="lightboxInitCounter" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button type="button" onclick="closeModal('initiativeLightboxModal')" class="p-2 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="relative w-full flex items-center justify-center bg-slate-950/70 rounded-2xl border border-slate-800 overflow-hidden min-h-[240px] max-h-[75vh]">
+        <img id="lightboxInitImg" src="" alt="উদ্যোগের ছবি" class="max-h-[72vh] w-auto object-contain rounded-xl">
+        <button type="button" id="lightboxPrevBtn" onclick="stepInitiativeLightbox(-1)" class="absolute left-2 sm:left-3 p-2 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 cursor-pointer">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button type="button" id="lightboxNextBtn" onclick="stepInitiativeLightbox(1)" class="absolute right-2 sm:right-3 p-2 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 cursor-pointer">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

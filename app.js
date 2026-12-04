@@ -1319,6 +1319,11 @@ function updateAdminUI() {
       adminBar.style.display = 'block';
       adminBar.classList.remove('hidden');
     }
+    const trialSec = document.getElementById('adminTrialInitiativesSection');
+    if (trialSec) {
+      trialSec.classList.remove('hidden');
+      renderAdminTrialInitiatives();
+    }
     if (quickBtn) quickBtn.classList.remove('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3 text-emerald-400"></i> আসল নাম দৃশ্যমান';
@@ -1335,6 +1340,8 @@ function updateAdminUI() {
       adminBar.style.display = 'none';
       adminBar.classList.add('hidden');
     }
+    const trialSec = document.getElementById('adminTrialInitiativesSection');
+    if (trialSec) trialSec.classList.add('hidden');
     if (quickBtn) quickBtn.classList.add('hidden');
     if (privacyBadge) {
       privacyBadge.innerHTML = '<i data-lucide="eye-off" class="w-3 h-3"></i> দাতার নাম গোপন';
@@ -3510,3 +3517,395 @@ window.downloadSummaryCardImage = downloadSummaryCardImage;
 window.shareSummaryAnywhere = shareSummaryAnywhere;
 window.shareSummaryWhatsApp = shareSummaryWhatsApp;
 window.copySummaryText = copySummaryText;
+
+// =========================================================
+// ADMIN TRIAL: আমাদের উদ্যোগ ও কার্যক্রম (ছবি + ইতিহাস ট্রায়াল)
+// =========================================================
+const TRIAL_INITIATIVES_KEY = 'bm_trial_initiatives_v1';
+let trialInitiativeFilter = 'all';
+let editingInitiativePhotos = [];
+let lightboxState = { title: '', photos: [], index: 0 };
+
+function escapeHtmlSafe(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getTrialInitiatives() {
+  try {
+    const raw = localStorage.getItem(TRIAL_INITIATIVES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {}
+  const defaults = [
+    {
+      id: 'init_sample_1',
+      title: 'মাহে রমজান ইফতার ও খাদ্যসামগ্রী বিতরণ',
+      date: 'রমজান ২০২৬',
+      status: 'ongoing',
+      impact: 'চলমান তহবিল সংগ্রহ',
+      desc: 'অসহায় ও দুস্থ পরিবারের মাঝে পবিত্র মাহে রমজানের ইফতার ও খাদ্যসামগ্রী পৌঁছে দেওয়ার উদ্যোগ।',
+      tabName: '',
+      photos: []
+    },
+    {
+      id: 'init_sample_2',
+      title: 'শীতবস্ত্র ও মানবিক সহায়তা (নমুনা)',
+      date: 'শীত ২০২৫',
+      status: 'completed',
+      impact: 'সফলভাবে সম্পন্ন',
+      desc: 'এডিট বাটনে ক্লিক করে এখানে আপনার আসল উদ্যোগের তথ্য ও কাজের ছবি যোগ করে ট্রায়াল দেখতে পারেন।',
+      tabName: '',
+      photos: []
+    }
+  ];
+  saveTrialInitiatives(defaults);
+  return defaults;
+}
+
+function saveTrialInitiatives(list) {
+  try {
+    localStorage.setItem(TRIAL_INITIATIVES_KEY, JSON.stringify(list));
+    return true;
+  } catch (e) {
+    showToast('⚠ ব্রাউজার স্টোরেজ পূর্ণ! অনুগ্রহ করে ছবির সংখ্যা কিছুটা কমান।', true);
+    return false;
+  }
+}
+
+function setInitiativeTrialFilter(filter) {
+  trialInitiativeFilter = filter || 'all';
+  document.querySelectorAll('.init-filter-btn').forEach(btn => {
+    const active = btn.getAttribute('data-filter') === trialInitiativeFilter;
+    btn.className = active
+      ? 'init-filter-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer'
+      : 'init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer hover:bg-slate-700';
+  });
+  renderAdminTrialInitiatives();
+}
+
+function renderAdminTrialInitiatives() {
+  if (!isAdmin) return;
+  const grid = document.getElementById('adminTrialInitiativesGrid');
+  const statsEl = document.getElementById('trialInitiativesStats');
+  if (!grid || !statsEl) return;
+
+  const all = getTrialInitiatives();
+  const completedCount = all.filter(i => i.status === 'completed').length;
+  const ongoingCount = all.filter(i => i.status !== 'completed').length;
+  const withPhotosCount = all.filter(i => Array.isArray(i.photos) && i.photos.length > 0).length;
+
+  statsEl.innerHTML = `
+    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 font-semibold">মোট: ${all.length.toLocaleString('bn-BD')}টি</span>
+    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 font-semibold">✓ সম্পন্ন: ${completedCount.toLocaleString('bn-BD')}টি</span>
+    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25 font-semibold">⏳ চলমান: ${ongoingCount.toLocaleString('bn-BD')}টি</span>
+    <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/25 font-semibold">📷 ছবিসহ: ${withPhotosCount.toLocaleString('bn-BD')}টি</span>
+  `;
+
+  let items = all;
+  if (trialInitiativeFilter === 'photos') items = all.filter(i => Array.isArray(i.photos) && i.photos.length > 0);
+  else if (trialInitiativeFilter === 'completed') items = all.filter(i => i.status === 'completed');
+  else if (trialInitiativeFilter === 'ongoing') items = all.filter(i => i.status !== 'completed');
+
+  if (items.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full py-8 text-center text-xs text-slate-400 bg-slate-950/50 rounded-xl border border-dashed border-slate-800">
+        এই ফিল্টারে কোনো উদ্যোগ পাওয়া যায়নি। নতুন উদ্যোগ যোগ করতে উপরের বাটনে ক্লিক করুন।
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => {
+    const photos = Array.isArray(item.photos) ? item.photos : [];
+    const hasPhotos = photos.length > 0;
+    const isDone = item.status === 'completed';
+
+    const statusBadge = isDone
+      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">✓ সম্পন্ন</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">⏳ চলমান</span>`;
+
+    const photoIndicator = hasPhotos
+      ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold flex items-center gap-1"><i data-lucide="camera" class="w-3 h-3"></i> ${photos.length.toLocaleString('bn-BD')}টি ছবি</span>`
+      : '';
+
+    let photoStripHtml = '';
+    if (hasPhotos) {
+      const visible = photos.slice(0, 4);
+      const extraCount = photos.length - 4;
+      photoStripHtml = `
+        <div class="grid grid-cols-4 gap-1.5 pt-1">
+          ${visible.map((src, idx) => {
+            const isLastExtra = (idx === 3 && extraCount > 0);
+            return `
+              <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="relative aspect-square rounded-xl overflow-hidden border border-slate-700/80 hover:border-sky-400 transition-all group cursor-pointer bg-slate-950">
+                <img src="${src}" alt="উদ্যোগের ছবি" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                ${isLastExtra ? `<div class="absolute inset-0 bg-black/65 flex items-center justify-center text-white font-bold text-xs">+${extraCount.toLocaleString('bn-BD')}</div>` : ''}
+              </button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    const tabBtn = item.tabName
+      ? `<button type="button" onclick="jumpToInitiativeTab('${escapeHtmlSafe(item.tabName)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+          <span>হিসাব দেখুন</span>
+          <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </button>`
+      : '';
+
+    return `
+      <article class="rounded-2xl bg-slate-950/75 border ${hasPhotos ? 'border-sky-500/30' : 'border-slate-800'} p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-lg">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${statusBadge}
+              <span class="text-[11px] text-slate-400 font-medium">${escapeHtmlSafe(item.date)}</span>
+            </div>
+            ${photoIndicator}
+          </div>
+
+          <h4 class="font-bold text-white text-sm sm:text-base leading-snug">${escapeHtmlSafe(item.title)}</h4>
+          ${item.impact ? `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>` : ''}
+          ${item.desc ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtmlSafe(item.desc)}</p>` : ''}
+          ${photoStripHtml}
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+          <div>${tabBtn}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
+              <i data-lucide="pencil" class="w-3 h-3 text-amber-400"></i>
+              <span>এডিট</span>
+            </button>
+            <button type="button" onclick="deleteInitiativeTrial('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function populateInitiativeTabOptions(selectedVal) {
+  const sel = document.getElementById('inpInitTab');
+  const adminSel = document.getElementById('adminTabSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">কোনো ট্যাব নেই</option>';
+  if (adminSel) {
+    Array.from(adminSel.options).forEach(opt => {
+      if (opt.value) {
+        const o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.textContent;
+        sel.appendChild(o);
+      }
+    });
+  }
+  sel.value = selectedVal || '';
+}
+
+function openInitiativeTrialModal(editId) {
+  const modalTitle = document.getElementById('initiativeTrialModalTitle');
+  const idEl = document.getElementById('inpInitId');
+  const titleEl = document.getElementById('inpInitTitle');
+  const dateEl = document.getElementById('inpInitDate');
+  const statusEl = document.getElementById('inpInitStatus');
+  const impactEl = document.getElementById('inpInitImpact');
+  const descEl = document.getElementById('inpInitDesc');
+  const fileEl = document.getElementById('inpInitPhotos');
+
+  if (fileEl) fileEl.value = '';
+  const all = getTrialInitiatives();
+  const existing = editId ? all.find(i => i.id === editId) : null;
+
+  if (existing) {
+    if (modalTitle) modalTitle.querySelector('span').textContent = 'উদ্যোগ এডিট করুন (ট্রায়াল)';
+    idEl.value = existing.id;
+    titleEl.value = existing.title || '';
+    dateEl.value = existing.date || '';
+    statusEl.value = existing.status || 'completed';
+    impactEl.value = existing.impact || '';
+    descEl.value = existing.desc || '';
+    editingInitiativePhotos = Array.isArray(existing.photos) ? [...existing.photos] : [];
+    populateInitiativeTabOptions(existing.tabName || '');
+  } else {
+    if (modalTitle) modalTitle.querySelector('span').textContent = 'নতুন উদ্যোগ যোগ করুন (ট্রায়াল)';
+    idEl.value = '';
+    titleEl.value = '';
+    dateEl.value = '';
+    statusEl.value = 'completed';
+    impactEl.value = '';
+    descEl.value = '';
+    editingInitiativePhotos = [];
+    populateInitiativeTabOptions('');
+  }
+
+  renderInitiativePhotoPreviews();
+  openModal('initiativeTrialModal');
+}
+
+function renderInitiativePhotoPreviews() {
+  const grid = document.getElementById('initPhotoPreviewGrid');
+  if (!grid) return;
+  if (editingInitiativePhotos.length === 0) {
+    grid.innerHTML = '';
+    return;
+  }
+  grid.innerHTML = editingInitiativePhotos.map((src, idx) => `
+    <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+      <img src="${src}" alt="প্রিভিউ" class="w-full h-full object-cover">
+      <button type="button" onclick="removeEditingInitiativePhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center shadow cursor-pointer" title="ছবিটি সরান">&times;</button>
+    </div>
+  `).join('');
+}
+
+function removeEditingInitiativePhoto(idx) {
+  editingInitiativePhotos.splice(idx, 1);
+  renderInitiativePhotoPreviews();
+}
+
+function compressInitiativeImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 880;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => resolve(null);
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleInitiativePhotoFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const files = Array.from(fileList).slice(0, 8);
+  for (const file of files) {
+    const dataUrl = await compressInitiativeImage(file);
+    if (dataUrl) editingInitiativePhotos.push(dataUrl);
+  }
+  renderInitiativePhotoPreviews();
+}
+
+function saveInitiativeTrial(e) {
+  e.preventDefault();
+  const id = document.getElementById('inpInitId').value.trim();
+  const title = document.getElementById('inpInitTitle').value.trim();
+  const date = document.getElementById('inpInitDate').value.trim();
+  const status = document.getElementById('inpInitStatus').value;
+  const impact = document.getElementById('inpInitImpact').value.trim();
+  const desc = document.getElementById('inpInitDesc').value.trim();
+  const tabName = document.getElementById('inpInitTab').value;
+
+  if (!title || !date) return;
+
+  const list = getTrialInitiatives();
+  const entry = {
+    id: id || ('init_' + Date.now()),
+    title,
+    date,
+    status,
+    impact,
+    desc,
+    tabName,
+    photos: [...editingInitiativePhotos]
+  };
+
+  if (id) {
+    const idx = list.findIndex(i => i.id === id);
+    if (idx >= 0) list[idx] = entry;
+    else list.unshift(entry);
+  } else {
+    list.unshift(entry);
+  }
+
+  if (saveTrialInitiatives(list)) {
+    closeModal('initiativeTrialModal');
+    renderAdminTrialInitiatives();
+    showToast('✓ উদ্যোগটি ট্রায়াল তালিকায় সংরক্ষণ হয়েছে!');
+  }
+}
+
+function deleteInitiativeTrial(id) {
+  if (!confirm('এই উদ্যোগটি তালিকা থেকে মুছে ফেলতে চান?')) return;
+  const list = getTrialInitiatives().filter(i => i.id !== id);
+  saveTrialInitiatives(list);
+  renderAdminTrialInitiatives();
+  showToast('উদ্যোগটি মুছে ফেলা হয়েছে।');
+}
+
+function jumpToInitiativeTab(tabName) {
+  if (!tabName) return;
+  handleTabChange(tabName, false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openInitiativeLightbox(id, startIdx) {
+  const item = getTrialInitiatives().find(i => i.id === id);
+  if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
+  lightboxState = {
+    title: item.title,
+    photos: item.photos,
+    index: Math.max(0, Math.min(startIdx || 0, item.photos.length - 1))
+  };
+  updateInitiativeLightboxView();
+  openModal('initiativeLightboxModal');
+}
+
+function stepInitiativeLightbox(delta) {
+  if (!lightboxState.photos.length) return;
+  const len = lightboxState.photos.length;
+  lightboxState.index = (lightboxState.index + delta + len) % len;
+  updateInitiativeLightboxView();
+}
+
+function updateInitiativeLightboxView() {
+  const titleEl = document.getElementById('lightboxInitTitle');
+  const counterEl = document.getElementById('lightboxInitCounter');
+  const imgEl = document.getElementById('lightboxInitImg');
+  const prevBtn = document.getElementById('lightboxPrevBtn');
+  const nextBtn = document.getElementById('lightboxNextBtn');
+  const len = lightboxState.photos.length;
+
+  if (titleEl) titleEl.textContent = lightboxState.title || '';
+  if (counterEl) counterEl.textContent = `ছবি ${(lightboxState.index + 1).toLocaleString('bn-BD')} / ${len.toLocaleString('bn-BD')}`;
+  if (imgEl) imgEl.src = lightboxState.photos[lightboxState.index] || '';
+  if (prevBtn) prevBtn.style.display = len > 1 ? '' : 'none';
+  if (nextBtn) nextBtn.style.display = len > 1 ? '' : 'none';
+}
+
+window.setInitiativeTrialFilter = setInitiativeTrialFilter;
+window.openInitiativeTrialModal = openInitiativeTrialModal;
+window.removeEditingInitiativePhoto = removeEditingInitiativePhoto;
+window.handleInitiativePhotoFiles = handleInitiativePhotoFiles;
+window.saveInitiativeTrial = saveInitiativeTrial;
+window.deleteInitiativeTrial = deleteInitiativeTrial;
+window.jumpToInitiativeTab = jumpToInitiativeTab;
+window.openInitiativeLightbox = openInitiativeLightbox;
+window.stepInitiativeLightbox = stepInitiativeLightbox;
