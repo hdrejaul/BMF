@@ -8,6 +8,8 @@
   <a href="https://hdrejaul.github.io/BMF/" target="_blank">
     <strong>🌐 লাইভ ওয়েবসাইট ভিজিট করুন: https://hdrejaul.github.io/BMF/</strong>
   </a>
+  <br />
+  <sub>অফিসিয়াল ইউজারনেম: <strong>@Bashgari.Manobotar.Feriwala</strong></sub>
 </p>
 
 **বাঁশগাড়ি মানবতার ফেরিওয়ালা** সংগঠনের জন্য নির্মিত একটি আধুনিক, মোবাইল-বান্ধব এবং ১০০% স্বচ্ছ অনলাইন হিসাব ও সহায়তা ব্যবস্থাপনা পোর্টাল। এটি সরাসরি **Google Sheets** ও **Google Apps Script**-এর সাথে রিয়েল-টাইমে যুক্ত থাকে, ফলে কোনো সার্ভার বা ডাটাবেজ খরচ ছাড়াই লাইভ হিসাব ও বন্টন পরিচালনা করা যায়।
@@ -97,5 +99,5 @@ git push -u origin main
 ---
 
 <p align="center">
-  <strong>বাঁশগাড়ি মানবতার ফেরিওয়ালা</strong> • ১০০% স্বচ্ছ ও মানবিক সহায়তা কার্যক্রম
+  <strong>বাঁশগাড়ি মানবতার ফেরিওয়ালা</strong> (<code>@Bashgari.Manobotar.Feriwala</code>) • ১০০% স্বচ্ছ ও মানবিক সহায়তা কার্যক্রম
 </p>
