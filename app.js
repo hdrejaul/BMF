@@ -3645,21 +3645,21 @@ function renderAdminTrialInitiatives() {
   const withPhotosCount = all.filter(i => Array.isArray(i.photos) && i.photos.length > 0).length;
 
   statsEl.innerHTML = `
-    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300 shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></div>
-      <div><div class="text-[10px] text-slate-400">মোট উদ্যোগ</div><div class="text-sm font-bold text-white">${all.length.toLocaleString('bn-BD')}টি</div></div>
+    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5 sm:px-3 sm:py-2 text-center sm:text-left sm:flex sm:items-center sm:gap-2.5">
+      <div class="hidden sm:flex w-7 h-7 rounded-lg bg-slate-800 items-center justify-center text-slate-300 shrink-0"><i data-lucide="layers" class="w-3.5 h-3.5"></i></div>
+      <div><div class="text-[9px] sm:text-[10px] text-slate-400">মোট উদ্যোগ</div><div class="text-xs sm:text-sm font-bold text-white">${all.length.toLocaleString('bn-BD')}টি</div></div>
     </div>
-    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
-      <div><div class="text-[10px] text-slate-400">সম্পন্ন কাজ</div><div class="text-sm font-bold text-emerald-400">${completedCount.toLocaleString('bn-BD')}টি</div></div>
+    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5 sm:px-3 sm:py-2 text-center sm:text-left sm:flex sm:items-center sm:gap-2.5">
+      <div class="hidden sm:flex w-7 h-7 rounded-lg bg-emerald-500/10 items-center justify-center text-emerald-400 shrink-0"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></div>
+      <div><div class="text-[9px] sm:text-[10px] text-slate-400">সম্পন্ন</div><div class="text-xs sm:text-sm font-bold text-emerald-400">${completedCount.toLocaleString('bn-BD')}টি</div></div>
     </div>
-    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></div>
-      <div><div class="text-[10px] text-slate-400">চলমান</div><div class="text-sm font-bold text-amber-300">${ongoingCount.toLocaleString('bn-BD')}টি</div></div>
+    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5 sm:px-3 sm:py-2 text-center sm:text-left sm:flex sm:items-center sm:gap-2.5">
+      <div class="hidden sm:flex w-7 h-7 rounded-lg bg-amber-500/10 items-center justify-center text-amber-400 shrink-0"><i data-lucide="clock" class="w-3.5 h-3.5"></i></div>
+      <div><div class="text-[9px] sm:text-[10px] text-slate-400">চলমান</div><div class="text-xs sm:text-sm font-bold text-amber-300">${ongoingCount.toLocaleString('bn-BD')}টি</div></div>
     </div>
-    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2.5 flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300 shrink-0"><i data-lucide="camera" class="w-4 h-4"></i></div>
-      <div><div class="text-[10px] text-slate-400">ছবিসহ</div><div class="text-sm font-bold text-slate-200">${withPhotosCount.toLocaleString('bn-BD')}টি</div></div>
+    <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-2 py-1.5 sm:px-3 sm:py-2 text-center sm:text-left sm:flex sm:items-center sm:gap-2.5">
+      <div class="hidden sm:flex w-7 h-7 rounded-lg bg-slate-800 items-center justify-center text-slate-300 shrink-0"><i data-lucide="camera" class="w-3.5 h-3.5"></i></div>
+      <div><div class="text-[9px] sm:text-[10px] text-slate-400">ছবিসহ</div><div class="text-xs sm:text-sm font-bold text-slate-200">${withPhotosCount.toLocaleString('bn-BD')}টি</div></div>
     </div>
   `;
 

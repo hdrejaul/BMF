@@ -485,16 +485,16 @@
   </main>
 
   <!-- Separate Page View: আমাদের পূর্বের ও চলমান উদ্যোগসমূহ -->
-  <main id="initiativesPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-5">
+  <main id="initiativesPageView" class="hidden max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 w-full space-y-2.5 sm:space-y-4">
     <!-- Page Top Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg">
-      <button type="button" onclick="goHomePage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-lg">
+      <button type="button" onclick="goHomePage()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
         <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i>
         <span>হোমে ফিরুন</span>
       </button>
 
       <div class="flex items-center gap-2">
-        <button type="button" onclick="openInitiativeTrialModal()" class="admin-init-only hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition-colors cursor-pointer">
+        <button type="button" onclick="openInitiativeTrialModal()" class="admin-init-only hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow transition-colors cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>নতুন উদ্যোগ যোগ</span>
         </button>
@@ -502,31 +502,31 @@
     </div>
 
     <!-- Initiatives Content Card -->
-    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
-          <i data-lucide="award" class="w-4.5 h-4.5"></i>
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-xl space-y-2.5 sm:space-y-3.5">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="award" class="w-4 h-4"></i>
         </div>
         <div>
-          <h2 class="font-bold text-white text-base sm:text-lg">আমাদের উদ্যোগ ও কার্যক্রম</h2>
-          <p class="text-[11px] sm:text-xs text-slate-400">প্রতিটি মানবিক উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি</p>
+          <h2 class="font-bold text-white text-sm sm:text-base">আমাদের উদ্যোগ ও কার্যক্রম</h2>
+          <p class="text-[10px] sm:text-xs text-slate-400">প্রতিটি মানবিক উদ্যোগের সংক্ষিপ্ত হিসাব ও ছবির গ্যালারি</p>
         </div>
       </div>
 
       <!-- Gratitude Message Banner -->
-      <div class="rounded-xl bg-slate-950/80 border border-slate-800 border-l-4 border-l-emerald-500 px-4 py-3">
-        <p class="text-xs sm:text-sm font-medium leading-relaxed text-slate-200">
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 border-l-4 border-l-emerald-500 px-3 py-2">
+        <p class="text-[11px] sm:text-xs font-medium leading-relaxed text-slate-200">
           <span class="text-emerald-400 font-bold">সবাইকে অসংখ্য ধন্যবাদ</span> — আপনারা সহযোগিতা করেছেন বলেই আজ আমরা এই পর্যন্ত আসতে পেরেছি।
         </p>
       </div>
 
-      <!-- Professional 4-KPI Summary Strip -->
-      <div id="trialInitiativesStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3"></div>
+      <!-- Compact 4-KPI Summary Strip (1 row on mobile & desktop) -->
+      <div id="trialInitiativesStats" class="grid grid-cols-4 gap-1.5 sm:gap-2.5"></div>
 
       <!-- Clean Filter Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-        <span class="text-[11px] text-slate-400 font-medium">ফিল্টার করুন:</span>
-        <div id="trialInitiativesFilters" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800/80">
+        <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ফিল্টার:</span>
+        <div id="trialInitiativesFilters" class="flex flex-wrap items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px]">
           <button type="button" onclick="setInitiativeTrialFilter('all')" data-filter="all" class="init-filter-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer">সব</button>
           <button type="button" onclick="setInitiativeTrialFilter('photos')" data-filter="photos" class="init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer">📷 ছবিসহ</button>
           <button type="button" onclick="setInitiativeTrialFilter('completed')" data-filter="completed" class="init-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 font-semibold cursor-pointer">✓ সম্পন্ন</button>
@@ -2109,6 +2109,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261205_3"></script>
+  <script src="app.js?v=20261205_4"></script>
 </body>
 </html>
