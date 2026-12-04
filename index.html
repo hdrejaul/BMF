@@ -2007,6 +2007,22 @@
     </div>
   </div>
 
+  <!-- Photo List Modal (ক্লিক করলে ছবির তালিকা আসবে, সেখান থেকে পছন্দমতো ছবি বড় করে দেখা যাবে) -->
+  <div id="initiativePhotoListModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-sky-500/30 w-full max-w-xl rounded-3xl p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 id="photoListInitTitle" class="font-bold text-white text-sm sm:text-base"></h3>
+          <p id="photoListInitSubtitle" class="text-[11px] text-sky-300 mt-0.5">যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন</p>
+        </div>
+        <button type="button" onclick="closeModal('initiativePhotoListModal')" class="text-slate-400 hover:text-white p-1.5 rounded-full bg-slate-800/80 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="initiativePhotoListGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-4 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
   <!-- Full-screen Lightbox for Initiative Photos -->
   <div id="initiativeLightboxModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-3 sm:p-6">
     <div class="relative w-full max-w-3xl flex flex-col items-center gap-3">

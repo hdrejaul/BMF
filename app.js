@@ -3636,7 +3636,7 @@ function renderAdminTrialInitiatives() {
       : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">⏳ চলমান</span>`;
 
     const photoIndicator = hasPhotos
-      ? `<button type="button" onclick="openInitiativeLightbox('${item.id}', 0)" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors" title="ক্লিক করে ছবি দেখুন"><i data-lucide="camera" class="w-3 h-3"></i> ছবি দেখুন (${photos.length.toLocaleString('bn-BD')}টি)</button>`
+      ? `<button type="button" onclick="openInitiativePhotoList('${item.id}')" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors" title="ক্লিক করে ছবির তালিকা দেখুন"><i data-lucide="camera" class="w-3 h-3"></i> ছবি দেখুন (${photos.length.toLocaleString('bn-BD')}টি)</button>`
       : '';
 
     const hasSummary = item.raised || item.expense || item.fund || item.families || item.impact;
@@ -3683,7 +3683,7 @@ function renderAdminTrialInitiatives() {
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${hasPhotos ? `<button type="button" onclick="openInitiativeLightbox('${item.id}', 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"><i data-lucide="images" class="w-3 h-3"></i><span>ছবি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : ''}
+            ${hasPhotos ? `<button type="button" onclick="openInitiativePhotoList('${item.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"><i data-lucide="images" class="w-3 h-3"></i><span>ছবি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : ''}
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
@@ -3867,6 +3867,26 @@ function deleteInitiativeTrial(id) {
   showToast('উদ্যোগটি মুছে ফেলা হয়েছে।');
 }
 
+function openInitiativePhotoList(id) {
+  const item = getTrialInitiatives().find(i => i.id === id);
+  if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
+  const titleEl = document.getElementById('photoListInitTitle');
+  const subEl = document.getElementById('photoListInitSubtitle');
+  const gridEl = document.getElementById('initiativePhotoListGrid');
+  if (titleEl) titleEl.textContent = item.title || 'উদ্যোগের ছবিসমূহ';
+  if (subEl) subEl.textContent = `মোট ${item.photos.length.toLocaleString('bn-BD')}টি ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন`;
+  if (gridEl) {
+    gridEl.innerHTML = item.photos.map((src, idx) => `
+      <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="group relative aspect-square rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400 bg-slate-950 transition-all cursor-pointer shadow">
+        <img src="${src}" alt="ছবি ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+        <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-semibold">ছবি ${(idx + 1).toLocaleString('bn-BD')}</span>
+      </button>
+    `).join('');
+  }
+  openModal('initiativePhotoListModal');
+  if (window.lucide) lucide.createIcons();
+}
+
 function openInitiativeLightbox(id, startIdx) {
   const item = getTrialInitiatives().find(i => i.id === id);
   if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
@@ -3907,5 +3927,6 @@ window.removeEditingInitiativePhoto = removeEditingInitiativePhoto;
 window.handleInitiativePhotoFiles = handleInitiativePhotoFiles;
 window.saveInitiativeTrial = saveInitiativeTrial;
 window.deleteInitiativeTrial = deleteInitiativeTrial;
+window.openInitiativePhotoList = openInitiativePhotoList;
 window.openInitiativeLightbox = openInitiativeLightbox;
 window.stepInitiativeLightbox = stepInitiativeLightbox;
