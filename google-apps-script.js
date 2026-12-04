@@ -191,7 +191,7 @@ function doGet(e) {
       receivers: [],
       transfers: [],
       distributions: [],
-      initiatives: getInitiativesList(ss)
+      initiatives: getInitiativesList(ss, configs)
     };
     
     // ==========================================
@@ -1071,9 +1071,8 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // ঝ) উদ্যোগ ও গ্যালারি সংরক্ষণ (Save / Update Initiative + Google Drive Photo Upload)
+    // ঝ) উদ্যোগ ও গ্যালারি Config ট্যাবে সংরক্ষণ (Google Drive Photo Upload সহ)
     if (body.action === "saveInitiative") {
-      var initSheet = getOrCreateInitiativesSheet(ss);
       var initId = body.id ? String(body.id).trim() : ("init_" + new Date().getTime());
       var rawPhotos = Array.isArray(body.photos) ? body.photos : [];
       var savedPhotos = [];
@@ -1097,83 +1096,73 @@ function doPost(e) {
         }
       }
 
-      var rowValues = [
-        initId,
-        String(body.title || "").trim(),
-        String(body.date || "").trim(),
-        String(body.status || "completed").trim(),
-        String(body.raised || "").trim(),
-        String(body.expense || "").trim(),
-        String(body.fund || "").trim(),
-        String(body.families || "").trim(),
-        String(body.beneficiaryUnit || "জন").trim(),
-        String(body.desc || "").trim(),
-        JSON.stringify(savedPhotos)
-      ];
+      var savedEntry = {
+        id: initId,
+        title: String(body.title || "").trim(),
+        date: String(body.date || "").trim(),
+        status: String(body.status || "completed").trim(),
+        raised: String(body.raised || "").trim(),
+        expense: String(body.expense || "").trim(),
+        fund: String(body.fund || "").trim(),
+        families: String(body.families || "").trim(),
+        beneficiaryUnit: String(body.beneficiaryUnit || "জন").trim(),
+        desc: String(body.desc || "").trim(),
+        photos: savedPhotos
+      };
 
-      var initData = initSheet.getDataRange().getValues();
-      var foundRow = -1;
-      for (var ir = 1; ir < initData.length; ir++) {
-        if (String(initData[ir][0] || "").trim() === initId) {
-          foundRow = ir + 1;
+      var list = getInitiativesList(ss, configs);
+      var foundIdx = -1;
+      for (var ir = 0; ir < list.length; ir++) {
+        if (String(list[ir].id || "").trim() === initId) {
+          foundIdx = ir;
           break;
         }
       }
-
-      if (foundRow !== -1) {
-        initSheet.getRange(foundRow, 1, 1, 11).setValues([rowValues]);
+      if (foundIdx !== -1) {
+        list[foundIdx] = savedEntry;
       } else {
-        // নতুন উদ্যোগ সবার উপরে (Row 2) অথবা শেষে যোগ করুন — এখানে Row 2-এ ইনসার্ট করে নতুনটা সবার আগে রাখা হলো
-        initSheet.insertRowBefore(2);
-        initSheet.getRange(2, 1, 1, 11).setValues([rowValues]);
+        list.unshift(savedEntry);
       }
 
+      setStoredConfig(ss, "INITIATIVES_JSON", JSON.stringify(list));
       clearScriptCache();
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        initiative: {
-          id: rowValues[0],
-          title: rowValues[1],
-          date: rowValues[2],
-          status: rowValues[3],
-          raised: rowValues[4],
-          expense: rowValues[5],
-          fund: rowValues[6],
-          families: rowValues[7],
-          beneficiaryUnit: rowValues[8],
-          desc: rowValues[9],
-          photos: savedPhotos
-        },
-        message: "উদ্যোগ ও ছবিগুলো Google Drive ও Google Sheet-এ সেভ হয়েছে!"
+        initiative: savedEntry,
+        message: "উদ্যোগ ও ছবিগুলো Google Drive এবং Config ট্যাবে সেভ হয়েছে!"
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // ঞ) উদ্যোগ ও তার ড্রাইভ ফাইল মুছে ফেলা (Delete Initiative)
+    // ঞ) উদ্যোগ ও তার ড্রাইভ ফাইল মুছে ফেলা (Config ট্যাব থেকে)
     if (body.action === "deleteInitiative") {
       var delInitId = String(body.id || "").trim();
-      var initSheetDel = ss.getSheetByName("Initiatives");
-      if (initSheetDel && delInitId) {
-        var delData = initSheetDel.getDataRange().getValues();
-        for (var dr = 1; dr < delData.length; dr++) {
-          if (String(delData[dr][0] || "").trim() === delInitId) {
-            try {
-              var oldPhotos = JSON.parse(String(delData[dr][10] || "[]"));
-              if (Array.isArray(oldPhotos)) {
-                for (var op = 0; op < oldPhotos.length; op++) {
-                  if (oldPhotos[op] && oldPhotos[op].fileId) {
-                    try { DriveApp.getFileById(oldPhotos[op].fileId).setTrashed(true); } catch (errTrash) {}
-                  }
-                }
+      var curList = getInitiativesList(ss, configs);
+      var nextList = [];
+      var deletedFound = false;
+
+      for (var dr = 0; dr < curList.length; dr++) {
+        if (String(curList[dr].id || "").trim() === delInitId) {
+          deletedFound = true;
+          var oldPhotos = curList[dr].photos;
+          if (Array.isArray(oldPhotos)) {
+            for (var op = 0; op < oldPhotos.length; op++) {
+              if (oldPhotos[op] && oldPhotos[op].fileId) {
+                try { DriveApp.getFileById(oldPhotos[op].fileId).setTrashed(true); } catch (errTrash) {}
               }
-            } catch (errParseDel) {}
-            initSheetDel.deleteRow(dr + 1);
-            clearScriptCache();
-            return ContentService.createTextOutput(JSON.stringify({
-              status: "success",
-              message: "উদ্যোগটি মুছে ফেলা হয়েছে!"
-            })).setMimeType(ContentService.MimeType.JSON);
+            }
           }
+        } else {
+          nextList.push(curList[dr]);
         }
+      }
+
+      if (deletedFound) {
+        setStoredConfig(ss, "INITIATIVES_JSON", JSON.stringify(nextList));
+        clearScriptCache();
+        return ContentService.createTextOutput(JSON.stringify({
+          status: "success",
+          message: "উদ্যোগটি মুছে ফেলা হয়েছে!"
+        })).setMimeType(ContentService.MimeType.JSON);
       }
       return ContentService.createTextOutput(JSON.stringify({
         status: "error",
@@ -1386,46 +1375,14 @@ function formatCurrentSheetDesign() {
   Logger.log("Formatted and compacted distribution table on sheet: " + sheet.getName());
 }
 
-function getOrCreateInitiativesSheet(ss) {
-  var sh = ss.getSheetByName("Initiatives");
-  if (!sh) {
-    sh = ss.insertSheet("Initiatives", ss.getNumSheets());
-    sh.getRange(1, 1, 1, 11).setValues([["ID", "Title", "Date", "Status", "Raised", "Expense", "Fund", "Families", "Unit", "Desc", "PhotosJSON"]]);
-    sh.getRange(1, 1, 1, 11).setFontWeight("bold").setBackground("#d1fae5");
-  }
-  return sh;
-}
-
-function getInitiativesList(ss) {
+function getInitiativesList(ss, configs) {
   try {
-    var sh = ss.getSheetByName("Initiatives");
-    if (!sh || sh.getLastRow() < 2) return [];
-    var rows = sh.getDataRange().getValues();
-    var list = [];
-    for (var i = 1; i < rows.length; i++) {
-      var id = String(rows[i][0] || "").trim();
-      var title = String(rows[i][1] || "").trim();
-      if (!id && !title) continue;
-      var photos = [];
-      try {
-        var parsed = JSON.parse(String(rows[i][10] || "[]"));
-        if (Array.isArray(parsed)) photos = parsed;
-      } catch (e) {}
-      list.push({
-        id: id || ("init_" + i),
-        title: title,
-        date: String(rows[i][2] || "").trim(),
-        status: String(rows[i][3] || "completed").trim(),
-        raised: String(rows[i][4] || "").trim(),
-        expense: String(rows[i][5] || "").trim(),
-        fund: String(rows[i][6] || "").trim(),
-        families: String(rows[i][7] || "").trim(),
-        beneficiaryUnit: String(rows[i][8] || "জন").trim(),
-        desc: String(rows[i][9] || "").trim(),
-        photos: photos
-      });
+    var cfg = configs || getAllConfigs(ss);
+    if (cfg && cfg.INITIATIVES_JSON) {
+      var parsed = JSON.parse(String(cfg.INITIATIVES_JSON));
+      if (Array.isArray(parsed)) return parsed;
     }
-    return list;
+    return [];
   } catch (e) {
     return [];
   }
