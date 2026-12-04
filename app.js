@@ -3653,13 +3653,6 @@ function renderAdminTrialInitiatives() {
       summaryHtml = `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>`;
     }
 
-    const tabBtn = item.tabName
-      ? `<button type="button" onclick="jumpToInitiativeTab('${escapeHtmlSafe(item.tabName)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
-          <span>হিসাব দেখুন</span>
-          <i data-lucide="arrow-right" class="w-3 h-3"></i>
-        </button>`
-      : '';
-
     return `
       <article class="rounded-2xl bg-slate-950/75 border ${hasPhotos ? 'border-sky-500/30' : 'border-slate-800'} p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-lg">
         <div class="space-y-2">
@@ -3678,7 +3671,6 @@ function renderAdminTrialInitiatives() {
 
         <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${tabBtn}
             ${hasPhotos ? `<button type="button" onclick="openInitiativeLightbox('${item.id}', 0)" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"><i data-lucide="images" class="w-3 h-3"></i><span>ছবি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : ''}
           </div>
           <div class="flex items-center gap-1.5">
@@ -3695,24 +3687,6 @@ function renderAdminTrialInitiatives() {
   }).join('');
 
   if (window.lucide) lucide.createIcons();
-}
-
-function populateInitiativeTabOptions(selectedVal) {
-  const sel = document.getElementById('inpInitTab');
-  const adminSel = document.getElementById('adminTabSelect');
-  if (!sel) return;
-  sel.innerHTML = '<option value="">কোনো ট্যাব নেই</option>';
-  if (adminSel) {
-    Array.from(adminSel.options).forEach(opt => {
-      if (opt.value) {
-        const o = document.createElement('option');
-        o.value = opt.value;
-        o.textContent = opt.textContent;
-        sel.appendChild(o);
-      }
-    });
-  }
-  sel.value = selectedVal || '';
 }
 
 function openInitiativeTrialModal(editId) {
@@ -3744,7 +3718,6 @@ function openInitiativeTrialModal(editId) {
     if (familiesEl) familiesEl.value = existing.families || '';
     descEl.value = existing.desc || '';
     editingInitiativePhotos = Array.isArray(existing.photos) ? [...existing.photos] : [];
-    populateInitiativeTabOptions(existing.tabName || '');
   } else {
     if (modalTitle) modalTitle.querySelector('span').textContent = 'নতুন উদ্যোগ যোগ করুন (ট্রায়াল)';
     idEl.value = '';
@@ -3757,7 +3730,6 @@ function openInitiativeTrialModal(editId) {
     if (familiesEl) familiesEl.value = '';
     descEl.value = '';
     editingInitiativePhotos = [];
-    populateInitiativeTabOptions('');
   }
 
   renderInitiativePhotoPreviews();
@@ -3838,7 +3810,6 @@ function saveInitiativeTrial(e) {
   const fund = document.getElementById('inpInitFund')?.value.trim() || '';
   const families = document.getElementById('inpInitFamilies')?.value.trim() || '';
   const desc = document.getElementById('inpInitDesc').value.trim();
-  const tabName = document.getElementById('inpInitTab').value;
 
   if (!title || !date) return;
 
@@ -3853,7 +3824,6 @@ function saveInitiativeTrial(e) {
     fund,
     families,
     desc,
-    tabName,
     photos: [...editingInitiativePhotos]
   };
 
@@ -3878,12 +3848,6 @@ function deleteInitiativeTrial(id) {
   saveTrialInitiatives(list);
   renderAdminTrialInitiatives();
   showToast('উদ্যোগটি মুছে ফেলা হয়েছে।');
-}
-
-function jumpToInitiativeTab(tabName) {
-  if (!tabName) return;
-  handleTabChange(tabName, false);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openInitiativeLightbox(id, startIdx) {
@@ -3926,6 +3890,5 @@ window.removeEditingInitiativePhoto = removeEditingInitiativePhoto;
 window.handleInitiativePhotoFiles = handleInitiativePhotoFiles;
 window.saveInitiativeTrial = saveInitiativeTrial;
 window.deleteInitiativeTrial = deleteInitiativeTrial;
-window.jumpToInitiativeTab = jumpToInitiativeTab;
 window.openInitiativeLightbox = openInitiativeLightbox;
 window.stepInitiativeLightbox = stepInitiativeLightbox;
