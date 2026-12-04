@@ -1389,7 +1389,7 @@ function getInitiativesList(ss, configs) {
 }
 
 function getOrCreateInitiativesDriveFolder() {
-  var folderName = "BMF_Initiatives_Photos";
+  var folderName = "বাঁশগাড়ি মানবতার ফেরিওয়ালা - Initiatives Photos";
   var folders = DriveApp.getFoldersByName(folderName);
   var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
   try {
