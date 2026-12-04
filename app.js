@@ -3683,66 +3683,53 @@ function renderAdminTrialInitiatives() {
     const serialTag = '#' + String(cardIdx + 1).padStart(2, '0');
 
     const statusBadge = isDone
-      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>সম্পন্ন</span>`
-      : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>চলমান</span>`;
+      ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9px] sm:text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>সম্পন্ন</span>`
+      : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] sm:text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>চলমান</span>`;
 
     const photoIndicator = hasPhotos
-      ? `<button type="button" onclick="openInitiativePhotoList('${item.id}')" class="px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors" title="ছবির তালিকা দেখুন"><i data-lucide="camera" class="w-3 h-3"></i> ${photos.length.toLocaleString('bn-BD')}টি ছবি</button>`
+      ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[9px] sm:text-[10px] font-bold inline-flex items-center gap-1 shrink-0"><i data-lucide="camera" class="w-2.5 h-2.5"></i>${photos.length.toLocaleString('bn-BD')}</span>`
       : '';
 
-    const hasSummary = item.raised || item.expense || item.fund || item.families || item.impact;
     let beneficiaryDisplay = '';
     if (item.families) {
       const famStr = String(item.families).trim();
       const unit = item.beneficiaryUnit || '';
-      if (/(জন|পরিবার)/.test(famStr)) {
-        beneficiaryDisplay = famStr;
-      } else if (unit) {
-        beneficiaryDisplay = `${famStr} ${unit}`;
-      } else {
-        beneficiaryDisplay = `${famStr} জন`;
-      }
-    }
-    let summaryHtml = '';
-    if (item.raised || item.expense || item.fund || beneficiaryDisplay) {
-      summaryHtml = `
-        <div class="grid grid-cols-2 gap-2 pt-0.5">
-          ${item.raised ? `<div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2"><div class="text-[10px] text-slate-400">মোট উঠেছে</div><div class="text-xs sm:text-sm font-bold text-emerald-400 tabular-nums mt-0.5">৳ ${escapeHtmlSafe(item.raised)}</div></div>` : ''}
-          ${item.expense ? `<div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2"><div class="text-[10px] text-slate-400">মোট খরচ</div><div class="text-xs sm:text-sm font-bold text-rose-400 tabular-nums mt-0.5">৳ ${escapeHtmlSafe(item.expense)}</div></div>` : ''}
-          ${item.fund ? `<div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2"><div class="text-[10px] text-slate-400">ফান্ডে আছে</div><div class="text-xs sm:text-sm font-bold text-slate-100 tabular-nums mt-0.5">৳ ${escapeHtmlSafe(item.fund)}</div></div>` : ''}
-          ${beneficiaryDisplay ? `<div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2"><div class="text-[10px] text-slate-400">সহায়তা পেয়েছে</div><div class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">${escapeHtmlSafe(beneficiaryDisplay)}</div></div>` : ''}
-        </div>`;
-    } else if (hasSummary && item.impact) {
-      summaryHtml = `<div class="inline-block px-2 py-0.5 rounded-md bg-slate-800/90 text-amber-300 text-[11px] font-semibold border border-slate-700/80">${escapeHtmlSafe(item.impact)}</div>`;
+      beneficiaryDisplay = /(জন|পরিবার)/.test(famStr) ? famStr : `${famStr} ${unit || 'জন'}`;
     }
 
+    const quickHighlight = item.raised
+      ? `<span class="text-emerald-400 font-bold">৳ ${escapeHtmlSafe(item.raised)}</span>` + (beneficiaryDisplay ? ` <span class="text-slate-500">•</span> <span class="text-amber-300">${escapeHtmlSafe(beneficiaryDisplay)}</span>` : '')
+      : (beneficiaryDisplay ? `<span class="text-amber-300 font-semibold">${escapeHtmlSafe(beneficiaryDisplay)}</span>` : '');
+
     return `
-      <article class="rounded-2xl bg-slate-950/85 border border-slate-800 border-l-4 ${isDone ? 'border-l-emerald-500' : 'border-l-amber-500'} p-4 flex flex-col justify-between gap-3 shadow-lg hover:border-slate-700 transition-colors">
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-mono font-bold text-slate-500">${serialTag}</span>
+      <article onclick="openInitiativePhotoList('${item.id}')" class="rounded-2xl bg-slate-950/85 border border-slate-800 border-l-4 ${isDone ? 'border-l-emerald-500' : 'border-l-amber-500'} p-3 sm:p-3.5 flex flex-col justify-between gap-2 shadow-md hover:border-emerald-500/45 active:scale-[0.98] transition-all cursor-pointer">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="text-[9px] font-mono font-bold text-slate-500">${serialTag}</span>
               ${statusBadge}
-              <span class="inline-flex items-center gap-1 text-[11px] text-slate-400 font-medium"><i data-lucide="calendar" class="w-3 h-3 text-slate-500"></i>${escapeHtmlSafe(item.date)}</span>
             </div>
             ${photoIndicator}
           </div>
 
-          <h4 class="font-bold text-white text-sm sm:text-base leading-snug">${escapeHtmlSafe(item.title)}</h4>
-          ${summaryHtml}
-          ${item.desc ? `<p class="text-xs text-slate-300/90 leading-relaxed">${escapeHtmlSafe(item.desc)}</p>` : ''}
+          <h4 class="font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">${escapeHtmlSafe(item.title)}</h4>
+          <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400 truncate">
+            <i data-lucide="calendar" class="w-2.5 h-2.5 text-slate-500 shrink-0"></i>
+            <span class="truncate">${escapeHtmlSafe(item.date)}</span>
+          </div>
+          ${quickHighlight ? `<div class="text-[10px] sm:text-[11px] truncate pt-0.5">${quickHighlight}</div>` : ''}
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            ${hasPhotos ? `<button type="button" onclick="openInitiativePhotoList('${item.id}')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>ছবি গ্যালারি দেখুন (${photos.length.toLocaleString('bn-BD')})</span></button>` : '<span class="text-[11px] text-slate-500 italic">সংক্ষিপ্ত হিসাব</span>'}
-          </div>
-          <div class="flex items-center gap-1.5 ${isAdmin ? '' : 'hidden'}">
-            <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
-              <i data-lucide="pencil" class="w-3 h-3 text-amber-400"></i>
-              <span>এডিট</span>
+        <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-slate-800/80">
+          <span class="text-[10px] sm:text-[11px] text-sky-300 font-semibold flex items-center gap-0.5">
+            <span>বিস্তারিত</span>
+            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+          </span>
+          <div class="flex items-center gap-1 ${isAdmin ? '' : 'hidden'}" onclick="event.stopPropagation()">
+            <button type="button" onclick="openInitiativeTrialModal('${item.id}')" class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 cursor-pointer" title="এডিট">
+              <i data-lucide="pencil" class="w-3 h-3"></i>
             </button>
-            <button type="button" onclick="deleteInitiativeTrial('${item.id}')" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[11px] font-medium flex items-center gap-1 cursor-pointer">
+            <button type="button" onclick="deleteInitiativeTrial('${item.id}')" class="p-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 cursor-pointer" title="ডিলিট">
               <i data-lucide="trash-2" class="w-3 h-3"></i>
             </button>
           </div>
@@ -4028,8 +4015,8 @@ async function deleteInitiativeTrial(id) {
 
 function openInitiativePhotoList(id) {
   const item = getTrialInitiatives().find(i => i.id === id);
-  if (!item || !Array.isArray(item.photos) || item.photos.length === 0) return;
-  const photos = item.photos.map(normalizeInitPhoto).filter(p => p.src);
+  if (!item) return;
+  const photos = Array.isArray(item.photos) ? item.photos.map(normalizeInitPhoto).filter(p => p.src) : [];
   const titleEl = document.getElementById('photoListInitTitle');
   const badgeEl = document.getElementById('photoListInitBadge');
   const descEl = document.getElementById('photoListInitDesc');
@@ -4071,25 +4058,39 @@ function openInitiativePhotoList(id) {
       statsEl.classList.add('hidden');
     }
   }
-  if (subEl) subEl.innerHTML = `<i data-lucide="camera" class="w-3.5 h-3.5"></i><span>মোট ${photos.length.toLocaleString('bn-BD')}টি ডকুমেন্টেশন ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন</span>`;
+  if (subEl) {
+    if (photos.length > 0) {
+      subEl.innerHTML = `<i data-lucide="camera" class="w-3.5 h-3.5"></i><span>মোট ${photos.length.toLocaleString('bn-BD')}টি ডকুমেন্টেশন ছবি — যেকোনো ছবিতে ক্লিক করে বড় করে দেখুন</span>`;
+      subEl.classList.remove('hidden');
+    } else {
+      subEl.innerHTML = `<i data-lucide="info" class="w-3.5 h-3.5 text-slate-400"></i><span class="text-slate-400">এই উদ্যোগের জন্য কোনো ছবি যুক্ত করা হয়নি।</span>`;
+      subEl.classList.remove('hidden');
+    }
+  }
 
   if (gridEl) {
-    gridEl.innerHTML = photos.map((p, idx) => {
-      const caption = p.title ? escapeHtmlSafe(p.title) : `ছবি ${(idx + 1).toLocaleString('bn-BD')}`;
-      return `
-        <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="group rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400 bg-slate-950 transition-all cursor-pointer shadow-lg flex flex-col text-left">
-          <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
-            <img src="${p.src}" alt="${caption}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/65 text-slate-200 text-[10px] font-mono">#${idx + 1}</span>
-            <span class="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/65 text-sky-300 opacity-0 group-hover:opacity-100 transition-opacity">
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-            </span>
-          </div>
-          <div class="px-2.5 py-2 border-t border-slate-800/80 bg-slate-950/90 w-full">
-            <div class="text-xs font-semibold text-slate-100 truncate">${caption}</div>
-          </div>
-        </button>`;
-    }).join('');
+    if (photos.length > 0) {
+      gridEl.classList.remove('hidden');
+      gridEl.innerHTML = photos.map((p, idx) => {
+        const caption = p.title ? escapeHtmlSafe(p.title) : `ছবি ${(idx + 1).toLocaleString('bn-BD')}`;
+        return `
+          <button type="button" onclick="openInitiativeLightbox('${item.id}', ${idx})" class="group rounded-2xl overflow-hidden border border-slate-700/80 hover:border-sky-400 bg-slate-950 transition-all cursor-pointer shadow-lg flex flex-col text-left">
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
+              <img src="${p.src}" alt="${caption}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/65 text-slate-200 text-[10px] font-mono">#${idx + 1}</span>
+              <span class="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/65 text-sky-300 opacity-0 group-hover:opacity-100 transition-opacity">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+            <div class="px-2.5 py-2 border-t border-slate-800/80 bg-slate-950/90 w-full">
+              <div class="text-xs font-semibold text-slate-100 truncate">${caption}</div>
+            </div>
+          </button>`;
+      }).join('');
+    } else {
+      gridEl.innerHTML = '';
+      gridEl.classList.add('hidden');
+    }
   }
   openModal('initiativePhotoListModal');
   if (window.lucide) lucide.createIcons();
